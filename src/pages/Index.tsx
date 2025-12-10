@@ -82,28 +82,28 @@ const Index = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="fixed top-4 left-1/2 -translate-x-1/2 z-50"
+        className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4"
       >
-        <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-foreground/95 backdrop-blur-lg shadow-lg">
-          <Link to="/" className="flex items-center gap-2 pl-2 pr-4">
-            <div className="w-8 h-8 rounded-full gradient-hero flex items-center justify-center">
-              <Compass className="w-4 h-4 text-white" />
+        <div className="flex items-center gap-1 px-2 py-2 rounded-full bg-white/80 backdrop-blur-xl border border-primary/20 shadow-lg">
+          <Link to="/" className="flex items-center gap-2 px-3">
+            <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center">
+              <Compass className="w-5 h-5 text-white" />
             </div>
-            <span className="font-display font-semibold text-background">Wanderlust</span>
+            <span className="font-display font-bold text-primary">Wanderlust</span>
           </Link>
           
-          <div className="hidden md:flex items-center">
-            <a href="#" className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors">Home</a>
-            <a href="#destinations" className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors">Destinations</a>
-            <Link to="/wellness" className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors">Wellness</Link>
-            <Link to="/travel" className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors">Travel</Link>
-            <Link to="/about" className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors">About</Link>
+          <div className="hidden md:flex items-center ml-4">
+            <a href="#" className="px-4 py-2 text-sm font-medium text-foreground/70 hover:text-primary transition-colors">Home</a>
+            <a href="#destinations" className="px-4 py-2 text-sm font-medium text-foreground/70 hover:text-primary transition-colors">Destinations</a>
+            <Link to="/wellness" className="px-4 py-2 text-sm font-medium text-foreground/70 hover:text-primary transition-colors">Wellness</Link>
+            <Link to="/travel" className="px-4 py-2 text-sm font-medium text-foreground/70 hover:text-primary transition-colors">Travel</Link>
+            <Link to="/about" className="px-4 py-2 text-sm font-medium text-foreground/70 hover:text-primary transition-colors">About</Link>
           </div>
 
           <motion.button 
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="ml-2 px-5 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+            className="ml-4 px-6 py-2.5 rounded-full bg-secondary text-secondary-foreground text-sm font-semibold hover:brightness-105 transition-all"
           >
             Join Now
           </motion.button>
