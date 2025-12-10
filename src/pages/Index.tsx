@@ -77,34 +77,35 @@ const features = [
 const Index = () => {
   return (
     <div className="min-h-screen bg-background overflow-hidden">
-      {/* Navigation */}
+      {/* Navigation - Floating Pill Style */}
       <motion.nav 
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="fixed top-0 left-0 right-0 z-50 px-6 py-4"
+        className="fixed top-4 left-1/2 -translate-x-1/2 z-50"
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl gradient-hero flex items-center justify-center">
-              <Compass className="w-6 h-6 text-white" />
+        <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-foreground/95 backdrop-blur-lg shadow-lg">
+          <Link to="/" className="flex items-center gap-2 pl-2 pr-4">
+            <div className="w-8 h-8 rounded-full gradient-hero flex items-center justify-center">
+              <Compass className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display font-bold text-xl">Wanderlust</span>
+            <span className="font-display font-semibold text-background">Wanderlust</span>
           </Link>
           
-          <div className="hidden md:flex items-center gap-8">
-            <a href="#destinations" className="text-sm font-medium hover:text-primary transition-colors">Destinations</a>
-            <a href="#features" className="text-sm font-medium hover:text-primary transition-colors">Features</a>
-            <Link to="/about" className="text-sm font-medium hover:text-primary transition-colors">About</Link>
-            <Link to="/contact" className="text-sm font-medium hover:text-primary transition-colors">Contact</Link>
+          <div className="hidden md:flex items-center">
+            <a href="#" className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors">Home</a>
+            <a href="#destinations" className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors">Destinations</a>
+            <Link to="/wellness" className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors">Wellness</Link>
+            <Link to="/travel" className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors">Travel</Link>
+            <Link to="/about" className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors">About</Link>
           </div>
 
           <motion.button 
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="btn-primary text-sm py-3 px-6"
+            className="ml-2 px-5 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
           >
-            Start Journey
+            Join Now
           </motion.button>
         </div>
       </motion.nav>
