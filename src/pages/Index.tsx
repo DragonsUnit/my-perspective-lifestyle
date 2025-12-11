@@ -1,8 +1,9 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield } from "lucide-react";
+import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
+import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { useRef } from "react";
+import { PageTransition } from "@/components/PageTransition";
+import { useRef, useState } from "react";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -13,7 +14,8 @@ const fadeInUp = {
 const staggerContainer = {
   animate: {
     transition: {
-      staggerChildren: 0.15
+      staggerChildren: 0.15,
+      delayChildren: 0.1
     }
   }
 };
@@ -22,6 +24,32 @@ const scaleIn = {
   initial: { opacity: 0, scale: 0.8 },
   animate: { opacity: 1, scale: 1 },
   transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] }
+};
+
+// Spring config for smooth animations
+const springConfig = { stiffness: 300, damping: 30, mass: 1 };
+
+// Magnetic button hook
+const useMagneticEffect = () => {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, springConfig);
+  const springY = useSpring(y, springConfig);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    x.set((e.clientX - centerX) * 0.15);
+    y.set((e.clientY - centerY) * 0.15);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return { springX, springY, handleMouseMove, handleMouseLeave };
 };
 
 const destinations = [
@@ -108,6 +136,7 @@ const Index = () => {
   const heroOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
   return (
+    <PageTransition>
     <div className="min-h-screen bg-background overflow-hidden">
       {/* Navigation */}
       <motion.nav 
@@ -116,28 +145,40 @@ const Index = () => {
         transition={{ duration: 0.6, delay: 0.2 }}
         className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4"
       >
-        <div className="flex items-center gap-1 px-3 py-2.5 rounded-full glass-strong shadow-elevated">
-          <Link to="/" className="flex items-center gap-2.5 px-3">
+        <motion.div 
+          className="flex items-center gap-1 px-3 py-2.5 rounded-full glass-strong shadow-elevated"
+          whileHover={{ scale: 1.01 }}
+          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+        >
+          <Link to="/" className="flex items-center gap-2.5 px-3 group">
             <motion.div 
-              whileHover={{ rotate: 360 }}
-              transition={{ duration: 0.6 }}
+              whileHover={{ rotate: 360, scale: 1.1 }}
+              transition={{ duration: 0.6, type: "spring" }}
               className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-glow"
             >
               <Compass className="w-5 h-5 text-primary-foreground" />
             </motion.div>
-            <span className="font-display font-bold text-lg text-foreground">Wanderlust</span>
+            <span className="font-display font-bold text-lg text-foreground group-hover:text-primary transition-colors duration-300">Wanderlust</span>
           </Link>
           
           <div className="hidden md:flex items-center ml-6">
-            {["Home", "Destinations", "Experiences", "About"].map((item) => (
+            {["Home", "Destinations", "Experiences", "About"].map((item, index) => (
               <motion.a 
                 key={item}
                 href={item === "Destinations" ? "#destinations" : item === "Home" ? "#" : `/${item.toLowerCase()}`}
-                whileHover={{ y: -2 }}
-                className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors relative group"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 + index * 0.1 }}
+                whileHover={{ y: -3 }}
+                className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary transition-all duration-300 relative group"
               >
                 {item}
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary group-hover:w-1/2 transition-all duration-300 rounded-full" />
+                <motion.span 
+                  className="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-primary rounded-full"
+                  initial={{ width: 0 }}
+                  whileHover={{ width: "50%" }}
+                  transition={{ duration: 0.3 }}
+                />
               </motion.a>
             ))}
           </div>
@@ -145,14 +186,15 @@ const Index = () => {
           <div className="flex items-center gap-2 ml-4">
             <ThemeToggle />
             <motion.button 
-              whileHover={{ scale: 1.05 }}
+              whileHover={{ scale: 1.05, boxShadow: "0 10px 30px -10px hsl(var(--glow-secondary) / 0.5)" }}
               whileTap={{ scale: 0.95 }}
-              className="px-6 py-2.5 rounded-full gradient-warm text-secondary-foreground text-sm font-bold shadow-glow-secondary hover:shadow-lg transition-all"
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              className="px-6 py-2.5 rounded-full gradient-warm text-secondary-foreground text-sm font-bold shadow-glow-secondary hover:shadow-lg transition-all btn-ripple"
             >
               Book Now
             </motion.button>
           </div>
-        </div>
+        </motion.div>
       </motion.nav>
 
       {/* Hero Section */}
@@ -219,18 +261,27 @@ const Index = () => {
               className="flex flex-col sm:flex-row gap-4 justify-center mb-16"
             >
               <motion.button 
-                whileHover={{ scale: 1.05, y: -3 }}
+                whileHover={{ scale: 1.05, y: -5, boxShadow: "0 25px 50px -12px hsl(var(--glow-primary) / 0.4)" }}
                 whileTap={{ scale: 0.95 }}
-                className="px-10 py-4 rounded-full gradient-primary text-primary-foreground font-bold text-lg shadow-glow flex items-center justify-center gap-2 group"
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                className="px-10 py-4 rounded-full gradient-primary text-primary-foreground font-bold text-lg shadow-glow flex items-center justify-center gap-2 group btn-ripple"
               >
                 Start Exploring
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                <motion.span
+                  className="inline-block"
+                  initial={{ x: 0 }}
+                  whileHover={{ x: 5 }}
+                >
+                  <ArrowRight className="w-5 h-5" />
+                </motion.span>
               </motion.button>
               <motion.button 
-                whileHover={{ scale: 1.05, y: -3 }}
+                whileHover={{ scale: 1.05, y: -5, borderColor: "hsl(var(--secondary))" }}
                 whileTap={{ scale: 0.95 }}
-                className="px-10 py-4 rounded-full glass text-foreground font-bold text-lg border-2 border-secondary/50 hover:border-secondary hover:shadow-glow-secondary transition-all"
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                className="px-10 py-4 rounded-full glass text-foreground font-bold text-lg border-2 border-secondary/50 hover:shadow-glow-secondary transition-all flex items-center justify-center gap-2 group"
               >
+                <Play className="w-5 h-5 group-hover:scale-110 transition-transform" />
                 Watch Video
               </motion.button>
             </motion.div>
@@ -243,10 +294,21 @@ const Index = () => {
               {stats.map((stat, index) => (
                 <motion.div 
                   key={index}
-                  whileHover={{ scale: 1.05, y: -5 }}
-                  className="glass rounded-2xl p-5 card-hover"
+                  whileHover={{ 
+                    scale: 1.08, 
+                    y: -8,
+                    boxShadow: "0 25px 50px -12px hsl(var(--glow-primary) / 0.3)"
+                  }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                  className="glass rounded-2xl p-5 card-hover cursor-pointer group"
                 >
-                  <stat.icon className="w-6 h-6 text-primary mb-2 mx-auto" />
+                  <motion.div
+                    whileHover={{ rotate: [0, -10, 10, 0] }}
+                    transition={{ duration: 0.5 }}
+                  >
+                    <stat.icon className="w-6 h-6 text-primary mb-2 mx-auto group-hover:scale-110 transition-transform" />
+                  </motion.div>
                   <div className="font-display font-bold text-2xl md:text-3xl text-gradient">{stat.value}</div>
                   <div className="text-sm text-muted-foreground">{stat.label}</div>
                 </motion.div>
@@ -317,32 +379,52 @@ const Index = () => {
               <motion.div
                 key={destination.id}
                 variants={scaleIn}
-                whileHover={{ y: -15 }}
-                className="group cursor-pointer"
+                whileHover={{ y: -15, rotateY: 5 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                className="group cursor-pointer perspective-1000"
               >
-                <div className="relative rounded-3xl overflow-hidden bg-card shadow-elevated card-hover">
-                  <div className="relative h-72 overflow-hidden">
+                <div className="relative rounded-3xl overflow-hidden bg-card shadow-elevated hover:shadow-glow transition-all duration-500">
+                  <div className="relative h-72 overflow-hidden img-zoom">
                     <motion.img 
                       src={destination.image} 
                       alt={destination.name}
-                      className="w-full h-full object-cover"
-                      whileHover={{ scale: 1.1 }}
-                      transition={{ duration: 0.6 }}
+                      className="w-full h-full object-cover transition-transform duration-700"
+                      whileHover={{ scale: 1.15 }}
+                      transition={{ duration: 0.7 }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    <div className={`absolute top-4 left-4 px-4 py-1.5 rounded-full bg-gradient-to-r ${destination.color} text-white text-xs font-bold`}>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent group-hover:from-black/80 transition-all duration-500" />
+                    <motion.div 
+                      className={`absolute top-4 left-4 px-4 py-1.5 rounded-full bg-gradient-to-r ${destination.color} text-white text-xs font-bold`}
+                      whileHover={{ scale: 1.1 }}
+                    >
                       {destination.tag}
-                    </div>
-                    <div className="absolute bottom-4 left-4 right-4">
+                    </motion.div>
+                    <div className="absolute bottom-4 left-4 right-4 transform group-hover:translate-y-0 translate-y-2 transition-transform duration-300">
                       <h3 className="font-display font-bold text-xl text-white mb-1">{destination.name}</h3>
                       <div className="flex items-center justify-between">
                         <span className="text-white/90 font-semibold">{destination.price}</span>
-                        <div className="flex items-center gap-1 text-white">
+                        <motion.div 
+                          className="flex items-center gap-1 text-white"
+                          whileHover={{ scale: 1.1 }}
+                        >
                           <Star className="w-4 h-4 fill-secondary text-secondary" />
                           <span className="text-sm font-medium">{destination.rating}</span>
-                        </div>
+                        </motion.div>
                       </div>
                     </div>
+                    {/* Hover overlay with explore button */}
+                    <motion.div 
+                      className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      initial={{ opacity: 0 }}
+                    >
+                      <motion.button
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                        className="px-6 py-3 rounded-full bg-white/90 text-primary font-bold text-sm backdrop-blur-sm"
+                      >
+                        Explore →
+                      </motion.button>
+                    </motion.div>
                   </div>
                 </div>
               </motion.div>
@@ -350,17 +432,29 @@ const Index = () => {
           </motion.div>
 
           <motion.div 
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
+            transition={{ delay: 0.3 }}
             className="text-center mt-16"
           >
             <motion.button 
-              whileHover={{ scale: 1.05, gap: "1rem" }}
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full glass text-primary font-bold text-lg border-2 border-primary/30 hover:border-primary hover:shadow-glow transition-all"
+              whileHover={{ 
+                scale: 1.05, 
+                boxShadow: "0 20px 40px -15px hsl(var(--glow-primary) / 0.4)"
+              }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-full glass text-primary font-bold text-lg border-2 border-primary/30 hover:border-primary transition-all group"
             >
               View All Destinations
-              <ArrowRight className="w-5 h-5" />
+              <motion.span
+                initial={{ x: 0 }}
+                whileHover={{ x: 5 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              >
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </motion.span>
             </motion.button>
           </motion.div>
         </div>
@@ -591,6 +685,7 @@ const Index = () => {
         </div>
       </footer>
     </div>
+    </PageTransition>
   );
 };
 
