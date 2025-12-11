@@ -1,9 +1,10 @@
-import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
-import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play } from "lucide-react";
+import { motion, useScroll, useTransform, useSpring, useMotionValue, AnimatePresence } from "framer-motion";
+import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play, Quote, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PageTransition } from "@/components/PageTransition";
-import { useRef, useState } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -125,6 +126,54 @@ const stats = [
   { value: "24/7", label: "Support", icon: Shield }
 ];
 
+const testimonials = [
+  {
+    id: 1,
+    name: "Sarah Johnson",
+    role: "Adventure Enthusiast",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&q=80",
+    content: "Wanderlust made my dream trip to Bali absolutely magical. Every detail was perfectly planned, and the local guides were incredible!",
+    rating: 5,
+    location: "Bali, Indonesia"
+  },
+  {
+    id: 2,
+    name: "Michael Chen",
+    role: "Travel Photographer",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80",
+    content: "As a photographer, I need destinations that inspire. Wanderlust consistently delivers breathtaking locations I never knew existed.",
+    rating: 5,
+    location: "Swiss Alps"
+  },
+  {
+    id: 3,
+    name: "Emma Williams",
+    role: "Solo Traveler",
+    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&q=80",
+    content: "Traveling solo can be daunting, but with Wanderlust I always feel safe and supported. Their 24/7 service is a game-changer!",
+    rating: 5,
+    location: "Tokyo, Japan"
+  },
+  {
+    id: 4,
+    name: "David Park",
+    role: "Family Traveler",
+    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&q=80",
+    content: "Planning family trips used to be stressful. Now, Wanderlust handles everything, and our kids have the best adventures!",
+    rating: 5,
+    location: "Santorini, Greece"
+  },
+  {
+    id: 5,
+    name: "Lisa Martinez",
+    role: "Wellness Seeker",
+    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&q=80",
+    content: "The wellness retreats curated by Wanderlust transformed my perspective on travel. It's not just a trip, it's a life experience.",
+    rating: 5,
+    location: "Maldives"
+  }
+];
+
 const Index = () => {
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -134,6 +183,47 @@ const Index = () => {
   
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+
+  // Testimonials Carousel
+  const [emblaRef, emblaApi] = useEmblaCarousel({ 
+    loop: true, 
+    align: "center",
+    skipSnaps: false 
+  });
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+
+  const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+    setCanScrollPrev(emblaApi.canScrollPrev());
+    setCanScrollNext(emblaApi.canScrollNext());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onSelect);
+    
+    // Auto-play
+    const autoplay = setInterval(() => {
+      if (emblaApi.canScrollNext()) {
+        emblaApi.scrollNext();
+      } else {
+        emblaApi.scrollTo(0);
+      }
+    }, 5000);
+
+    return () => {
+      clearInterval(autoplay);
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi, onSelect]);
 
   return (
     <PageTransition>
@@ -568,6 +658,150 @@ const Index = () => {
               </motion.div>
             </motion.div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="py-32 px-6 relative overflow-hidden">
+        <div className="absolute inset-0 gradient-mesh opacity-50" />
+        <div className="blob blob-secondary w-[600px] h-[600px] -top-40 -left-40 opacity-30" />
+        <div className="blob blob-primary w-[500px] h-[500px] -bottom-40 -right-40 opacity-30" />
+        
+        <div className="max-w-7xl mx-auto relative">
+          <motion.div 
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}
+            className="text-center mb-16"
+          >
+            <motion.span 
+              variants={fadeInUp}
+              className="inline-block px-5 py-2 rounded-full gradient-primary text-primary-foreground text-sm font-bold mb-6"
+            >
+              Testimonials
+            </motion.span>
+            <motion.h2 
+              variants={fadeInUp}
+              className="font-display font-bold text-4xl md:text-6xl mb-6"
+            >
+              What Our Travelers
+              <span className="text-gradient"> Say</span>
+            </motion.h2>
+            <motion.p 
+              variants={fadeInUp}
+              className="text-muted-foreground text-lg max-w-2xl mx-auto"
+            >
+              Real stories from real adventurers who discovered their perfect journeys with us.
+            </motion.p>
+          </motion.div>
+
+          {/* Carousel */}
+          <div className="relative">
+            <div className="overflow-hidden" ref={emblaRef}>
+              <div className="flex gap-6 touch-pan-y">
+                {testimonials.map((testimonial, index) => (
+                  <motion.div
+                    key={testimonial.id}
+                    className="flex-[0_0_100%] min-w-0 md:flex-[0_0_50%] lg:flex-[0_0_33.33%] px-3"
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                    <motion.div 
+                      className="glass-strong rounded-3xl p-8 h-full relative group"
+                      whileHover={{ 
+                        y: -10,
+                        boxShadow: "0 25px 50px -12px hsl(var(--glow-primary) / 0.3)"
+                      }}
+                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    >
+                      {/* Quote Icon */}
+                      <motion.div 
+                        className="absolute -top-4 -right-4 w-12 h-12 rounded-full gradient-warm flex items-center justify-center shadow-glow-secondary"
+                        whileHover={{ rotate: 15, scale: 1.1 }}
+                      >
+                        <Quote className="w-5 h-5 text-secondary-foreground" />
+                      </motion.div>
+
+                      {/* Stars */}
+                      <div className="flex gap-1 mb-4">
+                        {[...Array(testimonial.rating)].map((_, i) => (
+                          <motion.div
+                            key={i}
+                            initial={{ opacity: 0, scale: 0 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ delay: 0.1 * i }}
+                          >
+                            <Star className="w-5 h-5 fill-secondary text-secondary" />
+                          </motion.div>
+                        ))}
+                      </div>
+
+                      {/* Content */}
+                      <p className="text-foreground/90 text-lg leading-relaxed mb-6">
+                        "{testimonial.content}"
+                      </p>
+
+                      {/* Author */}
+                      <div className="flex items-center gap-4">
+                        <motion.img 
+                          src={testimonial.avatar} 
+                          alt={testimonial.name}
+                          className="w-14 h-14 rounded-full object-cover border-2 border-primary/30"
+                          whileHover={{ scale: 1.1, borderColor: "hsl(var(--primary))" }}
+                        />
+                        <div>
+                          <h4 className="font-display font-bold text-lg">{testimonial.name}</h4>
+                          <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                          <p className="text-xs text-primary font-medium">{testimonial.location}</p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            {/* Navigation Buttons */}
+            <div className="flex justify-center items-center gap-4 mt-10">
+              <motion.button
+                onClick={scrollPrev}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                className="w-12 h-12 rounded-full glass flex items-center justify-center text-foreground hover:text-primary hover:shadow-glow transition-all"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </motion.button>
+              
+              {/* Dots */}
+              <div className="flex gap-2">
+                {testimonials.map((_, index) => (
+                  <motion.button
+                    key={index}
+                    onClick={() => emblaApi?.scrollTo(index)}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      index === selectedIndex 
+                        ? "w-8 gradient-primary" 
+                        : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"
+                    }`}
+                    whileHover={{ scale: 1.2 }}
+                    whileTap={{ scale: 0.9 }}
+                  />
+                ))}
+              </div>
+
+              <motion.button
+                onClick={scrollNext}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                className="w-12 h-12 rounded-full glass flex items-center justify-center text-foreground hover:text-primary hover:shadow-glow transition-all"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </motion.button>
+            </div>
+          </div>
         </div>
       </section>
 
