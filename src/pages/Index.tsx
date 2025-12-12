@@ -1,10 +1,11 @@
 import { motion, useScroll, useTransform, useSpring, useMotionValue, AnimatePresence } from "framer-motion";
-import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play, Quote, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
+import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play, Quote, ChevronLeft, ChevronRight, Menu, X, Clock, Calendar, Heart, Share2, Wifi, Coffee, Car } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PageTransition } from "@/components/PageTransition";
 import { useRef, useState, useCallback, useEffect } from "react";
 import useEmblaCarousel from "embla-carousel-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -61,7 +62,17 @@ const destinations = [
     rating: 4.9,
     price: "From $899",
     tag: "Tropical Paradise",
-    color: "from-primary to-accent"
+    color: "from-primary to-accent",
+    description: "Experience the magic of Bali with its stunning temples, lush rice terraces, and world-class beaches. Perfect for spiritual retreats and adventure seekers alike.",
+    duration: "7 Days",
+    groupSize: "2-12 people",
+    amenities: ["Free WiFi", "Breakfast", "Airport Transfer"],
+    highlights: ["Ubud Rice Terraces", "Tanah Lot Temple", "Seminyak Beach", "Mount Batur Sunrise"],
+    reviews: [
+      { name: "Anna M.", rating: 5, comment: "Absolutely breathtaking! The guides were amazing and every detail was perfect." },
+      { name: "John D.", rating: 5, comment: "Best vacation of my life. The cultural experiences were unforgettable." },
+      { name: "Sophie L.", rating: 4, comment: "Beautiful destination, great organization. Would definitely recommend!" }
+    ]
   },
   {
     id: 2,
@@ -70,7 +81,17 @@ const destinations = [
     rating: 4.8,
     price: "From $1,299",
     tag: "Mountain Adventure",
-    color: "from-accent to-primary"
+    color: "from-accent to-primary",
+    description: "Discover the breathtaking beauty of the Swiss Alps with pristine mountain peaks, charming villages, and world-renowned ski slopes.",
+    duration: "5 Days",
+    groupSize: "4-10 people",
+    amenities: ["Ski Equipment", "Mountain Guide", "Luxury Lodge"],
+    highlights: ["Matterhorn Views", "Zermatt Village", "Glacier Express", "Alpine Hiking"],
+    reviews: [
+      { name: "Michael R.", rating: 5, comment: "The views are absolutely spectacular. A must-visit for nature lovers!" },
+      { name: "Emma W.", rating: 5, comment: "Perfect winter getaway. The lodge was cozy and the skiing was incredible." },
+      { name: "David K.", rating: 4, comment: "Great experience overall. The mountain guides were very knowledgeable." }
+    ]
   },
   {
     id: 3,
@@ -79,7 +100,17 @@ const destinations = [
     rating: 4.9,
     price: "From $1,099",
     tag: "Island Escape",
-    color: "from-secondary to-accent"
+    color: "from-secondary to-accent",
+    description: "Immerse yourself in the iconic blue domes and stunning sunsets of Santorini. Experience Greek hospitality at its finest.",
+    duration: "6 Days",
+    groupSize: "2-8 people",
+    amenities: ["Wine Tasting", "Sunset Cruise", "Private Villa"],
+    highlights: ["Oia Sunset", "Caldera Views", "Black Sand Beaches", "Ancient Akrotiri"],
+    reviews: [
+      { name: "Lisa P.", rating: 5, comment: "The most romantic destination! Perfect for our honeymoon." },
+      { name: "Mark T.", rating: 5, comment: "Stunning views everywhere you look. The food was incredible too!" },
+      { name: "Rachel G.", rating: 5, comment: "A dream come true. Every moment was picture-perfect." }
+    ]
   },
   {
     id: 4,
@@ -88,7 +119,17 @@ const destinations = [
     rating: 4.7,
     price: "From $1,199",
     tag: "Cultural Journey",
-    color: "from-primary to-secondary"
+    color: "from-primary to-secondary",
+    description: "Explore the perfect blend of ancient traditions and cutting-edge modernity in Tokyo. From serene temples to neon-lit streets.",
+    duration: "8 Days",
+    groupSize: "2-15 people",
+    amenities: ["JR Pass", "Tea Ceremony", "Local Guide"],
+    highlights: ["Shibuya Crossing", "Senso-ji Temple", "Mount Fuji Day Trip", "Tsukiji Market"],
+    reviews: [
+      { name: "Chris H.", rating: 5, comment: "Tokyo exceeded all expectations. The culture is fascinating!" },
+      { name: "Amy S.", rating: 4, comment: "Amazing food scene and the technology is mind-blowing." },
+      { name: "Tom B.", rating: 5, comment: "The perfect mix of tradition and innovation. Loved every minute!" }
+    ]
   }
 ];
 
@@ -197,6 +238,9 @@ const Index = () => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+
+  // Destination modal state
+  const [selectedDestination, setSelectedDestination] = useState<typeof destinations[0] | null>(null);
 
   const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
@@ -557,6 +601,7 @@ const Index = () => {
                 whileHover={{ y: -15, rotateY: 5 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 className="group cursor-pointer perspective-1000"
+                onClick={() => setSelectedDestination(destination)}
               >
                 <div className="relative rounded-3xl overflow-hidden bg-card shadow-elevated hover:shadow-glow transition-all duration-500">
                   <div className="relative h-72 overflow-hidden img-zoom">
@@ -597,7 +642,7 @@ const Index = () => {
                         whileTap={{ scale: 0.9 }}
                         className="px-6 py-3 rounded-full bg-white/90 text-primary font-bold text-sm backdrop-blur-sm"
                       >
-                        Explore →
+                        View Details →
                       </motion.button>
                     </motion.div>
                   </div>
@@ -995,6 +1040,151 @@ const Index = () => {
           </div>
         </div>
       </footer>
+
+      {/* Destination Detail Modal */}
+      <Dialog open={!!selectedDestination} onOpenChange={() => setSelectedDestination(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 gap-0 bg-card border-border">
+          {selectedDestination && (
+            <>
+              {/* Hero Image */}
+              <div className="relative h-64 md:h-80 w-full">
+                <img 
+                  src={selectedDestination.image} 
+                  alt={selectedDestination.name}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                <div className={`absolute top-4 left-4 px-4 py-1.5 rounded-full bg-gradient-to-r ${selectedDestination.color} text-white text-xs font-bold`}>
+                  {selectedDestination.tag}
+                </div>
+                <div className="absolute top-4 right-12 flex gap-2">
+                  <motion.button 
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/30 transition-colors"
+                  >
+                    <Heart className="w-5 h-5" />
+                  </motion.button>
+                  <motion.button 
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/30 transition-colors"
+                  >
+                    <Share2 className="w-5 h-5" />
+                  </motion.button>
+                </div>
+                <div className="absolute bottom-6 left-6 right-6">
+                  <h2 className="font-display font-bold text-3xl md:text-4xl text-white mb-2">{selectedDestination.name}</h2>
+                  <div className="flex items-center gap-4 text-white/90">
+                    <div className="flex items-center gap-1">
+                      <Star className="w-5 h-5 fill-secondary text-secondary" />
+                      <span className="font-semibold">{selectedDestination.rating}</span>
+                      <span className="text-white/70">({selectedDestination.reviews.length} reviews)</span>
+                    </div>
+                    <span className="font-bold text-xl">{selectedDestination.price}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="p-6 md:p-8 space-y-6">
+                {/* Quick Info */}
+                <div className="flex flex-wrap gap-4">
+                  <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary">
+                    <Clock className="w-4 h-4" />
+                    <span className="text-sm font-medium">{selectedDestination.duration}</span>
+                  </div>
+                  <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/10 text-secondary-foreground">
+                    <Users className="w-4 h-4" />
+                    <span className="text-sm font-medium">{selectedDestination.groupSize}</span>
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div>
+                  <h3 className="font-display font-bold text-lg mb-2">About This Trip</h3>
+                  <p className="text-muted-foreground leading-relaxed">{selectedDestination.description}</p>
+                </div>
+
+                {/* Highlights */}
+                <div>
+                  <h3 className="font-display font-bold text-lg mb-3">Trip Highlights</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    {selectedDestination.highlights.map((highlight, i) => (
+                      <div key={i} className="flex items-center gap-2 text-foreground">
+                        <div className="w-2 h-2 rounded-full gradient-primary" />
+                        <span className="text-sm">{highlight}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Amenities */}
+                <div>
+                  <h3 className="font-display font-bold text-lg mb-3">What's Included</h3>
+                  <div className="flex flex-wrap gap-3">
+                    {selectedDestination.amenities.map((amenity, i) => (
+                      <div key={i} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/50 text-sm">
+                        {amenity.includes("WiFi") && <Wifi className="w-4 h-4 text-primary" />}
+                        {amenity.includes("Breakfast") && <Coffee className="w-4 h-4 text-primary" />}
+                        {amenity.includes("Transfer") && <Car className="w-4 h-4 text-primary" />}
+                        {amenity.includes("Ski") && <Mountain className="w-4 h-4 text-primary" />}
+                        {amenity.includes("Guide") && <Users className="w-4 h-4 text-primary" />}
+                        {amenity.includes("Lodge") && <Shield className="w-4 h-4 text-primary" />}
+                        {amenity.includes("Wine") && <Coffee className="w-4 h-4 text-primary" />}
+                        {amenity.includes("Cruise") && <Plane className="w-4 h-4 text-primary" />}
+                        {amenity.includes("Villa") && <Shield className="w-4 h-4 text-primary" />}
+                        {amenity.includes("JR") && <Car className="w-4 h-4 text-primary" />}
+                        {amenity.includes("Tea") && <Coffee className="w-4 h-4 text-primary" />}
+                        {amenity.includes("Local") && <Users className="w-4 h-4 text-primary" />}
+                        <span>{amenity}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Reviews */}
+                <div>
+                  <h3 className="font-display font-bold text-lg mb-3">Recent Reviews</h3>
+                  <div className="space-y-4">
+                    {selectedDestination.reviews.map((review, i) => (
+                      <div key={i} className="p-4 rounded-2xl bg-muted/30 border border-border/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-semibold">{review.name}</span>
+                          <div className="flex gap-0.5">
+                            {[...Array(review.rating)].map((_, j) => (
+                              <Star key={j} className="w-4 h-4 fill-secondary text-secondary" />
+                            ))}
+                          </div>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{review.comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* CTA Buttons */}
+                <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="flex-1 px-8 py-4 rounded-full gradient-primary text-primary-foreground font-bold text-lg shadow-glow"
+                  >
+                    Book Now
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="px-8 py-4 rounded-full border-2 border-primary text-primary font-bold text-lg hover:bg-primary/10 transition-colors"
+                  >
+                    Contact Us
+                  </motion.button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
     </PageTransition>
   );
