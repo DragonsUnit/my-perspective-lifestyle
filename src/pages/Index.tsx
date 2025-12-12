@@ -1,5 +1,5 @@
 import { motion, useScroll, useTransform, useSpring, useMotionValue, AnimatePresence } from "framer-motion";
-import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play, Quote, ChevronLeft, ChevronRight } from "lucide-react";
+import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play, Quote, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PageTransition } from "@/components/PageTransition";
@@ -184,11 +184,15 @@ const Index = () => {
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
+  // Mobile menu state
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   // Testimonials Carousel
   const [emblaRef, emblaApi] = useEmblaCarousel({ 
     loop: true, 
-    align: "center",
-    skipSnaps: false 
+    align: "start",
+    skipSnaps: false,
+    containScroll: "trimSnaps"
   });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -233,25 +237,26 @@ const Index = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4"
+        className="fixed top-4 left-0 right-0 z-50 flex justify-center px-4"
       >
         <motion.div 
-          className="flex items-center gap-1 px-3 py-2.5 rounded-full glass-strong shadow-elevated"
+          className="flex items-center justify-between gap-2 px-4 py-3 rounded-full glass-strong shadow-elevated w-full max-w-4xl"
           whileHover={{ scale: 1.01 }}
           transition={{ type: "spring", stiffness: 400, damping: 30 }}
         >
-          <Link to="/" className="flex items-center gap-2.5 px-3 group">
+          <Link to="/" className="flex items-center gap-2 group">
             <motion.div 
               whileHover={{ rotate: 360, scale: 1.1 }}
               transition={{ duration: 0.6, type: "spring" }}
-              className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-glow"
+              className="w-9 h-9 md:w-10 md:h-10 rounded-xl gradient-primary flex items-center justify-center shadow-glow"
             >
-              <Compass className="w-5 h-5 text-primary-foreground" />
+              <Compass className="w-4 h-4 md:w-5 md:h-5 text-primary-foreground" />
             </motion.div>
-            <span className="font-display font-bold text-lg text-foreground group-hover:text-primary transition-colors duration-300">Wanderlust</span>
+            <span className="font-display font-bold text-base md:text-lg text-foreground group-hover:text-primary transition-colors duration-300">Wanderlust</span>
           </Link>
           
-          <div className="hidden md:flex items-center ml-6">
+          {/* Desktop Nav */}
+          <div className="hidden md:flex items-center gap-1">
             {["Home", "Destinations", "Experiences", "About"].map((item, index) => (
               <motion.a 
                 key={item}
@@ -273,19 +278,98 @@ const Index = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-2 ml-4">
+          <div className="flex items-center gap-2">
             <ThemeToggle />
             <motion.button 
               whileHover={{ scale: 1.05, boxShadow: "0 10px 30px -10px hsl(var(--glow-secondary) / 0.5)" }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 400, damping: 17 }}
-              className="px-6 py-2.5 rounded-full gradient-warm text-secondary-foreground text-sm font-bold shadow-glow-secondary hover:shadow-lg transition-all btn-ripple"
+              className="hidden sm:block px-5 py-2 rounded-full gradient-warm text-secondary-foreground text-sm font-bold shadow-glow-secondary hover:shadow-lg transition-all btn-ripple"
             >
               Book Now
+            </motion.button>
+            
+            {/* Mobile Menu Button */}
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="md:hidden w-10 h-10 rounded-full glass flex items-center justify-center text-foreground"
+            >
+              <AnimatePresence mode="wait">
+                {isMobileMenuOpen ? (
+                  <motion.div
+                    key="close"
+                    initial={{ rotate: -90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 90, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <X className="w-5 h-5" />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="menu"
+                    initial={{ rotate: 90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: -90, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <Menu className="w-5 h-5" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.button>
           </div>
         </motion.div>
       </motion.nav>
+
+      {/* Mobile Menu Overlay */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 md:hidden"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="fixed top-0 right-0 h-full w-72 glass-strong shadow-elevated z-50 md:hidden p-6 pt-24"
+            >
+              <nav className="flex flex-col gap-2">
+                {["Home", "Destinations", "Experiences", "About"].map((item, index) => (
+                  <motion.a
+                    key={item}
+                    href={item === "Destinations" ? "#destinations" : item === "Home" ? "#" : `/${item.toLowerCase()}`}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 + index * 0.05 }}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="px-4 py-3 rounded-xl text-foreground font-medium hover:bg-primary/10 hover:text-primary transition-all duration-300"
+                  >
+                    {item}
+                  </motion.a>
+                ))}
+                <motion.button
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.35 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="mt-4 w-full px-5 py-3 rounded-full gradient-warm text-secondary-foreground font-bold shadow-glow-secondary"
+                >
+                  Book Now
+                </motion.button>
+              </nav>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Hero Section */}
       <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -321,10 +405,10 @@ const Index = () => {
             {/* Badge */}
             <motion.div 
               variants={fadeInUp}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass border-primary/30 mb-8"
+              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-primary/15 border-2 border-primary/40 mb-8 shadow-lg"
             >
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              <span className="text-sm font-semibold text-primary">Explore 500+ Destinations Worldwide</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+              <span className="text-sm md:text-base font-bold text-primary">Explore 500+ Destinations Worldwide</span>
             </motion.div>
 
             {/* Main Heading */}
@@ -379,28 +463,29 @@ const Index = () => {
             {/* Stats */}
             <motion.div 
               variants={fadeInUp}
-              className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto"
+              className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 max-w-4xl mx-auto"
             >
               {stats.map((stat, index) => (
                 <motion.div 
                   key={index}
                   whileHover={{ 
-                    scale: 1.08, 
-                    y: -8,
-                    boxShadow: "0 25px 50px -12px hsl(var(--glow-primary) / 0.3)"
+                    scale: 1.05, 
+                    y: -5,
+                    boxShadow: "0 20px 40px -12px hsl(var(--glow-primary) / 0.4)"
                   }}
                   whileTap={{ scale: 0.95 }}
                   transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                  className="glass rounded-2xl p-5 card-hover cursor-pointer group"
+                  className="bg-card/90 backdrop-blur-md border-2 border-primary/30 rounded-2xl p-4 md:p-6 cursor-pointer group shadow-lg"
                 >
                   <motion.div
                     whileHover={{ rotate: [0, -10, 10, 0] }}
                     transition={{ duration: 0.5 }}
+                    className="w-10 h-10 md:w-12 md:h-12 rounded-xl gradient-primary flex items-center justify-center mx-auto mb-3 shadow-glow"
                   >
-                    <stat.icon className="w-6 h-6 text-primary mb-2 mx-auto group-hover:scale-110 transition-transform" />
+                    <stat.icon className="w-5 h-5 md:w-6 md:h-6 text-primary-foreground group-hover:scale-110 transition-transform" />
                   </motion.div>
-                  <div className="font-display font-bold text-2xl md:text-3xl text-gradient">{stat.value}</div>
-                  <div className="text-sm text-muted-foreground">{stat.label}</div>
+                  <div className="font-display font-bold text-xl md:text-3xl text-foreground">{stat.value}</div>
+                  <div className="text-xs md:text-sm text-muted-foreground font-medium">{stat.label}</div>
                 </motion.div>
               ))}
             </motion.div>
@@ -697,64 +782,56 @@ const Index = () => {
           </motion.div>
 
           {/* Carousel */}
-          <div className="relative">
+          <div className="relative px-2">
             <div className="overflow-hidden" ref={emblaRef}>
-              <div className="flex gap-6 touch-pan-y">
+              <div className="flex touch-pan-y -ml-4">
                 {testimonials.map((testimonial, index) => (
                   <motion.div
                     key={testimonial.id}
-                    className="flex-[0_0_100%] min-w-0 md:flex-[0_0_50%] lg:flex-[0_0_33.33%] px-3"
+                    className="flex-[0_0_85%] min-w-0 sm:flex-[0_0_70%] md:flex-[0_0_45%] lg:flex-[0_0_32%] pl-4"
                     initial={{ opacity: 0, y: 40 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.1 }}
                   >
                     <motion.div 
-                      className="glass-strong rounded-3xl p-8 h-full relative group"
+                      className="bg-card/95 backdrop-blur-md border border-border/50 rounded-2xl p-5 md:p-6 h-full relative group shadow-lg"
                       whileHover={{ 
-                        y: -10,
-                        boxShadow: "0 25px 50px -12px hsl(var(--glow-primary) / 0.3)"
+                        y: -8,
+                        boxShadow: "0 20px 40px -12px hsl(var(--glow-primary) / 0.3)"
                       }}
                       transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     >
                       {/* Quote Icon */}
                       <motion.div 
-                        className="absolute -top-4 -right-4 w-12 h-12 rounded-full gradient-warm flex items-center justify-center shadow-glow-secondary"
+                        className="absolute -top-3 -right-3 w-10 h-10 rounded-full gradient-warm flex items-center justify-center shadow-glow-secondary"
                         whileHover={{ rotate: 15, scale: 1.1 }}
                       >
-                        <Quote className="w-5 h-5 text-secondary-foreground" />
+                        <Quote className="w-4 h-4 text-secondary-foreground" />
                       </motion.div>
 
                       {/* Stars */}
-                      <div className="flex gap-1 mb-4">
+                      <div className="flex gap-0.5 mb-3">
                         {[...Array(testimonial.rating)].map((_, i) => (
-                          <motion.div
-                            key={i}
-                            initial={{ opacity: 0, scale: 0 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: 0.1 * i }}
-                          >
-                            <Star className="w-5 h-5 fill-secondary text-secondary" />
-                          </motion.div>
+                          <Star key={i} className="w-4 h-4 fill-secondary text-secondary" />
                         ))}
                       </div>
 
                       {/* Content */}
-                      <p className="text-foreground/90 text-lg leading-relaxed mb-6">
+                      <p className="text-foreground/90 text-sm md:text-base leading-relaxed mb-4 line-clamp-4">
                         "{testimonial.content}"
                       </p>
 
                       {/* Author */}
-                      <div className="flex items-center gap-4">
-                        <motion.img 
+                      <div className="flex items-center gap-3">
+                        <img 
                           src={testimonial.avatar} 
                           alt={testimonial.name}
-                          className="w-14 h-14 rounded-full object-cover border-2 border-primary/30"
-                          whileHover={{ scale: 1.1, borderColor: "hsl(var(--primary))" }}
+                          className="w-11 h-11 rounded-full object-cover border-2 border-primary/30"
                         />
                         <div>
-                          <h4 className="font-display font-bold text-lg">{testimonial.name}</h4>
-                          <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                          <h4 className="font-display font-bold text-sm md:text-base">{testimonial.name}</h4>
+                          <p className="text-xs text-muted-foreground">{testimonial.role}</p>
                           <p className="text-xs text-primary font-medium">{testimonial.location}</p>
                         </div>
                       </div>
