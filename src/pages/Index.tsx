@@ -1,11 +1,15 @@
 import { motion, useScroll, useTransform, useSpring, useMotionValue, AnimatePresence } from "framer-motion";
-import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play, Quote, ChevronLeft, ChevronRight, Menu, X, Clock, Calendar, Heart, Share2, Wifi, Coffee, Car } from "lucide-react";
+import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play, Quote, ChevronLeft, ChevronRight, Menu, X, Clock, Heart, Share2, Wifi, Coffee, Car, CalendarIcon, Minus, Plus, Check, Utensils, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PageTransition } from "@/components/PageTransition";
 import { useRef, useState, useCallback, useEffect } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -241,6 +245,40 @@ const Index = () => {
 
   // Destination modal state
   const [selectedDestination, setSelectedDestination] = useState<typeof destinations[0] | null>(null);
+  const [showBookingForm, setShowBookingForm] = useState(false);
+  
+  // Booking form state
+  const [travelDate, setTravelDate] = useState<Date>();
+  const [returnDate, setReturnDate] = useState<Date>();
+  const [travelers, setTravelers] = useState({ adults: 2, children: 0 });
+  const [extras, setExtras] = useState<string[]>([]);
+
+  const extraOptions = [
+    { id: "airport", label: "Airport Transfer", price: 50, icon: Car },
+    { id: "insurance", label: "Travel Insurance", price: 35, icon: Shield },
+    { id: "meals", label: "All Meals Included", price: 120, icon: Utensils },
+    { id: "premium", label: "Premium Experience", price: 200, icon: Sparkles },
+  ];
+
+  const toggleExtra = (id: string) => {
+    setExtras(prev => prev.includes(id) ? prev.filter(e => e !== id) : [...prev, id]);
+  };
+
+  const handleOpenModal = (destination: typeof destinations[0]) => {
+    setSelectedDestination(destination);
+    setShowBookingForm(false);
+  };
+
+  const calculateTotal = () => {
+    if (!selectedDestination) return 0;
+    const basePrice = parseInt(selectedDestination.price.replace(/[^0-9]/g, ''));
+    const travelerCount = travelers.adults + travelers.children;
+    const extrasTotal = extras.reduce((sum, id) => {
+      const extra = extraOptions.find(e => e.id === id);
+      return sum + (extra?.price || 0);
+    }, 0);
+    return (basePrice * travelerCount) + extrasTotal;
+  };
 
   const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
@@ -601,7 +639,7 @@ const Index = () => {
                 whileHover={{ y: -15, rotateY: 5 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 className="group cursor-pointer perspective-1000"
-                onClick={() => setSelectedDestination(destination)}
+                onClick={() => handleOpenModal(destination)}
               >
                 <div className="relative rounded-3xl overflow-hidden bg-card shadow-elevated hover:shadow-glow transition-all duration-500">
                   <div className="relative h-72 overflow-hidden img-zoom">
@@ -1163,23 +1201,220 @@ const Index = () => {
                   </div>
                 </div>
 
-                {/* CTA Buttons */}
-                <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="flex-1 px-8 py-4 rounded-full gradient-primary text-primary-foreground font-bold text-lg shadow-glow"
-                  >
-                    Book Now
-                  </motion.button>
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="px-8 py-4 rounded-full border-2 border-primary text-primary font-bold text-lg hover:bg-primary/10 transition-colors"
-                  >
-                    Contact Us
-                  </motion.button>
-                </div>
+                {/* Booking Form Toggle */}
+                <AnimatePresence mode="wait">
+                  {!showBookingForm ? (
+                    <motion.div
+                      key="cta-buttons"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      className="flex flex-col sm:flex-row gap-4 pt-4"
+                    >
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => setShowBookingForm(true)}
+                        className="flex-1 px-8 py-4 rounded-full gradient-primary text-primary-foreground font-bold text-lg shadow-glow"
+                      >
+                        Book Now
+                      </motion.button>
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="px-8 py-4 rounded-full border-2 border-primary text-primary font-bold text-lg hover:bg-primary/10 transition-colors"
+                      >
+                        Contact Us
+                      </motion.button>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="booking-form"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      className="pt-4 space-y-6 border-t border-border"
+                    >
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-display font-bold text-xl">Book Your Trip</h3>
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                          onClick={() => setShowBookingForm(false)}
+                          className="text-muted-foreground hover:text-foreground"
+                        >
+                          <X className="w-5 h-5" />
+                        </motion.button>
+                      </div>
+
+                      {/* Date Pickers */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Departure Date</label>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <button
+                                className={cn(
+                                  "w-full flex items-center gap-2 px-4 py-3 rounded-xl border border-border bg-background text-left hover:border-primary transition-colors",
+                                  !travelDate && "text-muted-foreground"
+                                )}
+                              >
+                                <CalendarIcon className="w-4 h-4" />
+                                {travelDate ? format(travelDate, "PPP") : "Select date"}
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0 bg-popover border-border" align="start">
+                              <Calendar
+                                mode="single"
+                                selected={travelDate}
+                                onSelect={setTravelDate}
+                                disabled={(date) => date < new Date()}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Return Date</label>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <button
+                                className={cn(
+                                  "w-full flex items-center gap-2 px-4 py-3 rounded-xl border border-border bg-background text-left hover:border-primary transition-colors",
+                                  !returnDate && "text-muted-foreground"
+                                )}
+                              >
+                                <CalendarIcon className="w-4 h-4" />
+                                {returnDate ? format(returnDate, "PPP") : "Select date"}
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0 bg-popover border-border" align="start">
+                              <Calendar
+                                mode="single"
+                                selected={returnDate}
+                                onSelect={setReturnDate}
+                                disabled={(date) => date < (travelDate || new Date())}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+                      </div>
+
+                      {/* Travelers Count */}
+                      <div className="space-y-3">
+                        <label className="text-sm font-medium">Travelers</label>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="flex items-center justify-between p-3 rounded-xl border border-border bg-background">
+                            <span className="text-sm">Adults</span>
+                            <div className="flex items-center gap-3">
+                              <motion.button
+                                whileHover={{ scale: 1.1 }}
+                                whileTap={{ scale: 0.9 }}
+                                onClick={() => setTravelers(prev => ({ ...prev, adults: Math.max(1, prev.adults - 1) }))}
+                                className="w-8 h-8 rounded-full bg-muted flex items-center justify-center hover:bg-primary/20 transition-colors"
+                              >
+                                <Minus className="w-4 h-4" />
+                              </motion.button>
+                              <span className="font-bold w-6 text-center">{travelers.adults}</span>
+                              <motion.button
+                                whileHover={{ scale: 1.1 }}
+                                whileTap={{ scale: 0.9 }}
+                                onClick={() => setTravelers(prev => ({ ...prev, adults: Math.min(10, prev.adults + 1) }))}
+                                className="w-8 h-8 rounded-full bg-muted flex items-center justify-center hover:bg-primary/20 transition-colors"
+                              >
+                                <Plus className="w-4 h-4" />
+                              </motion.button>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between p-3 rounded-xl border border-border bg-background">
+                            <span className="text-sm">Children</span>
+                            <div className="flex items-center gap-3">
+                              <motion.button
+                                whileHover={{ scale: 1.1 }}
+                                whileTap={{ scale: 0.9 }}
+                                onClick={() => setTravelers(prev => ({ ...prev, children: Math.max(0, prev.children - 1) }))}
+                                className="w-8 h-8 rounded-full bg-muted flex items-center justify-center hover:bg-primary/20 transition-colors"
+                              >
+                                <Minus className="w-4 h-4" />
+                              </motion.button>
+                              <span className="font-bold w-6 text-center">{travelers.children}</span>
+                              <motion.button
+                                whileHover={{ scale: 1.1 }}
+                                whileTap={{ scale: 0.9 }}
+                                onClick={() => setTravelers(prev => ({ ...prev, children: Math.min(10, prev.children + 1) }))}
+                                className="w-8 h-8 rounded-full bg-muted flex items-center justify-center hover:bg-primary/20 transition-colors"
+                              >
+                                <Plus className="w-4 h-4" />
+                              </motion.button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Trip Extras */}
+                      <div className="space-y-3">
+                        <label className="text-sm font-medium">Customize Your Trip</label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {extraOptions.map((option) => (
+                            <motion.button
+                              key={option.id}
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.98 }}
+                              onClick={() => toggleExtra(option.id)}
+                              className={cn(
+                                "flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left",
+                                extras.includes(option.id)
+                                  ? "border-primary bg-primary/10"
+                                  : "border-border hover:border-primary/50"
+                              )}
+                            >
+                              <div className={cn(
+                                "w-10 h-10 rounded-xl flex items-center justify-center",
+                                extras.includes(option.id) ? "gradient-primary" : "bg-muted"
+                              )}>
+                                <option.icon className={cn(
+                                  "w-5 h-5",
+                                  extras.includes(option.id) ? "text-primary-foreground" : "text-muted-foreground"
+                                )} />
+                              </div>
+                              <div className="flex-1">
+                                <div className="font-medium text-sm">{option.label}</div>
+                                <div className="text-xs text-muted-foreground">+${option.price}</div>
+                              </div>
+                              {extras.includes(option.id) && (
+                                <motion.div
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  className="w-6 h-6 rounded-full gradient-primary flex items-center justify-center"
+                                >
+                                  <Check className="w-4 h-4 text-primary-foreground" />
+                                </motion.div>
+                              )}
+                            </motion.button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Total & Book */}
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-muted/50 border border-border">
+                        <div>
+                          <div className="text-sm text-muted-foreground">Estimated Total</div>
+                          <div className="font-display font-bold text-3xl text-gradient">${calculateTotal().toLocaleString()}</div>
+                        </div>
+                        <motion.button
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          className="w-full sm:w-auto px-8 py-4 rounded-full gradient-primary text-primary-foreground font-bold text-lg shadow-glow"
+                        >
+                          Confirm Booking
+                        </motion.button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </>
           )}
