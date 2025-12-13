@@ -14,7 +14,90 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bookings: {
+        Row: {
+          adults: number
+          children: number
+          created_at: string
+          customer_name: string | null
+          destination_image: string | null
+          destination_name: string
+          email: string
+          extras: string[] | null
+          id: string
+          return_date: string
+          status: string
+          total_price: number
+          travel_date: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          adults?: number
+          children?: number
+          created_at?: string
+          customer_name?: string | null
+          destination_image?: string | null
+          destination_name: string
+          email: string
+          extras?: string[] | null
+          id?: string
+          return_date: string
+          status?: string
+          total_price: number
+          travel_date: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          adults?: number
+          children?: number
+          created_at?: string
+          customer_name?: string | null
+          destination_image?: string | null
+          destination_name?: string
+          email?: string
+          extras?: string[] | null
+          id?: string
+          return_date?: string
+          status?: string
+          total_price?: number
+          travel_date?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
