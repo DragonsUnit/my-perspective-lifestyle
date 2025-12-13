@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform, useSpring, useMotionValue, AnimatePresence } from "framer-motion";
-import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play, Quote, ChevronLeft, ChevronRight, Menu, X, Clock, Heart, Share2, Wifi, Coffee, Car, CalendarIcon, Minus, Plus, Check, Utensils, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { MapPin, Compass, Star, ArrowRight, Plane, Mountain, Palmtree, Camera, ChevronDown, Globe, Users, Shield, Play, Quote, ChevronLeft, ChevronRight, Menu, X, Clock, Heart, Share2, Wifi, Coffee, Car, CalendarIcon, Minus, Plus, Check, Utensils, Sparkles, User } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PageTransition } from "@/components/PageTransition";
 import { useRef, useState, useCallback, useEffect } from "react";
@@ -10,6 +10,9 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -221,6 +224,9 @@ const testimonials = [
 
 const Index = () => {
   const heroRef = useRef(null);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const { user } = useAuth();
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"]
@@ -246,6 +252,9 @@ const Index = () => {
   // Destination modal state
   const [selectedDestination, setSelectedDestination] = useState<typeof destinations[0] | null>(null);
   const [showBookingForm, setShowBookingForm] = useState(false);
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingEmail, setBookingEmail] = useState("");
+  const [bookingName, setBookingName] = useState("");
   
   // Booking form state
   const [travelDate, setTravelDate] = useState<Date>();
@@ -267,6 +276,7 @@ const Index = () => {
   const handleOpenModal = (destination: typeof destinations[0]) => {
     setSelectedDestination(destination);
     setShowBookingForm(false);
+    setBookingEmail(user?.email || "");
   };
 
   const calculateTotal = () => {
@@ -278,6 +288,93 @@ const Index = () => {
       return sum + (extra?.price || 0);
     }, 0);
     return (basePrice * travelerCount) + extrasTotal;
+  };
+
+  const handleConfirmBooking = async () => {
+    if (!selectedDestination || !travelDate || !returnDate || !bookingEmail) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields including your email.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setBookingLoading(true);
+
+    try {
+      const totalPrice = calculateTotal();
+      const extraLabels = extras.map(id => extraOptions.find(e => e.id === id)?.label || id);
+
+      // Save booking to database
+      const { data: booking, error: bookingError } = await supabase
+        .from("bookings")
+        .insert({
+          user_id: user?.id || null,
+          destination_name: selectedDestination.name,
+          destination_image: selectedDestination.image,
+          travel_date: format(travelDate, "yyyy-MM-dd"),
+          return_date: format(returnDate, "yyyy-MM-dd"),
+          adults: travelers.adults,
+          children: travelers.children,
+          extras: extraLabels,
+          total_price: totalPrice,
+          email: bookingEmail,
+          customer_name: bookingName || null,
+          status: "pending",
+        })
+        .select()
+        .single();
+
+      if (bookingError) throw bookingError;
+
+      // Send confirmation email
+      const { error: emailError } = await supabase.functions.invoke("send-booking-confirmation", {
+        body: {
+          email: bookingEmail,
+          customerName: bookingName,
+          destinationName: selectedDestination.name,
+          travelDate: format(travelDate, "MMM d, yyyy"),
+          returnDate: format(returnDate, "MMM d, yyyy"),
+          adults: travelers.adults,
+          children: travelers.children,
+          extras: extraLabels,
+          totalPrice: totalPrice,
+          bookingId: booking.id,
+        },
+      });
+
+      if (emailError) {
+        console.error("Email error:", emailError);
+      }
+
+      toast({
+        title: "Booking Confirmed!",
+        description: "Check your email for confirmation details.",
+      });
+
+      setSelectedDestination(null);
+      setShowBookingForm(false);
+      setTravelDate(undefined);
+      setReturnDate(undefined);
+      setTravelers({ adults: 2, children: 0 });
+      setExtras([]);
+      setBookingEmail("");
+      setBookingName("");
+
+      if (user) {
+        navigate("/dashboard");
+      }
+    } catch (error: any) {
+      console.error("Booking error:", error);
+      toast({
+        title: "Booking Failed",
+        description: error.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setBookingLoading(false);
+    }
   };
 
   const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
@@ -362,14 +459,28 @@ const Index = () => {
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <motion.button 
-              whileHover={{ scale: 1.05, boxShadow: "0 10px 30px -10px hsl(var(--glow-secondary) / 0.5)" }}
-              whileTap={{ scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 400, damping: 17 }}
-              className="hidden sm:block px-5 py-2 rounded-full gradient-warm text-secondary-foreground text-sm font-bold shadow-glow-secondary hover:shadow-lg transition-all btn-ripple"
-            >
-              Book Now
-            </motion.button>
+            {user ? (
+              <Link to="/dashboard">
+                <motion.button 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="hidden sm:flex items-center gap-2 px-5 py-2 rounded-full gradient-warm text-secondary-foreground text-sm font-bold shadow-glow-secondary"
+                >
+                  <User className="w-4 h-4" />
+                  Dashboard
+                </motion.button>
+              </Link>
+            ) : (
+              <Link to="/auth">
+                <motion.button 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="hidden sm:block px-5 py-2 rounded-full gradient-warm text-secondary-foreground text-sm font-bold shadow-glow-secondary"
+                >
+                  Login
+                </motion.button>
+              </Link>
+            )}
             
             {/* Mobile Menu Button */}
             <motion.button
@@ -1398,6 +1509,30 @@ const Index = () => {
                         </div>
                       </div>
 
+                      {/* Email & Name */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Your Email *</label>
+                          <input
+                            type="email"
+                            value={bookingEmail}
+                            onChange={(e) => setBookingEmail(e.target.value)}
+                            placeholder="you@example.com"
+                            className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Your Name</label>
+                          <input
+                            type="text"
+                            value={bookingName}
+                            onChange={(e) => setBookingName(e.target.value)}
+                            placeholder="John Doe"
+                            className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                          />
+                        </div>
+                      </div>
+
                       {/* Total & Book */}
                       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-muted/50 border border-border">
                         <div>
@@ -1407,9 +1542,15 @@ const Index = () => {
                         <motion.button
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
-                          className="w-full sm:w-auto px-8 py-4 rounded-full gradient-primary text-primary-foreground font-bold text-lg shadow-glow"
+                          onClick={handleConfirmBooking}
+                          disabled={bookingLoading}
+                          className="w-full sm:w-auto px-8 py-4 rounded-full gradient-primary text-primary-foreground font-bold text-lg shadow-glow disabled:opacity-50 flex items-center justify-center gap-2"
                         >
-                          Confirm Booking
+                          {bookingLoading ? (
+                            <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                          ) : (
+                            "Confirm Booking"
+                          )}
                         </motion.button>
                       </div>
                     </motion.div>
