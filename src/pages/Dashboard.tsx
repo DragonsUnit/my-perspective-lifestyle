@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, Link } from "react-router-dom";
+import { useUser, useClerk } from "@clerk/clerk-react";
 import { supabase } from "@/integrations/supabase/client";
 import { 
   Compass, LogOut, Calendar, Users, MapPin, DollarSign, 
@@ -9,7 +10,6 @@ import {
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import type { User } from "@supabase/supabase-js";
 
 interface Booking {
   id: string;
@@ -33,7 +33,8 @@ const statusConfig = {
 };
 
 const Dashboard = () => {
-  const [user, setUser] = useState<User | null>(null);
+  const { user, isLoaded } = useUser();
+  const { signOut } = useClerk();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -41,24 +42,12 @@ const Dashboard = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
-      if (!session?.user) {
-        navigate("/auth");
-      }
-    });
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (!session?.user) {
-        navigate("/auth");
-      } else {
-        fetchBookings(session.user.id);
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [navigate]);
+    if (isLoaded && !user) {
+      navigate("/auth");
+    } else if (user) {
+      fetchBookings(user.id);
+    }
+  }, [isLoaded, user, navigate]);
 
   const fetchBookings = async (userId: string) => {
     try {
@@ -83,7 +72,7 @@ const Dashboard = () => {
   };
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    await signOut();
     navigate("/");
   };
 
@@ -94,7 +83,7 @@ const Dashboard = () => {
     { label: "Total Spent", value: `$${bookings.reduce((acc, b) => acc + Number(b.total_price), 0).toLocaleString()}`, icon: DollarSign },
   ];
 
-  if (loading) {
+  if (!isLoaded || loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
@@ -118,7 +107,7 @@ const Dashboard = () => {
             <ThemeToggle />
             <div className="flex items-center gap-3">
               <div className="hidden sm:block text-right">
-                <p className="text-sm font-medium text-foreground">{user?.email}</p>
+                <p className="text-sm font-medium text-foreground">{user?.primaryEmailAddress?.emailAddress}</p>
                 <p className="text-xs text-muted-foreground">Traveler</p>
               </div>
               <motion.button
