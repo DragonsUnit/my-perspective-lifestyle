@@ -12,7 +12,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { useUser } from "@clerk/clerk-react";
+import { useAuth } from "@/hooks/useAuth";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -226,7 +226,7 @@ const Index = () => {
   const heroRef = useRef(null);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user } = useUser();
+  const { user } = useAuth();
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"]
@@ -276,7 +276,7 @@ const Index = () => {
   const handleOpenModal = (destination: typeof destinations[0]) => {
     setSelectedDestination(destination);
     setShowBookingForm(false);
-    setBookingEmail(user?.primaryEmailAddress?.emailAddress || "");
+    setBookingEmail(user?.email || "");
   };
 
   const calculateTotal = () => {
