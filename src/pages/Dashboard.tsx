@@ -1,14 +1,19 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { 
-  Compass, LogOut, Calendar, Users, MapPin, DollarSign, 
-  Clock, CheckCircle, XCircle, AlertCircle, Plane, ChevronRight
+  Plane, Calendar, DollarSign, TrendingUp, X,
+  Clock, CheckCircle, XCircle, Users, MapPin
 } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import { StatsCard } from "@/components/dashboard/StatsCard";
+import { RecentBookings } from "@/components/dashboard/RecentBookings";
+import { QuickActions } from "@/components/dashboard/QuickActions";
+import { UpcomingTrip } from "@/components/dashboard/UpcomingTrip";
 import type { User } from "@supabase/supabase-js";
 
 interface Booking {
@@ -87,189 +92,130 @@ const Dashboard = () => {
     navigate("/");
   };
 
+  const upcomingBooking = bookings.find(
+    (b) => (b.status === "pending" || b.status === "confirmed") && new Date(b.travel_date) > new Date()
+  );
+
   const stats = [
-    { label: "Total Trips", value: bookings.length, icon: Plane },
-    { label: "Upcoming", value: bookings.filter(b => b.status === "pending" || b.status === "confirmed").length, icon: Calendar },
-    { label: "Completed", value: bookings.filter(b => b.status === "completed").length, icon: CheckCircle },
-    { label: "Total Spent", value: `$${bookings.reduce((acc, b) => acc + Number(b.total_price), 0).toLocaleString()}`, icon: DollarSign },
+    { 
+      label: "Total Trips", 
+      value: bookings.length, 
+      icon: Plane,
+      variant: "primary" as const,
+    },
+    { 
+      label: "Upcoming", 
+      value: bookings.filter(b => b.status === "pending" || b.status === "confirmed").length, 
+      icon: Calendar,
+      variant: "default" as const,
+    },
+    { 
+      label: "Completed", 
+      value: bookings.filter(b => b.status === "completed").length, 
+      icon: CheckCircle,
+      variant: "default" as const,
+    },
+    { 
+      label: "Total Spent", 
+      value: `$${bookings.reduce((acc, b) => acc + Number(b.total_price), 0).toLocaleString()}`, 
+      icon: DollarSign,
+      variant: "secondary" as const,
+    },
   ];
 
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+          <p className="text-muted-foreground">Loading your dashboard...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 glass-strong border-b border-border/50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-glow">
-              <Compass className="w-5 h-5 text-primary-foreground" />
+    <div className="min-h-screen bg-background flex w-full">
+      {/* Sidebar */}
+      <DashboardSidebar onSignOut={handleSignOut} userEmail={user?.email} />
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-x-hidden">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="font-display font-bold text-2xl text-foreground">
+                Welcome back! 👋
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Here's what's happening with your travels
+              </p>
             </div>
-            <span className="font-display font-bold text-xl text-foreground">Wanderlust</span>
-          </Link>
-          
-          <div className="flex items-center gap-4">
-            <ThemeToggle />
             <div className="flex items-center gap-3">
-              <div className="hidden sm:block text-right">
-                <p className="text-sm font-medium text-foreground">{user?.email}</p>
-                <p className="text-xs text-muted-foreground">Traveler</p>
-              </div>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={handleSignOut}
-                className="p-2.5 rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
-              >
-                <LogOut className="w-5 h-5" />
-              </motion.button>
+              <ThemeToggle />
             </div>
+          </div>
+        </header>
+
+        {/* Content */}
+        <div className="p-6 space-y-6">
+          {/* Quick Actions */}
+          <section>
+            <h2 className="font-display font-semibold text-lg text-foreground mb-4">
+              Quick Actions
+            </h2>
+            <QuickActions />
+          </section>
+
+          {/* Stats Grid */}
+          <section>
+            <h2 className="font-display font-semibold text-lg text-foreground mb-4">
+              Your Stats
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {stats.map((stat, index) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <StatsCard {...stat} />
+                </motion.div>
+              ))}
+            </div>
+          </section>
+
+          {/* Two Column Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Left Column - Upcoming Trip */}
+            <section className="lg:col-span-1">
+              <h2 className="font-display font-semibold text-lg text-foreground mb-4">
+                Next Adventure
+              </h2>
+              <UpcomingTrip 
+                booking={upcomingBooking || null} 
+                onClick={() => upcomingBooking && setSelectedBooking(upcomingBooking)} 
+              />
+            </section>
+
+            {/* Right Column - Recent Bookings */}
+            <section className="lg:col-span-2">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="font-display font-semibold text-lg text-foreground">
+                  Recent Bookings
+                </h2>
+                {bookings.length > 5 && (
+                  <button className="text-sm text-primary font-medium hover:underline">
+                    View All
+                  </button>
+                )}
+              </div>
+              <RecentBookings bookings={bookings} onSelect={setSelectedBooking} />
+            </section>
           </div>
         </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        {/* Welcome Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <h1 className="font-display font-bold text-3xl md:text-4xl text-foreground mb-2">
-            Welcome back! 👋
-          </h1>
-          <p className="text-muted-foreground">
-            Here's an overview of your travel adventures.
-          </p>
-        </motion.div>
-
-        {/* Stats Grid */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"
-        >
-          {stats.map((stat, index) => (
-            <motion.div
-              key={stat.label}
-              whileHover={{ y: -5, scale: 1.02 }}
-              className="bg-card border border-border rounded-2xl p-5 shadow-sm"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
-                  <stat.icon className="w-5 h-5 text-primary-foreground" />
-                </div>
-              </div>
-              <p className="font-display font-bold text-2xl text-foreground">{stat.value}</p>
-              <p className="text-sm text-muted-foreground">{stat.label}</p>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Bookings Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="font-display font-bold text-2xl text-foreground">Your Bookings</h2>
-            <Link 
-              to="/#destinations"
-              className="text-sm text-primary font-medium hover:underline flex items-center gap-1"
-            >
-              Book New Trip <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          {bookings.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="bg-card border border-border rounded-2xl p-12 text-center"
-            >
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                <Plane className="w-8 h-8 text-primary" />
-              </div>
-              <h3 className="font-display font-bold text-xl text-foreground mb-2">No trips yet</h3>
-              <p className="text-muted-foreground mb-6">Start planning your next adventure!</p>
-              <Link to="/#destinations">
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="px-6 py-3 rounded-full gradient-primary text-primary-foreground font-bold shadow-glow"
-                >
-                  Explore Destinations
-                </motion.button>
-              </Link>
-            </motion.div>
-          ) : (
-            <div className="grid gap-4">
-              {bookings.map((booking, index) => {
-                const status = statusConfig[booking.status as keyof typeof statusConfig] || statusConfig.pending;
-                const StatusIcon = status.icon;
-                
-                return (
-                  <motion.div
-                    key={booking.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                    whileHover={{ scale: 1.01 }}
-                    onClick={() => setSelectedBooking(booking)}
-                    className="bg-card border border-border rounded-2xl p-5 cursor-pointer hover:shadow-lg transition-all"
-                  >
-                    <div className="flex flex-col md:flex-row gap-4">
-                      {booking.destination_image && (
-                        <img
-                          src={booking.destination_image}
-                          alt={booking.destination_name}
-                          className="w-full md:w-32 h-24 object-cover rounded-xl"
-                        />
-                      )}
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between gap-4 mb-3">
-                          <div>
-                            <h3 className="font-display font-bold text-lg text-foreground">
-                              {booking.destination_name}
-                            </h3>
-                            <p className="text-sm text-muted-foreground flex items-center gap-1">
-                              <Calendar className="w-4 h-4" />
-                              {format(new Date(booking.travel_date), "MMM d")} - {format(new Date(booking.return_date), "MMM d, yyyy")}
-                            </p>
-                          </div>
-                          <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${status.bg}`}>
-                            <StatusIcon className={`w-4 h-4 ${status.color}`} />
-                            <span className={`text-sm font-medium capitalize ${status.color}`}>
-                              {booking.status}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <Users className="w-4 h-4" />
-                            {booking.adults} Adults{booking.children > 0 && `, ${booking.children} Children`}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <DollarSign className="w-4 h-4" />
-                            ${Number(booking.total_price).toLocaleString()}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          )}
-        </motion.div>
       </main>
 
       {/* Booking Detail Modal */}
@@ -281,82 +227,93 @@ const Dashboard = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedBooking(null)}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+              className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-card border border-border rounded-3xl p-6 z-50 max-h-[80vh] overflow-y-auto"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-card border border-border rounded-2xl z-50 max-h-[85vh] overflow-hidden shadow-2xl"
             >
-              <h2 className="font-display font-bold text-2xl text-foreground mb-4">
-                Booking Details
-              </h2>
-              
-              {selectedBooking.destination_image && (
-                <img
-                  src={selectedBooking.destination_image}
-                  alt={selectedBooking.destination_name}
-                  className="w-full h-48 object-cover rounded-xl mb-4"
-                />
-              )}
-              
-              <div className="space-y-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Destination</p>
-                  <p className="font-medium text-foreground">{selectedBooking.destination_name}</p>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
+              {/* Modal Header */}
+              <div className="flex items-center justify-between p-5 border-b border-border">
+                <h2 className="font-display font-bold text-xl text-foreground">
+                  Booking Details
+                </h2>
+                <button
+                  onClick={() => setSelectedBooking(null)}
+                  className="p-2 rounded-lg hover:bg-muted transition-colors"
+                >
+                  <X className="w-5 h-5 text-muted-foreground" />
+                </button>
+              </div>
+
+              {/* Modal Content */}
+              <div className="overflow-y-auto max-h-[calc(85vh-80px)] p-5">
+                {selectedBooking.destination_image && (
+                  <img
+                    src={selectedBooking.destination_image}
+                    alt={selectedBooking.destination_name}
+                    className="w-full h-48 object-cover rounded-xl mb-5"
+                  />
+                )}
+                
+                <div className="space-y-4">
                   <div>
-                    <p className="text-sm text-muted-foreground">Travel Date</p>
-                    <p className="font-medium text-foreground">
-                      {format(new Date(selectedBooking.travel_date), "MMM d, yyyy")}
+                    <p className="text-sm text-muted-foreground mb-1">Destination</p>
+                    <p className="font-display font-semibold text-lg text-foreground flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-primary" />
+                      {selectedBooking.destination_name}
                     </p>
                   </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Return Date</p>
-                    <p className="font-medium text-foreground">
-                      {format(new Date(selectedBooking.return_date), "MMM d, yyyy")}
-                    </p>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Travelers</p>
-                  <p className="font-medium text-foreground">
-                    {selectedBooking.adults} Adults
-                    {selectedBooking.children > 0 && `, ${selectedBooking.children} Children`}
-                  </p>
-                </div>
-                {selectedBooking.extras && selectedBooking.extras.length > 0 && (
-                  <div>
-                    <p className="text-sm text-muted-foreground">Extras</p>
-                    <div className="flex flex-wrap gap-2 mt-1">
-                      {selectedBooking.extras.map((extra) => (
-                        <span key={extra} className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full">
-                          {extra}
-                        </span>
-                      ))}
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-muted/50 rounded-xl p-3">
+                      <p className="text-xs text-muted-foreground mb-1">Travel Date</p>
+                      <p className="font-medium text-foreground">
+                        {format(new Date(selectedBooking.travel_date), "MMM d, yyyy")}
+                      </p>
+                    </div>
+                    <div className="bg-muted/50 rounded-xl p-3">
+                      <p className="text-xs text-muted-foreground mb-1">Return Date</p>
+                      <p className="font-medium text-foreground">
+                        {format(new Date(selectedBooking.return_date), "MMM d, yyyy")}
+                      </p>
                     </div>
                   </div>
-                )}
-                <div className="pt-4 border-t border-border">
-                  <div className="flex items-center justify-between">
-                    <p className="text-lg font-medium text-foreground">Total</p>
-                    <p className="font-display font-bold text-2xl text-primary">
-                      ${Number(selectedBooking.total_price).toLocaleString()}
+                  
+                  <div className="bg-muted/50 rounded-xl p-3">
+                    <p className="text-xs text-muted-foreground mb-1">Travelers</p>
+                    <p className="font-medium text-foreground flex items-center gap-2">
+                      <Users className="w-4 h-4 text-primary" />
+                      {selectedBooking.adults} Adults
+                      {selectedBooking.children > 0 && `, ${selectedBooking.children} Children`}
                     </p>
+                  </div>
+                  
+                  {selectedBooking.extras && selectedBooking.extras.length > 0 && (
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-2">Extras</p>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedBooking.extras.map((extra) => (
+                          <span key={extra} className="px-3 py-1.5 bg-primary/10 text-primary text-sm rounded-full font-medium">
+                            {extra}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div className="pt-4 border-t border-border">
+                    <div className="flex items-center justify-between">
+                      <p className="text-lg font-medium text-foreground">Total</p>
+                      <p className="font-display font-bold text-2xl text-primary">
+                        ${Number(selectedBooking.total_price).toLocaleString()}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
-              
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => setSelectedBooking(null)}
-                className="w-full mt-6 py-3 rounded-xl bg-muted text-foreground font-medium"
-              >
-                Close
-              </motion.button>
             </motion.div>
           </>
         )}
