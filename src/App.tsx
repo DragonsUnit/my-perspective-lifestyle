@@ -19,6 +19,14 @@ import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
+import DashboardLayout from "./pages/dashboard/DashboardLayout";
+import MyTrips from "./pages/dashboard/MyTrips";
+import Upcoming from "./pages/dashboard/Upcoming";
+import Wishlist from "./pages/dashboard/Wishlist";
+import Notifications from "./pages/dashboard/Notifications";
+import Profile from "./pages/dashboard/Profile";
+import Payments from "./pages/dashboard/Payments";
+import Settings from "./pages/dashboard/Settings";
 
 const queryClient = new QueryClient();
 
@@ -44,6 +52,15 @@ const App = () => (
             <Route path="/terms" element={<Terms />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard" element={<DashboardLayout />}>
+              <Route path="trips" element={<MyTrips />} />
+              <Route path="upcoming" element={<Upcoming />} />
+              <Route path="wishlist" element={<Wishlist />} />
+              <Route path="notifications" element={<Notifications />} />
+              <Route path="profile" element={<Profile />} />
+              <Route path="payments" element={<Payments />} />
+              <Route path="settings" element={<Settings />} />
+            </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
