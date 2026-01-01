@@ -49,14 +49,14 @@ const Header = () => {
             <a href="/" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
               Home
             </a>
-            <a href="/#articles" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
-              Articles
-            </a>
-            <a href="/wellness" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
-              Wellness
-            </a>
             <a href="/travel" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
               Travel
+            </a>
+            <a href="/shop" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
+              Shop
+            </a>
+            <a href="/community" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
+              Community
             </a>
             <a href="/about" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
               About
@@ -99,14 +99,14 @@ const Header = () => {
               <a href="/" className="text-sm font-medium hover:text-accent transition-colors">
                 Home
               </a>
-              <a href="/#articles" className="text-sm font-medium hover:text-accent transition-colors">
-                Articles
-              </a>
-              <a href="/wellness" className="text-sm font-medium hover:text-accent transition-colors">
-                Wellness
-              </a>
               <a href="/travel" className="text-sm font-medium hover:text-accent transition-colors">
                 Travel
+              </a>
+              <a href="/shop" className="text-sm font-medium hover:text-accent transition-colors">
+                Shop
+              </a>
+              <a href="/community" className="text-sm font-medium hover:text-accent transition-colors">
+                Community
               </a>
               <a href="/about" className="text-sm font-medium hover:text-accent transition-colors">
                 About
