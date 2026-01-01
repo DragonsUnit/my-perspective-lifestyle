@@ -98,6 +98,39 @@ export type Database = {
         }
         Relationships: []
       }
+      wishlist: {
+        Row: {
+          created_at: string
+          destination_image: string | null
+          destination_name: string
+          id: string
+          location: string | null
+          price_from: number | null
+          rating: number | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          destination_image?: string | null
+          destination_name: string
+          id?: string
+          location?: string | null
+          price_from?: number | null
+          rating?: number | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          destination_image?: string | null
+          destination_name?: string
+          id?: string
+          location?: string | null
+          price_from?: number | null
+          rating?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
