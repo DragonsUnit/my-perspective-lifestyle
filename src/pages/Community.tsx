@@ -1,53 +1,28 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Users, MessageCircle, Heart, Share2, Bookmark, Camera, MapPin, TrendingUp, Award, Send } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Users, MessageCircle, Heart, Share2, Bookmark, Camera, MapPin, TrendingUp, Award, Send, X, Loader2, Image as ImageIcon } from "lucide-react";
 import Header from "@/components/Header";
 import { PageTransition } from "@/components/PageTransition";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { formatDistanceToNow } from "date-fns";
 
-const posts = [
-  {
-    id: 1,
-    user: {
-      name: "Sarah Chen",
-      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150",
-      location: "Bali, Indonesia",
-      verified: true,
-    },
-    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800",
-    caption: "Found paradise in Ubud 🌴 The rice terraces are absolutely breathtaking. Day 5 of my solo adventure!",
-    likes: 1234,
-    comments: 89,
-    timeAgo: "2 hours ago",
-  },
-  {
-    id: 2,
-    user: {
-      name: "Marco Rodriguez",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150",
-      location: "Santorini, Greece",
-      verified: false,
-    },
-    image: "https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?w=800",
-    caption: "Sunset watching in Oia. This view never gets old. Who else has this on their bucket list? 🇬🇷",
-    likes: 2567,
-    comments: 156,
-    timeAgo: "5 hours ago",
-  },
-  {
-    id: 3,
-    user: {
-      name: "Emma Johnson",
-      avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150",
-      location: "Tokyo, Japan",
-      verified: true,
-    },
-    image: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800",
-    caption: "Exploring the streets of Shibuya at night. The energy here is unmatched! 🗼✨",
-    likes: 3421,
-    comments: 234,
-    timeAgo: "8 hours ago",
-  },
-];
+interface Profile {
+  full_name: string | null;
+  avatar_url: string | null;
+}
+
+interface Post {
+  id: string;
+  user_id: string;
+  content: string;
+  image_url: string | null;
+  location: string | null;
+  likes_count: number;
+  comments_count: number;
+  created_at: string;
+  profile?: Profile;
+}
 
 const trendingDestinations = [
   { name: "Maldives", posts: "12.5K", image: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=200" },
@@ -63,6 +38,166 @@ const topTravelers = [
 
 const Community = () => {
   const [activeTab, setActiveTab] = useState<"feed" | "discover" | "groups">("feed");
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+  const [profile, setProfile] = useState<any>(null);
+  
+  // Create post state
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [postContent, setPostContent] = useState("");
+  const [postLocation, setPostLocation] = useState("");
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fetchUser();
+    fetchPosts();
+  }, []);
+
+  const fetchUser = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    setUser(user);
+    
+    if (user) {
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      setProfile(profileData);
+    }
+  };
+
+  const fetchPosts = async () => {
+    try {
+      // Fetch posts
+      const { data: postsData, error: postsError } = await supabase
+        .from("community_posts")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(20);
+
+      if (postsError) throw postsError;
+
+      // Fetch profiles for all unique user_ids
+      const userIds = [...new Set(postsData?.map(p => p.user_id) || [])];
+      
+      let profilesMap: Record<string, Profile> = {};
+      
+      if (userIds.length > 0) {
+        const { data: profilesData } = await supabase
+          .from("profiles")
+          .select("user_id, full_name, avatar_url")
+          .in("user_id", userIds);
+        
+        profilesData?.forEach(p => {
+          profilesMap[p.user_id] = { full_name: p.full_name, avatar_url: p.avatar_url };
+        });
+      }
+
+      // Combine posts with profiles
+      const postsWithProfiles = postsData?.map(post => ({
+        ...post,
+        profile: profilesMap[post.user_id] || null
+      })) || [];
+
+      setPosts(postsWithProfiles);
+    } catch (error: any) {
+      console.error("Error fetching posts:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("Image must be less than 5MB");
+        return;
+      }
+      setSelectedImage(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
+  const removeImage = () => {
+    setSelectedImage(null);
+    setImagePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const uploadImage = async (file: File, userId: string): Promise<string | null> => {
+    const fileExt = file.name.split(".").pop();
+    const fileName = `${userId}/${Date.now()}.${fileExt}`;
+    
+    const { error: uploadError } = await supabase.storage
+      .from("community-images")
+      .upload(fileName, file);
+
+    if (uploadError) {
+      console.error("Upload error:", uploadError);
+      throw uploadError;
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from("community-images")
+      .getPublicUrl(fileName);
+
+    return publicUrl;
+  };
+
+  const handleCreatePost = async () => {
+    if (!user) {
+      toast.error("Please sign in to create a post");
+      return;
+    }
+
+    if (!postContent.trim()) {
+      toast.error("Please write something");
+      return;
+    }
+
+    setCreating(true);
+    try {
+      let imageUrl = null;
+
+      if (selectedImage) {
+        imageUrl = await uploadImage(selectedImage, user.id);
+      }
+
+      const { error } = await supabase.from("community_posts").insert({
+        user_id: user.id,
+        content: postContent.trim(),
+        location: postLocation.trim() || null,
+        image_url: imageUrl,
+      });
+
+      if (error) throw error;
+
+      toast.success("Post created successfully!");
+      setPostContent("");
+      setPostLocation("");
+      removeImage();
+      setShowCreateModal(false);
+      fetchPosts();
+    } catch (error: any) {
+      console.error("Error creating post:", error);
+      toast.error("Failed to create post");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const getInitials = (name: string | null) => {
+    if (!name) return "U";
+    return name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+  };
 
   return (
     <PageTransition>
@@ -139,17 +274,23 @@ const Community = () => {
                   className="bg-card border border-border rounded-2xl p-5"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold">
-                      Y
-                    </div>
-                    <input
-                      type="text"
-                      placeholder="Share your travel story..."
-                      className="flex-1 bg-muted px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50"
-                    />
+                    {profile?.avatar_url ? (
+                      <img src={profile.avatar_url} alt="" className="w-12 h-12 rounded-full object-cover" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold">
+                        {getInitials(profile?.full_name)}
+                      </div>
+                    )}
+                    <button
+                      onClick={() => user ? setShowCreateModal(true) : toast.error("Please sign in to post")}
+                      className="flex-1 bg-muted px-4 py-3 rounded-xl text-left text-muted-foreground hover:bg-muted/80 transition-colors"
+                    >
+                      Share your travel story...
+                    </button>
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
+                      onClick={() => user ? setShowCreateModal(true) : toast.error("Please sign in to post")}
                       className="p-3 rounded-xl gradient-primary text-primary-foreground"
                     >
                       <Camera className="w-5 h-5" />
@@ -157,7 +298,30 @@ const Community = () => {
                   </div>
                 </motion.div>
 
+                {/* Loading State */}
+                {loading && (
+                  <div className="flex items-center justify-center py-12">
+                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                  </div>
+                )}
+
                 {/* Posts */}
+                {!loading && posts.length === 0 && (
+                  <div className="bg-card border border-border rounded-2xl p-12 text-center">
+                    <MessageCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                    <h3 className="font-display font-bold text-xl text-foreground mb-2">No posts yet</h3>
+                    <p className="text-muted-foreground mb-6">Be the first to share your travel story!</p>
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => user ? setShowCreateModal(true) : toast.error("Please sign in to post")}
+                      className="px-6 py-3 rounded-full gradient-primary text-primary-foreground font-medium"
+                    >
+                      Create First Post
+                    </motion.button>
+                  </div>
+                )}
+
                 {posts.map((post, index) => (
                   <motion.div
                     key={post.id}
@@ -169,45 +333,57 @@ const Community = () => {
                     {/* Post Header */}
                     <div className="p-4 flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <img
-                          src={post.user.avatar}
-                          alt={post.user.name}
-                          className="w-12 h-12 rounded-full object-cover"
-                        />
+                        {post.profile?.avatar_url ? (
+                          <img
+                            src={post.profile.avatar_url}
+                            alt={post.profile.full_name || "User"}
+                            className="w-12 h-12 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold">
+                            {getInitials(post.profile?.full_name)}
+                          </div>
+                        )}
                         <div>
                           <div className="flex items-center gap-2">
-                            <h4 className="font-semibold text-foreground">{post.user.name}</h4>
-                            {post.user.verified && (
-                              <Award className="w-4 h-4 text-primary" />
-                            )}
+                            <h4 className="font-semibold text-foreground">
+                              {post.profile?.full_name || "Anonymous Traveler"}
+                            </h4>
                           </div>
-                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <MapPin className="w-3 h-3" />
-                            {post.user.location}
-                          </div>
+                          {post.location && (
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                              <MapPin className="w-3 h-3" />
+                              {post.location}
+                            </div>
+                          )}
                         </div>
                       </div>
-                      <span className="text-sm text-muted-foreground">{post.timeAgo}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
+                      </span>
                     </div>
 
                     {/* Post Image */}
-                    <img
-                      src={post.image}
-                      alt="Post"
-                      className="w-full h-80 object-cover"
-                    />
+                    {post.image_url && (
+                      <img
+                        src={post.image_url}
+                        alt="Post"
+                        className="w-full h-80 object-cover"
+                      />
+                    )}
 
                     {/* Post Actions */}
                     <div className="p-4">
-                      <div className="flex items-center justify-between mb-4">
+                      <p className="text-foreground mb-4">{post.content}</p>
+                      <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
                           <button className="flex items-center gap-2 text-muted-foreground hover:text-pink-500 transition-colors">
                             <Heart className="w-6 h-6" />
-                            <span className="font-medium">{post.likes.toLocaleString()}</span>
+                            <span className="font-medium">{post.likes_count}</span>
                           </button>
                           <button className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
                             <MessageCircle className="w-6 h-6" />
-                            <span className="font-medium">{post.comments}</span>
+                            <span className="font-medium">{post.comments_count}</span>
                           </button>
                           <button className="text-muted-foreground hover:text-primary transition-colors">
                             <Share2 className="w-6 h-6" />
@@ -217,7 +393,6 @@ const Community = () => {
                           <Bookmark className="w-6 h-6" />
                         </button>
                       </div>
-                      <p className="text-foreground">{post.caption}</p>
                     </div>
 
                     {/* Comment Input */}
@@ -319,14 +494,140 @@ const Community = () => {
                   <p className="text-primary-foreground/80 text-sm mb-4">
                     Share stories, get inspired, and plan your next adventure together.
                   </p>
-                  <button className="w-full py-2.5 bg-background text-foreground rounded-xl font-medium hover:bg-background/90 transition-colors">
-                    Create Account
-                  </button>
+                  <a href="/auth">
+                    <button className="w-full py-2.5 bg-background text-foreground rounded-xl font-medium hover:bg-background/90 transition-colors">
+                      Create Account
+                    </button>
+                  </a>
                 </motion.div>
               </div>
             </div>
           </div>
         </section>
+
+        {/* Create Post Modal */}
+        <AnimatePresence>
+          {showCreateModal && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+              onClick={() => !creating && setShowCreateModal(false)}
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                onClick={(e) => e.stopPropagation()}
+                className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full"
+              >
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="font-display font-bold text-xl text-foreground">Create Post</h2>
+                  <button
+                    onClick={() => !creating && setShowCreateModal(false)}
+                    className="p-2 hover:bg-muted rounded-full transition-colors"
+                    disabled={creating}
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  {/* User Info */}
+                  <div className="flex items-center gap-3">
+                    {profile?.avatar_url ? (
+                      <img src={profile.avatar_url} alt="" className="w-10 h-10 rounded-full object-cover" />
+                    ) : (
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold text-sm">
+                        {getInitials(profile?.full_name)}
+                      </div>
+                    )}
+                    <span className="font-medium text-foreground">{profile?.full_name || "Anonymous"}</span>
+                  </div>
+
+                  {/* Content */}
+                  <textarea
+                    value={postContent}
+                    onChange={(e) => setPostContent(e.target.value)}
+                    placeholder="Share your travel story..."
+                    className="w-full h-32 bg-muted px-4 py-3 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+                    disabled={creating}
+                  />
+
+                  {/* Location */}
+                  <div className="relative">
+                    <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <input
+                      type="text"
+                      value={postLocation}
+                      onChange={(e) => setPostLocation(e.target.value)}
+                      placeholder="Add location (optional)"
+                      className="w-full pl-10 pr-4 py-3 bg-muted rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      disabled={creating}
+                    />
+                  </div>
+
+                  {/* Image Upload */}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageSelect}
+                    className="hidden"
+                  />
+
+                  {imagePreview ? (
+                    <div className="relative">
+                      <img
+                        src={imagePreview}
+                        alt="Preview"
+                        className="w-full h-48 object-cover rounded-xl"
+                      />
+                      <button
+                        onClick={removeImage}
+                        disabled={creating}
+                        className="absolute top-2 right-2 p-1.5 bg-background/80 backdrop-blur-sm rounded-full hover:bg-destructive hover:text-white transition-colors"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={creating}
+                      className="w-full py-8 border-2 border-dashed border-border rounded-xl flex flex-col items-center gap-2 hover:border-primary/50 transition-colors"
+                    >
+                      <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                      <span className="text-sm text-muted-foreground">Click to add a photo</span>
+                    </button>
+                  )}
+
+                  {/* Submit Button */}
+                  <motion.button
+                    whileHover={{ scale: creating ? 1 : 1.02 }}
+                    whileTap={{ scale: creating ? 1 : 0.98 }}
+                    onClick={handleCreatePost}
+                    disabled={creating || !postContent.trim()}
+                    className="w-full py-3 rounded-xl gradient-primary text-primary-foreground font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {creating ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        Posting...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-5 h-5" />
+                        Share Post
+                      </>
+                    )}
+                  </motion.button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </PageTransition>
   );
