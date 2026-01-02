@@ -1,27 +1,27 @@
 import { motion } from "framer-motion";
-import { Plane, Search, Calendar, Gift, MapPin, Sparkles } from "lucide-react";
+import { Search, Calendar, Gift, Sparkles, PenSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const actions = [
+  {
+    icon: PenSquare,
+    label: "Create Post",
+    description: "Share your travel story",
+    href: "/community",
+    gradient: "gradient-primary",
+  },
   {
     icon: Search,
     label: "Search Trips",
     description: "Find your perfect destination",
     href: "/#destinations",
-    gradient: "gradient-primary",
+    gradient: "gradient-warm",
   },
   {
     icon: Calendar,
     label: "Plan Trip",
     description: "Create a custom itinerary",
     href: "/#destinations",
-    gradient: "gradient-warm",
-  },
-  {
-    icon: Gift,
-    label: "Gift Cards",
-    description: "Share the joy of travel",
-    href: "/",
     gradient: "bg-accent",
   },
   {
