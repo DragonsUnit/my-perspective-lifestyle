@@ -14,6 +14,10 @@ import {
   User,
   Bell,
   CreditCard,
+  ShoppingBag,
+  Hotel,
+  UtensilsCrossed,
+  Car,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -27,18 +31,25 @@ const menuItems = [
   { icon: Plane, label: "My Trips", path: "/dashboard/trips", section: "main" },
   { icon: Calendar, label: "Upcoming", path: "/dashboard/upcoming", section: "main" },
   { icon: Heart, label: "Wishlist", path: "/dashboard/wishlist", section: "main" },
-  { icon: Bell, label: "Notifications", path: "/dashboard/notifications", section: "account" },
-  { icon: User, label: "Profile", path: "/dashboard/profile", section: "account" },
-  { icon: CreditCard, label: "Payments", path: "/dashboard/payments", section: "account" },
-  { icon: Settings, label: "Settings", path: "/dashboard/settings", section: "account" },
+];
+
+const serviceItems = [
+  { icon: Hotel, label: "Hotels", path: "/dashboard/hotels", color: "from-blue-500 to-blue-600" },
+  { icon: UtensilsCrossed, label: "Food & Dining", path: "/dashboard/food", color: "from-orange-500 to-red-500" },
+  { icon: Car, label: "Rides", path: "/dashboard/rides", color: "from-green-500 to-emerald-600" },
+  { icon: ShoppingBag, label: "E-commerce", path: "/dashboard/shop", color: "from-purple-500 to-pink-500" },
+];
+
+const accountItems = [
+  { icon: Bell, label: "Notifications", path: "/dashboard/notifications" },
+  { icon: User, label: "Profile", path: "/dashboard/profile" },
+  { icon: CreditCard, label: "Payments", path: "/dashboard/payments" },
+  { icon: Settings, label: "Settings", path: "/dashboard/settings" },
 ];
 
 export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps) => {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
-
-  const mainItems = menuItems.filter((item) => item.section === "main");
-  const accountItems = menuItems.filter((item) => item.section === "account");
 
   const isActive = (path: string) => {
     if (path === "/dashboard") {
@@ -52,19 +63,20 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
       initial={false}
       animate={{ width: collapsed ? 80 : 280 }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
-      className="h-screen sticky top-0 bg-card border-r border-border flex flex-col"
+      className="h-screen sticky top-0 bg-gradient-to-b from-card via-card to-card/95 border-r border-border flex flex-col shadow-xl"
     >
       {/* Logo */}
-      <div className="p-4 border-b border-border">
+      <div className="p-4 border-b border-border/50">
         <Link to="/" className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-glow shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-primary to-primary/80 flex items-center justify-center shadow-lg shadow-primary/25 shrink-0">
             <Plane className="w-5 h-5 text-primary-foreground" />
           </div>
           {!collapsed && (
             <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="font-display font-bold text-xl text-foreground"
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              className="font-display font-bold text-xl bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent"
             >
               Wanderlust
             </motion.span>
@@ -77,44 +89,89 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="p-4 border-b border-border"
+          className="p-4 border-b border-border/50"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <User className="w-5 h-5 text-primary" />
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
+            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/20">
+              <User className="w-5 h-5 text-primary-foreground" />
             </div>
             <div className="overflow-hidden">
-              <p className="text-sm font-medium text-foreground truncate">
+              <p className="text-sm font-semibold text-foreground truncate">
                 {userEmail || "Traveler"}
               </p>
-              <p className="text-xs text-muted-foreground">Premium Member</p>
+              <div className="flex items-center gap-1.5">
+                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                <p className="text-xs text-muted-foreground">Premium Member</p>
+              </div>
             </div>
           </div>
         </motion.div>
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto p-3 space-y-6">
+      <nav className="flex-1 overflow-y-auto p-3 space-y-5">
         {/* Main Section */}
         <div>
           {!collapsed && (
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-3 mb-2">
+            <p className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-widest px-3 mb-2">
               Travel
             </p>
           )}
           <ul className="space-y-1">
-            {mainItems.map((item) => (
+            {menuItems.map((item) => (
               <li key={item.path}>
                 <Link
                   to={item.path}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200",
+                    "group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300",
                     isActive(item.path)
-                      ? "bg-primary text-primary-foreground shadow-glow"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/30"
+                      : "text-muted-foreground hover:bg-muted/80 hover:text-foreground hover:translate-x-1"
                   )}
                 >
-                  <item.icon className="w-5 h-5 shrink-0" />
+                  <item.icon className={cn(
+                    "w-5 h-5 shrink-0 transition-transform duration-300",
+                    !isActive(item.path) && "group-hover:scale-110"
+                  )} />
+                  {!collapsed && (
+                    <span className="text-sm font-medium">{item.label}</span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Services Section */}
+        <div>
+          {!collapsed && (
+            <p className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-widest px-3 mb-2">
+              Services
+            </p>
+          )}
+          <ul className="space-y-1.5">
+            {serviceItems.map((item) => (
+              <li key={item.path}>
+                <Link
+                  to={item.path}
+                  className={cn(
+                    "group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300",
+                    isActive(item.path)
+                      ? `bg-gradient-to-r ${item.color} text-white shadow-lg`
+                      : "text-muted-foreground hover:bg-muted/80 hover:text-foreground hover:translate-x-1"
+                  )}
+                >
+                  <div className={cn(
+                    "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300",
+                    isActive(item.path)
+                      ? "bg-white/20"
+                      : `bg-gradient-to-br ${item.color} shadow-md group-hover:scale-110 group-hover:shadow-lg`
+                  )}>
+                    <item.icon className={cn(
+                      "w-4 h-4",
+                      isActive(item.path) ? "text-white" : "text-white"
+                    )} />
+                  </div>
                   {!collapsed && (
                     <span className="text-sm font-medium">{item.label}</span>
                   )}
@@ -127,7 +184,7 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
         {/* Account Section */}
         <div>
           {!collapsed && (
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-3 mb-2">
+            <p className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-widest px-3 mb-2">
               Account
             </p>
           )}
@@ -137,13 +194,16 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
                 <Link
                   to={item.path}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200",
+                    "group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300",
                     isActive(item.path)
-                      ? "bg-primary text-primary-foreground shadow-glow"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/30"
+                      : "text-muted-foreground hover:bg-muted/80 hover:text-foreground hover:translate-x-1"
                   )}
                 >
-                  <item.icon className="w-5 h-5 shrink-0" />
+                  <item.icon className={cn(
+                    "w-5 h-5 shrink-0 transition-transform duration-300",
+                    !isActive(item.path) && "group-hover:scale-110"
+                  )} />
                   {!collapsed && (
                     <span className="text-sm font-medium">{item.label}</span>
                   )}
@@ -155,25 +215,25 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
       </nav>
 
       {/* Bottom Section */}
-      <div className="p-3 border-t border-border space-y-1">
+      <div className="p-3 border-t border-border/50 space-y-1 bg-gradient-to-t from-muted/30 to-transparent">
         <button
           onClick={() => {}}
           className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-xl w-full transition-all duration-200",
-            "text-muted-foreground hover:bg-muted hover:text-foreground"
+            "group flex items-center gap-3 px-3 py-2.5 rounded-xl w-full transition-all duration-300",
+            "text-muted-foreground hover:bg-muted/80 hover:text-foreground hover:translate-x-1"
           )}
         >
-          <HelpCircle className="w-5 h-5 shrink-0" />
+          <HelpCircle className="w-5 h-5 shrink-0 group-hover:scale-110 transition-transform" />
           {!collapsed && <span className="text-sm font-medium">Help & Support</span>}
         </button>
         <button
           onClick={onSignOut}
           className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-xl w-full transition-all duration-200",
-            "text-destructive hover:bg-destructive/10"
+            "group flex items-center gap-3 px-3 py-2.5 rounded-xl w-full transition-all duration-300",
+            "text-destructive hover:bg-destructive/10 hover:translate-x-1"
           )}
         >
-          <LogOut className="w-5 h-5 shrink-0" />
+          <LogOut className="w-5 h-5 shrink-0 group-hover:scale-110 transition-transform" />
           {!collapsed && <span className="text-sm font-medium">Sign Out</span>}
         </button>
       </div>
@@ -181,7 +241,7 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
       {/* Collapse Toggle */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors shadow-sm"
+        className="absolute -right-3 top-20 w-7 h-7 rounded-full bg-gradient-to-br from-card to-muted border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:scale-110 transition-all shadow-lg"
       >
         {collapsed ? (
           <ChevronRight className="w-4 h-4" />
