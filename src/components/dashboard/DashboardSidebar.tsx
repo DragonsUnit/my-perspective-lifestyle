@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -20,6 +20,8 @@ import {
   Car,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 interface DashboardSidebarProps {
   onSignOut: () => void;
@@ -27,10 +29,10 @@ interface DashboardSidebarProps {
 }
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Overview", path: "/dashboard", section: "main" },
-  { icon: Plane, label: "My Trips", path: "/dashboard/trips", section: "main" },
-  { icon: Calendar, label: "Upcoming", path: "/dashboard/upcoming", section: "main" },
-  { icon: Heart, label: "Wishlist", path: "/dashboard/wishlist", section: "main" },
+  { icon: LayoutDashboard, label: "Overview", path: "/dashboard", section: "main", hasBadge: false },
+  { icon: Plane, label: "My Trips", path: "/dashboard/trips", section: "main", hasBadge: false },
+  { icon: Calendar, label: "Upcoming", path: "/dashboard/upcoming", section: "main", hasBadge: true },
+  { icon: Heart, label: "Wishlist", path: "/dashboard/wishlist", section: "main", hasBadge: false },
 ];
 
 const serviceItems = [
@@ -49,13 +51,38 @@ const accountItems = [
 
 export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps) => {
   const [collapsed, setCollapsed] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(2); // Mock count for notifications
+  const [pendingBookings, setPendingBookings] = useState(0);
   const location = useLocation();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    const fetchPendingBookings = async () => {
+      if (!user?.id) return;
+      
+      const { count } = await supabase
+        .from("bookings")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("status", "pending");
+      
+      setPendingBookings(count || 0);
+    };
+
+    fetchPendingBookings();
+  }, [user?.id]);
 
   const isActive = (path: string) => {
     if (path === "/dashboard") {
       return location.pathname === "/dashboard";
     }
     return location.pathname.startsWith(path);
+  };
+
+  const getBadgeCount = (path: string) => {
+    if (path === "/dashboard/notifications") return unreadNotifications;
+    if (path === "/dashboard/upcoming") return pendingBookings;
+    return 0;
   };
 
   return (
@@ -118,27 +145,47 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
             </p>
           )}
           <ul className="space-y-1">
-            {menuItems.map((item) => (
-              <li key={item.path}>
-                <Link
-                  to={item.path}
-                  className={cn(
-                    "group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300",
-                    isActive(item.path)
-                      ? "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/30"
-                      : "text-muted-foreground hover:bg-muted/80 hover:text-foreground hover:translate-x-1"
-                  )}
-                >
-                  <item.icon className={cn(
-                    "w-5 h-5 shrink-0 transition-transform duration-300",
-                    !isActive(item.path) && "group-hover:scale-110"
-                  )} />
-                  {!collapsed && (
-                    <span className="text-sm font-medium">{item.label}</span>
-                  )}
-                </Link>
-              </li>
-            ))}
+            {menuItems.map((item) => {
+              const badgeCount = item.hasBadge ? getBadgeCount(item.path) : 0;
+              return (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    className={cn(
+                      "group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 relative",
+                      isActive(item.path)
+                        ? "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/30"
+                        : "text-muted-foreground hover:bg-muted/80 hover:text-foreground hover:translate-x-1"
+                    )}
+                  >
+                    <div className="relative">
+                      <item.icon className={cn(
+                        "w-5 h-5 shrink-0 transition-transform duration-300",
+                        !isActive(item.path) && "group-hover:scale-110"
+                      )} />
+                      {badgeCount > 0 && collapsed && (
+                        <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center shadow-md">
+                          {badgeCount > 9 ? "9+" : badgeCount}
+                        </span>
+                      )}
+                    </div>
+                    {!collapsed && (
+                      <span className="text-sm font-medium flex-1">{item.label}</span>
+                    )}
+                    {!collapsed && badgeCount > 0 && (
+                      <span className={cn(
+                        "min-w-[22px] h-[22px] rounded-full text-[11px] font-bold flex items-center justify-center shadow-sm",
+                        isActive(item.path)
+                          ? "bg-white/20 text-primary-foreground"
+                          : "bg-destructive text-destructive-foreground"
+                      )}>
+                        {badgeCount > 9 ? "9+" : badgeCount}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
@@ -189,27 +236,47 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
             </p>
           )}
           <ul className="space-y-1">
-            {accountItems.map((item) => (
-              <li key={item.path}>
-                <Link
-                  to={item.path}
-                  className={cn(
-                    "group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300",
-                    isActive(item.path)
-                      ? "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/30"
-                      : "text-muted-foreground hover:bg-muted/80 hover:text-foreground hover:translate-x-1"
-                  )}
-                >
-                  <item.icon className={cn(
-                    "w-5 h-5 shrink-0 transition-transform duration-300",
-                    !isActive(item.path) && "group-hover:scale-110"
-                  )} />
-                  {!collapsed && (
-                    <span className="text-sm font-medium">{item.label}</span>
-                  )}
-                </Link>
-              </li>
-            ))}
+            {accountItems.map((item) => {
+              const badgeCount = getBadgeCount(item.path);
+              return (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    className={cn(
+                      "group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 relative",
+                      isActive(item.path)
+                        ? "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/30"
+                        : "text-muted-foreground hover:bg-muted/80 hover:text-foreground hover:translate-x-1"
+                    )}
+                  >
+                    <div className="relative">
+                      <item.icon className={cn(
+                        "w-5 h-5 shrink-0 transition-transform duration-300",
+                        !isActive(item.path) && "group-hover:scale-110"
+                      )} />
+                      {badgeCount > 0 && collapsed && (
+                        <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center shadow-md">
+                          {badgeCount > 9 ? "9+" : badgeCount}
+                        </span>
+                      )}
+                    </div>
+                    {!collapsed && (
+                      <span className="text-sm font-medium flex-1">{item.label}</span>
+                    )}
+                    {!collapsed && badgeCount > 0 && (
+                      <span className={cn(
+                        "min-w-[22px] h-[22px] rounded-full text-[11px] font-bold flex items-center justify-center shadow-sm",
+                        isActive(item.path)
+                          ? "bg-white/20 text-primary-foreground"
+                          : "bg-destructive text-destructive-foreground"
+                      )}>
+                        {badgeCount > 9 ? "9+" : badgeCount}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </nav>
