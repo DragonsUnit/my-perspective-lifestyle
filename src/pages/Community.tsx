@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, MessageCircle, Heart, Share2, Bookmark, Camera, MapPin, TrendingUp, Award, Send, X, Loader2, Image as ImageIcon } from "lucide-react";
+import { Users, MessageCircle, Heart, Share2, Bookmark, Camera, MapPin, TrendingUp, Award, Send, X, Loader2, Image as ImageIcon, Trash2 } from "lucide-react";
 import Header from "@/components/Header";
 import { PageTransition } from "@/components/PageTransition";
 import { supabase } from "@/integrations/supabase/client";
@@ -199,6 +199,34 @@ const Community = () => {
     return name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
   };
 
+  const handleDeletePost = async (postId: string, imageUrl: string | null) => {
+    if (!user) return;
+    
+    try {
+      // Delete the image from storage if exists
+      if (imageUrl) {
+        const path = imageUrl.split("/community-images/")[1];
+        if (path) {
+          await supabase.storage.from("community-images").remove([path]);
+        }
+      }
+
+      const { error } = await supabase
+        .from("community_posts")
+        .delete()
+        .eq("id", postId)
+        .eq("user_id", user.id);
+
+      if (error) throw error;
+
+      setPosts(posts.filter(p => p.id !== postId));
+      toast.success("Post deleted");
+    } catch (error: any) {
+      console.error("Error deleting post:", error);
+      toast.error("Failed to delete post");
+    }
+  };
+
   return (
     <PageTransition>
       <div className="min-h-screen bg-background">
@@ -358,9 +386,20 @@ const Community = () => {
                           )}
                         </div>
                       </div>
-                      <span className="text-sm text-muted-foreground">
-                        {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">
+                          {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
+                        </span>
+                        {user?.id === post.user_id && (
+                          <button
+                            onClick={() => handleDeletePost(post.id, post.image_url)}
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                            title="Delete post"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     {/* Post Image */}
