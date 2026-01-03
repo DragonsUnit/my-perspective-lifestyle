@@ -42,6 +42,7 @@ const Dashboard = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [cancellingBooking, setCancellingBooking] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -90,6 +91,37 @@ const Dashboard = () => {
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     navigate("/");
+  };
+
+  const handleCancelBooking = async (bookingId: string) => {
+    setCancellingBooking(true);
+    try {
+      const { error } = await supabase
+        .from("bookings")
+        .update({ status: "cancelled" })
+        .eq("id", bookingId);
+
+      if (error) throw error;
+
+      setBookings(prev => 
+        prev.map(b => b.id === bookingId ? { ...b, status: "cancelled" } : b)
+      );
+      setSelectedBooking(null);
+      
+      toast({
+        title: "Booking Cancelled",
+        description: "Your booking has been successfully cancelled.",
+      });
+    } catch (error: any) {
+      console.error("Error cancelling booking:", error);
+      toast({
+        title: "Error",
+        description: "Failed to cancel booking. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setCancellingBooking(false);
+    }
   };
 
   const upcomingBooking = bookings.find(
@@ -221,101 +253,138 @@ const Dashboard = () => {
       {/* Booking Detail Modal */}
       <AnimatePresence>
         {selectedBooking && (
-          <>
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedBooking(null)}
-              className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50"
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             />
+            
+            {/* Modal */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-card border border-border rounded-2xl z-50 max-h-[85vh] overflow-hidden shadow-2xl"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden"
             >
-              {/* Modal Header */}
-              <div className="flex items-center justify-between p-5 border-b border-border">
-                <h2 className="font-display font-bold text-xl text-foreground">
-                  Booking Details
-                </h2>
-                <button
-                  onClick={() => setSelectedBooking(null)}
-                  className="p-2 rounded-lg hover:bg-muted transition-colors"
-                >
-                  <X className="w-5 h-5 text-muted-foreground" />
-                </button>
-              </div>
-
-              {/* Modal Content */}
-              <div className="overflow-y-auto max-h-[calc(85vh-80px)] p-5">
-                {selectedBooking.destination_image && (
+              {/* Modal Header with Image */}
+              <div className="relative">
+                {selectedBooking.destination_image ? (
                   <img
                     src={selectedBooking.destination_image}
                     alt={selectedBooking.destination_name}
-                    className="w-full h-48 object-cover rounded-xl mb-5"
+                    className="w-full h-40 object-cover"
                   />
+                ) : (
+                  <div className="w-full h-40 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+                    <MapPin className="w-12 h-12 text-primary/40" />
+                  </div>
                 )}
+                <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
                 
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">Destination</p>
-                    <p className="font-display font-semibold text-lg text-foreground flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-primary" />
-                      {selectedBooking.destination_name}
-                    </p>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-muted/50 rounded-xl p-3">
-                      <p className="text-xs text-muted-foreground mb-1">Travel Date</p>
-                      <p className="font-medium text-foreground">
-                        {format(new Date(selectedBooking.travel_date), "MMM d, yyyy")}
-                      </p>
-                    </div>
-                    <div className="bg-muted/50 rounded-xl p-3">
-                      <p className="text-xs text-muted-foreground mb-1">Return Date</p>
-                      <p className="font-medium text-foreground">
-                        {format(new Date(selectedBooking.return_date), "MMM d, yyyy")}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="bg-muted/50 rounded-xl p-3">
-                    <p className="text-xs text-muted-foreground mb-1">Travelers</p>
-                    <p className="font-medium text-foreground flex items-center gap-2">
-                      <Users className="w-4 h-4 text-primary" />
-                      {selectedBooking.adults} Adults
-                      {selectedBooking.children > 0 && `, ${selectedBooking.children} Children`}
-                    </p>
-                  </div>
-                  
-                  {selectedBooking.extras && selectedBooking.extras.length > 0 && (
-                    <div>
-                      <p className="text-sm text-muted-foreground mb-2">Extras</p>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedBooking.extras.map((extra) => (
-                          <span key={extra} className="px-3 py-1.5 bg-primary/10 text-primary text-sm rounded-full font-medium">
-                            {extra}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  
-                  <div className="pt-4 border-t border-border">
-                    <div className="flex items-center justify-between">
-                      <p className="text-lg font-medium text-foreground">Total</p>
-                      <p className="font-display font-bold text-2xl text-primary">
-                        ${Number(selectedBooking.total_price).toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
+                {/* Close Button */}
+                <button
+                  onClick={() => setSelectedBooking(null)}
+                  className="absolute top-3 right-3 p-2 bg-black/40 hover:bg-black/60 rounded-full transition-colors"
+                >
+                  <X className="w-4 h-4 text-white" />
+                </button>
+                
+                {/* Status Badge */}
+                <div className="absolute bottom-3 left-4">
+                  {(() => {
+                    const status = statusConfig[selectedBooking.status as keyof typeof statusConfig] || statusConfig.pending;
+                    const StatusIcon = status.icon;
+                    return (
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${status.bg} ${status.color}`}>
+                        <StatusIcon className="w-3.5 h-3.5" />
+                        {selectedBooking.status.charAt(0).toUpperCase() + selectedBooking.status.slice(1)}
+                      </span>
+                    );
+                  })()}
                 </div>
               </div>
+
+              {/* Modal Content */}
+              <div className="p-5 space-y-4">
+                {/* Destination */}
+                <div className="text-center pb-3 border-b border-border">
+                  <h2 className="font-display font-bold text-xl text-foreground">
+                    {selectedBooking.destination_name}
+                  </h2>
+                </div>
+                
+                {/* Dates */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-muted/50 rounded-xl p-3 text-center">
+                    <p className="text-xs text-muted-foreground mb-1">Departure</p>
+                    <p className="font-semibold text-foreground">
+                      {format(new Date(selectedBooking.travel_date), "MMM d, yyyy")}
+                    </p>
+                  </div>
+                  <div className="bg-muted/50 rounded-xl p-3 text-center">
+                    <p className="text-xs text-muted-foreground mb-1">Return</p>
+                    <p className="font-semibold text-foreground">
+                      {format(new Date(selectedBooking.return_date), "MMM d, yyyy")}
+                    </p>
+                  </div>
+                </div>
+                
+                {/* Travelers */}
+                <div className="bg-muted/50 rounded-xl p-3 flex items-center justify-center gap-2">
+                  <Users className="w-4 h-4 text-primary" />
+                  <span className="font-medium text-foreground">
+                    {selectedBooking.adults} Adults
+                    {selectedBooking.children > 0 && `, ${selectedBooking.children} Children`}
+                  </span>
+                </div>
+                
+                {/* Extras */}
+                {selectedBooking.extras && selectedBooking.extras.length > 0 && (
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {selectedBooking.extras.map((extra) => (
+                      <span key={extra} className="px-3 py-1 bg-primary/10 text-primary text-xs rounded-full font-medium">
+                        {extra}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                
+                {/* Total Price */}
+                <div className="pt-3 border-t border-border text-center">
+                  <p className="text-sm text-muted-foreground mb-1">Total Price</p>
+                  <p className="font-display font-bold text-3xl text-primary">
+                    ${Number(selectedBooking.total_price).toLocaleString()}
+                  </p>
+                </div>
+                
+                {/* Cancel Button */}
+                {(selectedBooking.status === "pending" || selectedBooking.status === "confirmed") && (
+                  <button
+                    onClick={() => handleCancelBooking(selectedBooking.id)}
+                    disabled={cancellingBooking}
+                    className="w-full py-3 px-4 bg-destructive/10 hover:bg-destructive/20 text-destructive font-medium rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {cancellingBooking ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-destructive/30 border-t-destructive rounded-full animate-spin" />
+                        Cancelling...
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-4 h-4" />
+                        Cancel Booking
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
             </motion.div>
-          </>
+          </div>
         )}
       </AnimatePresence>
     </div>
