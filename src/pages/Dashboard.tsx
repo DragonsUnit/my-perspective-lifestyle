@@ -3,10 +3,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { 
-  Plane, Calendar, DollarSign, TrendingUp, X,
-  Clock, CheckCircle, XCircle, Users, MapPin
+  Plane, Calendar, DollarSign, X, Download, Printer,
+  Clock, CheckCircle, XCircle, Users, MapPin, TrendingUp,
+  Sparkles, Globe, Award
 } from "lucide-react";
-import { format } from "date-fns";
+import { format, differenceInDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
@@ -14,6 +15,7 @@ import { StatsCard } from "@/components/dashboard/StatsCard";
 import { RecentBookings } from "@/components/dashboard/RecentBookings";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import { UpcomingTrip } from "@/components/dashboard/UpcomingTrip";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import type { User } from "@supabase/supabase-js";
 
 interface Booking {
@@ -31,10 +33,10 @@ interface Booking {
 }
 
 const statusConfig = {
-  pending: { icon: Clock, color: "text-yellow-500", bg: "bg-yellow-500/10" },
-  confirmed: { icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/10" },
-  cancelled: { icon: XCircle, color: "text-red-500", bg: "bg-red-500/10" },
-  completed: { icon: Plane, color: "text-primary", bg: "bg-primary/10" },
+  pending: { icon: Clock, color: "text-yellow-500", bg: "bg-yellow-500/10", label: "Pending" },
+  confirmed: { icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/10", label: "Confirmed" },
+  cancelled: { icon: XCircle, color: "text-red-500", bg: "bg-red-500/10", label: "Cancelled" },
+  completed: { icon: Plane, color: "text-primary", bg: "bg-primary/10", label: "Completed" },
 };
 
 const Dashboard = () => {
@@ -124,35 +126,52 @@ const Dashboard = () => {
     }
   };
 
+  const handleDownloadReceipt = async (booking: Booking) => {
+    const { default: html2canvas } = await import("html2canvas");
+    const { default: jsPDF } = await import("jspdf");
+    
+    const receiptElement = document.getElementById("booking-receipt");
+    if (!receiptElement) return;
+
+    const canvas = await html2canvas(receiptElement, { scale: 2, backgroundColor: "#ffffff" });
+    const imgData = canvas.toDataURL("image/png");
+    const pdf = new jsPDF("p", "mm", "a4");
+    const imgWidth = 190;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    pdf.addImage(imgData, "PNG", 10, 10, imgWidth, imgHeight);
+    pdf.save(`booking-${booking.destination_name.replace(/\s+/g, "-")}.pdf`);
+    
+    toast({ title: "Receipt Downloaded", description: "Your booking receipt has been saved." });
+  };
+
+  const handlePrintReceipt = () => {
+    window.print();
+  };
+
   const upcomingBooking = bookings.find(
     (b) => (b.status === "pending" || b.status === "confirmed") && new Date(b.travel_date) > new Date()
   );
 
+  // Calculate spending data for chart
+  const spendingData = bookings
+    .filter(b => b.status !== "cancelled")
+    .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+    .slice(-6)
+    .map(b => ({
+      name: format(new Date(b.created_at), "MMM"),
+      amount: Number(b.total_price),
+    }));
+
+  // Travel insights
+  const totalSpent = bookings.filter(b => b.status !== "cancelled").reduce((acc, b) => acc + Number(b.total_price), 0);
+  const avgTripCost = bookings.length > 0 ? Math.round(totalSpent / bookings.filter(b => b.status !== "cancelled").length) : 0;
+  const uniqueDestinations = new Set(bookings.map(b => b.destination_name)).size;
+
   const stats = [
-    { 
-      label: "Total Trips", 
-      value: bookings.length, 
-      icon: Plane,
-      variant: "primary" as const,
-    },
-    { 
-      label: "Upcoming", 
-      value: bookings.filter(b => b.status === "pending" || b.status === "confirmed").length, 
-      icon: Calendar,
-      variant: "default" as const,
-    },
-    { 
-      label: "Completed", 
-      value: bookings.filter(b => b.status === "completed").length, 
-      icon: CheckCircle,
-      variant: "default" as const,
-    },
-    { 
-      label: "Total Spent", 
-      value: `$${bookings.reduce((acc, b) => acc + Number(b.total_price), 0).toLocaleString()}`, 
-      icon: DollarSign,
-      variant: "secondary" as const,
-    },
+    { label: "Total Trips", value: bookings.length, icon: Plane, variant: "primary" as const },
+    { label: "Upcoming", value: bookings.filter(b => b.status === "pending" || b.status === "confirmed").length, icon: Calendar, variant: "default" as const },
+    { label: "Completed", value: bookings.filter(b => b.status === "completed").length, icon: CheckCircle, variant: "default" as const },
+    { label: "Total Spent", value: `$${totalSpent.toLocaleString()}`, icon: DollarSign, variant: "secondary" as const },
   ];
 
   if (loading) {
@@ -168,21 +187,14 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background flex w-full">
-      {/* Sidebar */}
       <DashboardSidebar onSignOut={handleSignOut} userEmail={user?.email} />
 
-      {/* Main Content */}
       <main className="flex-1 overflow-x-hidden">
-        {/* Top Bar */}
         <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="font-display font-bold text-2xl text-foreground">
-                Welcome back! 👋
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Here's what's happening with your travels
-              </p>
+              <h1 className="font-display font-bold text-2xl text-foreground">Welcome back! 👋</h1>
+              <p className="text-sm text-muted-foreground">Here's what's happening with your travels</p>
             </div>
             <div className="flex items-center gap-3">
               <ThemeToggle />
@@ -190,58 +202,124 @@ const Dashboard = () => {
           </div>
         </header>
 
-        {/* Content */}
         <div className="p-6 space-y-6">
           {/* Quick Actions */}
           <section>
-            <h2 className="font-display font-semibold text-lg text-foreground mb-4">
-              Quick Actions
-            </h2>
+            <h2 className="font-display font-semibold text-lg text-foreground mb-4">Quick Actions</h2>
             <QuickActions />
           </section>
 
           {/* Stats Grid */}
           <section>
-            <h2 className="font-display font-semibold text-lg text-foreground mb-4">
-              Your Stats
-            </h2>
+            <h2 className="font-display font-semibold text-lg text-foreground mb-4">Your Stats</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {stats.map((stat, index) => (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                >
+                <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }}>
                   <StatsCard {...stat} />
                 </motion.div>
               ))}
             </div>
           </section>
 
-          {/* Two Column Layout */}
+          {/* Advanced Analytics Section */}
+          <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Spending Chart */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }} 
+              animate={{ opacity: 1, y: 0 }}
+              className="lg:col-span-2 bg-card border border-border rounded-2xl p-6"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="font-display font-bold text-lg text-foreground">Spending Overview</h3>
+                  <p className="text-sm text-muted-foreground">Your travel expenses over time</p>
+                </div>
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 rounded-full">
+                  <TrendingUp className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-medium text-primary">+12%</span>
+                </div>
+              </div>
+              {spendingData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={200}>
+                  <AreaChart data={spendingData}>
+                    <defs>
+                      <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickFormatter={(v) => `$${v}`} />
+                    <Tooltip 
+                      contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px' }}
+                      labelStyle={{ color: 'hsl(var(--foreground))' }}
+                      formatter={(value: number) => [`$${value.toLocaleString()}`, 'Amount']}
+                    />
+                    <Area type="monotone" dataKey="amount" stroke="hsl(var(--primary))" strokeWidth={2} fillOpacity={1} fill="url(#colorAmount)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-[200px] flex items-center justify-center text-muted-foreground">
+                  <p>No spending data yet</p>
+                </div>
+              )}
+            </motion.div>
+
+            {/* Travel Insights */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }} 
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="bg-gradient-to-br from-primary/10 via-accent/5 to-secondary/10 border border-border rounded-2xl p-6"
+            >
+              <div className="flex items-center gap-2 mb-6">
+                <Sparkles className="w-5 h-5 text-primary" />
+                <h3 className="font-display font-bold text-lg text-foreground">Travel Insights</h3>
+              </div>
+              <div className="space-y-4">
+                <div className="flex items-center gap-4 p-3 bg-background/60 rounded-xl">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Globe className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-foreground">{uniqueDestinations}</p>
+                    <p className="text-xs text-muted-foreground">Destinations Explored</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 p-3 bg-background/60 rounded-xl">
+                  <div className="p-2 bg-accent/20 rounded-lg">
+                    <DollarSign className="w-5 h-5 text-accent-foreground" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-foreground">${avgTripCost.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">Avg. Trip Cost</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 p-3 bg-background/60 rounded-xl">
+                  <div className="p-2 bg-secondary/20 rounded-lg">
+                    <Award className="w-5 h-5 text-secondary-foreground" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-foreground">Explorer</p>
+                    <p className="text-xs text-muted-foreground">Traveler Level</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </section>
+
+          {/* Upcoming Trip & Recent Bookings */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Left Column - Upcoming Trip */}
             <section className="lg:col-span-1">
-              <h2 className="font-display font-semibold text-lg text-foreground mb-4">
-                Next Adventure
-              </h2>
-              <UpcomingTrip 
-                booking={upcomingBooking || null} 
-                onClick={() => upcomingBooking && setSelectedBooking(upcomingBooking)} 
-              />
+              <h2 className="font-display font-semibold text-lg text-foreground mb-4">Next Adventure</h2>
+              <UpcomingTrip booking={upcomingBooking || null} onClick={() => upcomingBooking && setSelectedBooking(upcomingBooking)} />
             </section>
 
-            {/* Right Column - Recent Bookings */}
             <section className="lg:col-span-2">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="font-display font-semibold text-lg text-foreground">
-                  Recent Bookings
-                </h2>
+                <h2 className="font-display font-semibold text-lg text-foreground">Recent Bookings</h2>
                 {bookings.length > 5 && (
-                  <button className="text-sm text-primary font-medium hover:underline">
-                    View All
-                  </button>
+                  <button className="text-sm text-primary font-medium hover:underline">View All</button>
                 )}
               </div>
               <RecentBookings bookings={bookings} onSelect={setSelectedBooking} />
@@ -250,124 +328,151 @@ const Dashboard = () => {
         </div>
       </main>
 
-      {/* Booking Detail Modal */}
+      {/* Enhanced Booking Detail Modal */}
       <AnimatePresence>
         {selectedBooking && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedBooking(null)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/70 backdrop-blur-md"
             />
             
-            {/* Modal */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden"
+              className="relative w-full max-w-lg bg-card border border-border rounded-3xl shadow-2xl overflow-hidden"
+              id="booking-receipt"
             >
-              {/* Modal Header with Image */}
-              <div className="relative">
+              {/* Header Image */}
+              <div className="relative h-48">
                 {selectedBooking.destination_image ? (
                   <img
                     src={selectedBooking.destination_image}
                     alt={selectedBooking.destination_name}
-                    className="w-full h-40 object-cover"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-40 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-                    <MapPin className="w-12 h-12 text-primary/40" />
+                  <div className="w-full h-full bg-gradient-to-br from-primary via-primary/80 to-accent flex items-center justify-center">
+                    <Plane className="w-16 h-16 text-primary-foreground/50" />
                   </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
                 
                 {/* Close Button */}
                 <button
                   onClick={() => setSelectedBooking(null)}
-                  className="absolute top-3 right-3 p-2 bg-black/40 hover:bg-black/60 rounded-full transition-colors"
+                  className="absolute top-4 right-4 p-2.5 bg-black/50 hover:bg-black/70 rounded-full transition-colors backdrop-blur-sm"
                 >
-                  <X className="w-4 h-4 text-white" />
+                  <X className="w-5 h-5 text-white" />
                 </button>
-                
+
+                {/* Destination Title */}
+                <div className="absolute bottom-4 left-6 right-6">
+                  <h2 className="font-display font-bold text-2xl text-foreground drop-shadow-lg">
+                    {selectedBooking.destination_name}
+                  </h2>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="p-6 space-y-5">
                 {/* Status Badge */}
-                <div className="absolute bottom-3 left-4">
+                <div className="flex justify-center">
                   {(() => {
                     const status = statusConfig[selectedBooking.status as keyof typeof statusConfig] || statusConfig.pending;
                     const StatusIcon = status.icon;
                     return (
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${status.bg} ${status.color}`}>
-                        <StatusIcon className="w-3.5 h-3.5" />
-                        {selectedBooking.status.charAt(0).toUpperCase() + selectedBooking.status.slice(1)}
+                      <span className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold ${status.bg} ${status.color}`}>
+                        <StatusIcon className="w-4 h-4" />
+                        {status.label}
                       </span>
                     );
                   })()}
                 </div>
-              </div>
 
-              {/* Modal Content */}
-              <div className="p-5 space-y-4">
-                {/* Destination */}
-                <div className="text-center pb-3 border-b border-border">
-                  <h2 className="font-display font-bold text-xl text-foreground">
-                    {selectedBooking.destination_name}
-                  </h2>
-                </div>
-                
-                {/* Dates */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-muted/50 rounded-xl p-3 text-center">
+                {/* Trip Details Grid */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
+                    <Calendar className="w-5 h-5 text-primary mx-auto mb-2" />
                     <p className="text-xs text-muted-foreground mb-1">Departure</p>
-                    <p className="font-semibold text-foreground">
-                      {format(new Date(selectedBooking.travel_date), "MMM d, yyyy")}
-                    </p>
+                    <p className="font-bold text-foreground">{format(new Date(selectedBooking.travel_date), "MMM d, yyyy")}</p>
                   </div>
-                  <div className="bg-muted/50 rounded-xl p-3 text-center">
+                  <div className="bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
+                    <Calendar className="w-5 h-5 text-primary mx-auto mb-2" />
                     <p className="text-xs text-muted-foreground mb-1">Return</p>
-                    <p className="font-semibold text-foreground">
-                      {format(new Date(selectedBooking.return_date), "MMM d, yyyy")}
+                    <p className="font-bold text-foreground">{format(new Date(selectedBooking.return_date), "MMM d, yyyy")}</p>
+                  </div>
+                </div>
+
+                {/* Duration & Travelers */}
+                <div className="flex gap-4">
+                  <div className="flex-1 bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
+                    <Clock className="w-5 h-5 text-primary mx-auto mb-2" />
+                    <p className="text-xs text-muted-foreground mb-1">Duration</p>
+                    <p className="font-bold text-foreground">
+                      {differenceInDays(new Date(selectedBooking.return_date), new Date(selectedBooking.travel_date))} nights
+                    </p>
+                  </div>
+                  <div className="flex-1 bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
+                    <Users className="w-5 h-5 text-primary mx-auto mb-2" />
+                    <p className="text-xs text-muted-foreground mb-1">Travelers</p>
+                    <p className="font-bold text-foreground">
+                      {selectedBooking.adults + selectedBooking.children} guests
                     </p>
                   </div>
                 </div>
-                
-                {/* Travelers */}
-                <div className="bg-muted/50 rounded-xl p-3 flex items-center justify-center gap-2">
-                  <Users className="w-4 h-4 text-primary" />
-                  <span className="font-medium text-foreground">
-                    {selectedBooking.adults} Adults
-                    {selectedBooking.children > 0 && `, ${selectedBooking.children} Children`}
-                  </span>
-                </div>
-                
+
                 {/* Extras */}
                 {selectedBooking.extras && selectedBooking.extras.length > 0 && (
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {selectedBooking.extras.map((extra) => (
-                      <span key={extra} className="px-3 py-1 bg-primary/10 text-primary text-xs rounded-full font-medium">
-                        {extra}
-                      </span>
-                    ))}
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2 text-center">Included Extras</p>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {selectedBooking.extras.map((extra) => (
+                        <span key={extra} className="px-3 py-1.5 bg-primary/10 text-primary text-xs rounded-full font-medium">
+                          {extra}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 )}
-                
+
                 {/* Total Price */}
-                <div className="pt-3 border-t border-border text-center">
+                <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 rounded-2xl p-5 text-center border border-primary/20">
                   <p className="text-sm text-muted-foreground mb-1">Total Price</p>
-                  <p className="font-display font-bold text-3xl text-primary">
+                  <p className="font-display font-bold text-4xl text-primary">
                     ${Number(selectedBooking.total_price).toLocaleString()}
                   </p>
                 </div>
-                
+
+                {/* Action Buttons */}
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => handleDownloadReceipt(selectedBooking)}
+                    className="flex-1 py-3 px-4 bg-primary/10 hover:bg-primary/20 text-primary font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Download className="w-4 h-4" />
+                    Download
+                  </button>
+                  <button
+                    onClick={handlePrintReceipt}
+                    className="flex-1 py-3 px-4 bg-muted hover:bg-muted/80 text-foreground font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Printer className="w-4 h-4" />
+                    Print
+                  </button>
+                </div>
+
                 {/* Cancel Button */}
                 {(selectedBooking.status === "pending" || selectedBooking.status === "confirmed") && (
                   <button
                     onClick={() => handleCancelBooking(selectedBooking.id)}
                     disabled={cancellingBooking}
-                    className="w-full py-3 px-4 bg-destructive/10 hover:bg-destructive/20 text-destructive font-medium rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full py-3 px-4 bg-destructive/10 hover:bg-destructive/20 text-destructive font-medium rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {cancellingBooking ? (
                       <>
