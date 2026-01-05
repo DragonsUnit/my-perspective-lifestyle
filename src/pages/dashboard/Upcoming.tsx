@@ -5,9 +5,19 @@ import { useOutletContext, Link } from "react-router-dom";
 import { format, differenceInDays } from "date-fns";
 import { 
   Calendar, MapPin, Users, Clock, Plane, ArrowRight, 
-  X, Download, XCircle, Sparkles, Sun, Moon
+  X, Download, XCircle, Sparkles, Sun, Moon, AlertTriangle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { User } from "@supabase/supabase-js";
 
 interface Booking {
@@ -30,6 +40,7 @@ const Upcoming = () => {
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [cancellingBooking, setCancellingBooking] = useState(false);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
   const receiptRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -419,7 +430,7 @@ const Upcoming = () => {
                 </button>
                 
                 <button
-                  onClick={() => handleCancelBooking(selectedBooking.id)}
+                  onClick={() => setShowCancelDialog(true)}
                   disabled={cancellingBooking}
                   className="w-full py-3 px-4 bg-destructive/10 hover:bg-destructive/20 text-destructive font-medium rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
                 >
@@ -440,6 +451,37 @@ const Upcoming = () => {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Cancel Confirmation Dialog */}
+      <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <div className="mx-auto w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center mb-2">
+              <AlertTriangle className="w-6 h-6 text-destructive" />
+            </div>
+            <AlertDialogTitle className="text-center">Cancel Booking?</AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
+              Are you sure you want to cancel your booking to{" "}
+              <span className="font-semibold text-foreground">{selectedBooking?.destination_name}</span>?
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="sm:justify-center gap-3">
+            <AlertDialogCancel className="flex-1">Keep Booking</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (selectedBooking) {
+                  handleCancelBooking(selectedBooking.id);
+                }
+                setShowCancelDialog(false);
+              }}
+              className="flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Yes, Cancel
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

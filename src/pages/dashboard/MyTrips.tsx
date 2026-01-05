@@ -6,13 +6,23 @@ import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSam
 import { 
   Plane, Calendar, Users, DollarSign, MapPin,
   Clock, CheckCircle, XCircle, Search, X, ChevronLeft, ChevronRight,
-  CalendarDays, LayoutGrid, Download, Printer, Pencil, Save, Minus, Plus
+  CalendarDays, LayoutGrid, Download, Printer, Pencil, Save, Minus, Plus, AlertTriangle
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { User } from "@supabase/supabase-js";
 
 interface Booking {
@@ -46,6 +56,7 @@ const MyTrips = () => {
   const [viewMode, setViewMode] = useState<"grid" | "calendar">("grid");
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [cancellingBooking, setCancellingBooking] = useState(false);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editedBooking, setEditedBooking] = useState<Partial<Booking>>({});
   const [savingBooking, setSavingBooking] = useState(false);
@@ -679,7 +690,7 @@ const MyTrips = () => {
                     {/* Cancel Button */}
                     {(selectedBooking.status === "pending" || selectedBooking.status === "confirmed") && (
                       <button
-                        onClick={() => handleCancelBooking(selectedBooking.id)}
+                        onClick={() => setShowCancelDialog(true)}
                         disabled={cancellingBooking}
                         className="w-full py-3 px-4 bg-destructive/10 hover:bg-destructive/20 text-destructive font-medium rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 border border-destructive/20"
                       >
@@ -703,6 +714,37 @@ const MyTrips = () => {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Cancel Confirmation Dialog */}
+      <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <div className="mx-auto w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center mb-2">
+              <AlertTriangle className="w-6 h-6 text-destructive" />
+            </div>
+            <AlertDialogTitle className="text-center">Cancel Booking?</AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
+              Are you sure you want to cancel your booking to{" "}
+              <span className="font-semibold text-foreground">{selectedBooking?.destination_name}</span>?
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="sm:justify-center gap-3">
+            <AlertDialogCancel className="flex-1">Keep Booking</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (selectedBooking) {
+                  handleCancelBooking(selectedBooking.id);
+                }
+                setShowCancelDialog(false);
+              }}
+              className="flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Yes, Cancel
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
