@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { 
   Plane, Calendar, DollarSign, X, Download, Printer,
   Clock, CheckCircle, XCircle, Users, MapPin, TrendingUp,
-  Sparkles, Globe, Award
+  Sparkles, Globe, Award, Pencil, Save, Minus, Plus
 } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
@@ -15,7 +15,10 @@ import { StatsCard } from "@/components/dashboard/StatsCard";
 import { RecentBookings } from "@/components/dashboard/RecentBookings";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import { UpcomingTrip } from "@/components/dashboard/UpcomingTrip";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { cn } from "@/lib/utils";
 import type { User } from "@supabase/supabase-js";
 
 interface Booking {
@@ -45,6 +48,9 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [cancellingBooking, setCancellingBooking] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedBooking, setEditedBooking] = useState<Partial<Booking>>({});
+  const [savingBooking, setSavingBooking] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -123,6 +129,61 @@ const Dashboard = () => {
       });
     } finally {
       setCancellingBooking(false);
+    }
+  };
+
+  const handleEditBooking = () => {
+    if (selectedBooking) {
+      setEditedBooking({
+        travel_date: selectedBooking.travel_date,
+        return_date: selectedBooking.return_date,
+        adults: selectedBooking.adults,
+        children: selectedBooking.children,
+      });
+      setIsEditing(true);
+    }
+  };
+
+  const handleSaveBooking = async () => {
+    if (!selectedBooking) return;
+    
+    setSavingBooking(true);
+    try {
+      const { error } = await supabase
+        .from("bookings")
+        .update({
+          travel_date: editedBooking.travel_date,
+          return_date: editedBooking.return_date,
+          adults: editedBooking.adults,
+          children: editedBooking.children,
+        })
+        .eq("id", selectedBooking.id);
+
+      if (error) throw error;
+
+      setBookings(prev =>
+        prev.map(b =>
+          b.id === selectedBooking.id
+            ? { ...b, ...editedBooking }
+            : b
+        )
+      );
+      setSelectedBooking({ ...selectedBooking, ...editedBooking } as Booking);
+      setIsEditing(false);
+      
+      toast({
+        title: "Booking Updated",
+        description: "Your booking details have been saved.",
+      });
+    } catch (error: any) {
+      console.error("Error updating booking:", error);
+      toast({
+        title: "Error",
+        description: "Failed to update booking. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingBooking(false);
     }
   };
 
@@ -336,7 +397,7 @@ const Dashboard = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setSelectedBooking(null)}
+              onClick={() => { setSelectedBooking(null); setIsEditing(false); }}
               className="absolute inset-0 bg-black/70 backdrop-blur-md"
             />
             
@@ -365,11 +426,21 @@ const Dashboard = () => {
                 
                 {/* Close Button */}
                 <button
-                  onClick={() => setSelectedBooking(null)}
+                  onClick={() => { setSelectedBooking(null); setIsEditing(false); }}
                   className="absolute top-4 right-4 p-2.5 bg-black/50 hover:bg-black/70 rounded-full transition-colors backdrop-blur-sm"
                 >
                   <X className="w-5 h-5 text-white" />
                 </button>
+
+                {/* Edit Button */}
+                {(selectedBooking.status === "pending" || selectedBooking.status === "confirmed") && !isEditing && (
+                  <button
+                    onClick={handleEditBooking}
+                    className="absolute top-4 left-4 p-2.5 bg-black/50 hover:bg-black/70 rounded-full transition-colors backdrop-blur-sm"
+                  >
+                    <Pencil className="w-5 h-5 text-white" />
+                  </button>
+                )}
 
                 {/* Destination Title */}
                 <div className="absolute bottom-4 left-6 right-6">
@@ -396,36 +467,147 @@ const Dashboard = () => {
                 </div>
 
                 {/* Trip Details Grid */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
-                    <Calendar className="w-5 h-5 text-primary mx-auto mb-2" />
-                    <p className="text-xs text-muted-foreground mb-1">Departure</p>
-                    <p className="font-bold text-foreground">{format(new Date(selectedBooking.travel_date), "MMM d, yyyy")}</p>
-                  </div>
-                  <div className="bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
-                    <Calendar className="w-5 h-5 text-primary mx-auto mb-2" />
-                    <p className="text-xs text-muted-foreground mb-1">Return</p>
-                    <p className="font-bold text-foreground">{format(new Date(selectedBooking.return_date), "MMM d, yyyy")}</p>
-                  </div>
-                </div>
+                {isEditing ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button className="bg-muted/50 rounded-2xl p-4 text-center border border-primary/50 hover:border-primary transition-colors">
+                            <Calendar className="w-5 h-5 text-primary mx-auto mb-2" />
+                            <p className="text-xs text-muted-foreground mb-1">Departure</p>
+                            <p className="font-bold text-foreground">
+                              {editedBooking.travel_date ? format(new Date(editedBooking.travel_date), "MMM d, yyyy") : "Select"}
+                            </p>
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <CalendarComponent
+                            mode="single"
+                            selected={editedBooking.travel_date ? new Date(editedBooking.travel_date) : undefined}
+                            onSelect={(date) => date && setEditedBooking(prev => ({ ...prev, travel_date: format(date, "yyyy-MM-dd") }))}
+                            disabled={(date) => date < new Date()}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button className="bg-muted/50 rounded-2xl p-4 text-center border border-primary/50 hover:border-primary transition-colors">
+                            <Calendar className="w-5 h-5 text-primary mx-auto mb-2" />
+                            <p className="text-xs text-muted-foreground mb-1">Return</p>
+                            <p className="font-bold text-foreground">
+                              {editedBooking.return_date ? format(new Date(editedBooking.return_date), "MMM d, yyyy") : "Select"}
+                            </p>
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="end">
+                          <CalendarComponent
+                            mode="single"
+                            selected={editedBooking.return_date ? new Date(editedBooking.return_date) : undefined}
+                            onSelect={(date) => date && setEditedBooking(prev => ({ ...prev, return_date: format(date, "yyyy-MM-dd") }))}
+                            disabled={(date) => date < new Date(editedBooking.travel_date || new Date())}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
 
-                {/* Duration & Travelers */}
-                <div className="flex gap-4">
-                  <div className="flex-1 bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
-                    <Clock className="w-5 h-5 text-primary mx-auto mb-2" />
-                    <p className="text-xs text-muted-foreground mb-1">Duration</p>
-                    <p className="font-bold text-foreground">
-                      {differenceInDays(new Date(selectedBooking.return_date), new Date(selectedBooking.travel_date))} nights
-                    </p>
-                  </div>
-                  <div className="flex-1 bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
-                    <Users className="w-5 h-5 text-primary mx-auto mb-2" />
-                    <p className="text-xs text-muted-foreground mb-1">Travelers</p>
-                    <p className="font-bold text-foreground">
-                      {selectedBooking.adults + selectedBooking.children} guests
-                    </p>
-                  </div>
-                </div>
+                    {/* Editable Travelers */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="bg-muted/50 rounded-2xl p-4 border border-border/50">
+                        <Users className="w-5 h-5 text-primary mx-auto mb-2" />
+                        <p className="text-xs text-muted-foreground mb-2 text-center">Adults</p>
+                        <div className="flex items-center justify-center gap-3">
+                          <button
+                            onClick={() => setEditedBooking(prev => ({ ...prev, adults: Math.max(1, (prev.adults || 1) - 1) }))}
+                            className="p-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors"
+                          >
+                            <Minus className="w-4 h-4" />
+                          </button>
+                          <span className="font-bold text-lg w-8 text-center">{editedBooking.adults || 1}</span>
+                          <button
+                            onClick={() => setEditedBooking(prev => ({ ...prev, adults: (prev.adults || 1) + 1 }))}
+                            className="p-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="bg-muted/50 rounded-2xl p-4 border border-border/50">
+                        <Users className="w-5 h-5 text-primary mx-auto mb-2" />
+                        <p className="text-xs text-muted-foreground mb-2 text-center">Children</p>
+                        <div className="flex items-center justify-center gap-3">
+                          <button
+                            onClick={() => setEditedBooking(prev => ({ ...prev, children: Math.max(0, (prev.children || 0) - 1) }))}
+                            className="p-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors"
+                          >
+                            <Minus className="w-4 h-4" />
+                          </button>
+                          <span className="font-bold text-lg w-8 text-center">{editedBooking.children || 0}</span>
+                          <button
+                            onClick={() => setEditedBooking(prev => ({ ...prev, children: (prev.children || 0) + 1 }))}
+                            className="p-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Save/Cancel Edit Buttons */}
+                    <div className="flex gap-3">
+                      <button
+                        onClick={handleSaveBooking}
+                        disabled={savingBooking}
+                        className="flex-1 py-3 px-4 bg-primary text-primary-foreground font-medium rounded-xl transition-colors flex items-center justify-center gap-2 hover:bg-primary/90 disabled:opacity-50"
+                      >
+                        {savingBooking ? (
+                          <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                        ) : (
+                          <Save className="w-4 h-4" />
+                        )}
+                        Save Changes
+                      </button>
+                      <button
+                        onClick={() => setIsEditing(false)}
+                        className="flex-1 py-3 px-4 bg-muted hover:bg-muted/80 text-foreground font-medium rounded-xl transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
+                        <Calendar className="w-5 h-5 text-primary mx-auto mb-2" />
+                        <p className="text-xs text-muted-foreground mb-1">Departure</p>
+                        <p className="font-bold text-foreground">{format(new Date(selectedBooking.travel_date), "MMM d, yyyy")}</p>
+                      </div>
+                      <div className="bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
+                        <Calendar className="w-5 h-5 text-primary mx-auto mb-2" />
+                        <p className="text-xs text-muted-foreground mb-1">Return</p>
+                        <p className="font-bold text-foreground">{format(new Date(selectedBooking.return_date), "MMM d, yyyy")}</p>
+                      </div>
+                    </div>
+
+                    {/* Duration & Travelers */}
+                    <div className="flex gap-4">
+                      <div className="flex-1 bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
+                        <Clock className="w-5 h-5 text-primary mx-auto mb-2" />
+                        <p className="text-xs text-muted-foreground mb-1">Duration</p>
+                        <p className="font-bold text-foreground">
+                          {differenceInDays(new Date(selectedBooking.return_date), new Date(selectedBooking.travel_date))} nights
+                        </p>
+                      </div>
+                      <div className="flex-1 bg-muted/50 rounded-2xl p-4 text-center border border-border/50">
+                        <Users className="w-5 h-5 text-primary mx-auto mb-2" />
+                        <p className="text-xs text-muted-foreground mb-1">Travelers</p>
+                        <p className="font-bold text-foreground">
+                          {selectedBooking.adults + selectedBooking.children} guests
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 {/* Extras */}
                 {selectedBooking.extras && selectedBooking.extras.length > 0 && (
@@ -449,43 +631,47 @@ const Dashboard = () => {
                   </p>
                 </div>
 
-                {/* Action Buttons */}
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => handleDownloadReceipt(selectedBooking)}
-                    className="flex-1 py-3 px-4 bg-primary/10 hover:bg-primary/20 text-primary font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Download className="w-4 h-4" />
-                    Download
-                  </button>
-                  <button
-                    onClick={handlePrintReceipt}
-                    className="flex-1 py-3 px-4 bg-muted hover:bg-muted/80 text-foreground font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Printer className="w-4 h-4" />
-                    Print
-                  </button>
-                </div>
+                {/* Action Buttons - Only show when not editing */}
+                {!isEditing && (
+                  <>
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => handleDownloadReceipt(selectedBooking)}
+                        className="flex-1 py-3 px-4 bg-primary/10 hover:bg-primary/20 text-primary font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+                      >
+                        <Download className="w-4 h-4" />
+                        Download
+                      </button>
+                      <button
+                        onClick={handlePrintReceipt}
+                        className="flex-1 py-3 px-4 bg-muted hover:bg-muted/80 text-foreground font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+                      >
+                        <Printer className="w-4 h-4" />
+                        Print
+                      </button>
+                    </div>
 
-                {/* Cancel Button */}
-                {(selectedBooking.status === "pending" || selectedBooking.status === "confirmed") && (
-                  <button
-                    onClick={() => handleCancelBooking(selectedBooking.id)}
-                    disabled={cancellingBooking}
-                    className="w-full py-3 px-4 bg-destructive/10 hover:bg-destructive/20 text-destructive font-medium rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    {cancellingBooking ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-destructive/30 border-t-destructive rounded-full animate-spin" />
-                        Cancelling...
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="w-4 h-4" />
-                        Cancel Booking
-                      </>
+                    {/* Cancel Button */}
+                    {(selectedBooking.status === "pending" || selectedBooking.status === "confirmed") && (
+                      <button
+                        onClick={() => handleCancelBooking(selectedBooking.id)}
+                        disabled={cancellingBooking}
+                        className="w-full py-3 px-4 bg-destructive/10 hover:bg-destructive/20 text-destructive font-medium rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                      >
+                        {cancellingBooking ? (
+                          <>
+                            <div className="w-4 h-4 border-2 border-destructive/30 border-t-destructive rounded-full animate-spin" />
+                            Cancelling...
+                          </>
+                        ) : (
+                          <>
+                            <XCircle className="w-4 h-4" />
+                            Cancel Booking
+                          </>
+                        )}
+                      </button>
                     )}
-                  </button>
+                  </>
                 )}
               </div>
             </motion.div>
