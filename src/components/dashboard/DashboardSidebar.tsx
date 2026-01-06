@@ -22,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { WeatherWidget } from "./WeatherWidget";
 
 interface DashboardSidebarProps {
   onSignOut: () => void;
@@ -227,6 +228,9 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
             ))}
           </ul>
         </div>
+
+        {/* Weather Widget */}
+        <WeatherWidget collapsed={collapsed} />
 
         {/* Account Section */}
         <div>
