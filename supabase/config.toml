@@ -1,5 +1,8 @@
 project_id = "zdujwvuxzgibehpgbgmo"
 
+[functions.ai-trip-planner]
+verify_jwt = false
+
 [functions.get-weather]
 verify_jwt = false
 
