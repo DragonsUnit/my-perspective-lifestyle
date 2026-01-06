@@ -29,6 +29,7 @@ import Notifications from "./pages/dashboard/Notifications";
 import Profile from "./pages/dashboard/Profile";
 import Payments from "./pages/dashboard/Payments";
 import Settings from "./pages/dashboard/Settings";
+import TripPlanner from "./pages/dashboard/TripPlanner";
 
 const queryClient = new QueryClient();
 
@@ -57,6 +58,7 @@ const App = () => (
             <Route path="/community" element={<Community />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard" element={<DashboardLayout />}>
+              <Route path="ai-planner" element={<TripPlanner />} />
               <Route path="trips" element={<MyTrips />} />
               <Route path="upcoming" element={<Upcoming />} />
               <Route path="wishlist" element={<Wishlist />} />

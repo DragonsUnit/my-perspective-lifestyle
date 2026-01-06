@@ -18,6 +18,7 @@ import {
   Hotel,
   UtensilsCrossed,
   Car,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,6 +32,7 @@ interface DashboardSidebarProps {
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Overview", path: "/dashboard", section: "main", hasBadge: false },
+  { icon: Sparkles, label: "AI Trip Planner", path: "/dashboard/ai-planner", section: "main", hasBadge: false, isNew: true },
   { icon: Plane, label: "My Trips", path: "/dashboard/trips", section: "main", hasBadge: false },
   { icon: Calendar, label: "Upcoming", path: "/dashboard/upcoming", section: "main", hasBadge: true },
   { icon: Heart, label: "Wishlist", path: "/dashboard/wishlist", section: "main", hasBadge: false },
@@ -148,13 +150,16 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
           <ul className="space-y-1">
             {menuItems.map((item) => {
               const badgeCount = item.hasBadge ? getBadgeCount(item.path) : 0;
+              const isNewItem = 'isNew' in item && item.isNew;
               return (
                 <li key={item.path}>
                   <Link
                     to={item.path}
                     className={cn(
                       "group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 relative",
-                      isActive(item.path)
+                      item.path === "/dashboard/ai-planner" && !isActive(item.path)
+                        ? "bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-400 hover:from-violet-500/20 hover:to-purple-500/20"
+                        : isActive(item.path)
                         ? "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/30"
                         : "text-muted-foreground hover:bg-muted/80 hover:text-foreground hover:translate-x-1"
                     )}
@@ -162,7 +167,8 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
                     <div className="relative">
                       <item.icon className={cn(
                         "w-5 h-5 shrink-0 transition-transform duration-300",
-                        !isActive(item.path) && "group-hover:scale-110"
+                        !isActive(item.path) && "group-hover:scale-110",
+                        item.path === "/dashboard/ai-planner" && !isActive(item.path) && "text-violet-500"
                       )} />
                       {badgeCount > 0 && collapsed && (
                         <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center shadow-md">
@@ -172,6 +178,11 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
                     </div>
                     {!collapsed && (
                       <span className="text-sm font-medium flex-1">{item.label}</span>
+                    )}
+                    {!collapsed && isNewItem && !isActive(item.path) && (
+                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-gradient-to-r from-violet-500 to-purple-500 text-white shadow-sm">
+                        NEW
+                      </span>
                     )}
                     {!collapsed && badgeCount > 0 && (
                       <span className={cn(
