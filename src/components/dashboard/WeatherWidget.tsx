@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   CloudSun, 
@@ -11,9 +11,13 @@ import {
   Droplets,
   ChevronDown,
   ChevronUp,
-  MapPin
+  MapPin,
+  RefreshCw,
+  Loader2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface WeatherData {
   region: string;
@@ -23,9 +27,10 @@ interface WeatherData {
   humidity: number;
   wind: number;
   gradient: string;
+  description?: string;
 }
 
-const mockWeatherData: WeatherData[] = [
+const fallbackWeatherData: WeatherData[] = [
   { 
     region: "Paris", 
     country: "France", 
@@ -131,6 +136,40 @@ interface WeatherWidgetProps {
 export const WeatherWidget = ({ collapsed }: WeatherWidgetProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState<WeatherData | null>(null);
+  const [weatherData, setWeatherData] = useState<WeatherData[]>(fallbackWeatherData);
+  const [loading, setLoading] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+
+  const fetchWeatherData = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('get-weather');
+      
+      if (error) {
+        console.error('Error fetching weather:', error);
+        toast.error("Failed to fetch weather data");
+        return;
+      }
+      
+      if (data?.weatherData && data.weatherData.length > 0) {
+        setWeatherData(data.weatherData);
+        setLastUpdated(new Date());
+        toast.success("Weather updated!");
+      }
+    } catch (error) {
+      console.error('Error fetching weather:', error);
+      toast.error("Failed to fetch weather data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // Fetch weather data when widget is expanded for the first time
+    if (isExpanded && !lastUpdated) {
+      fetchWeatherData();
+    }
+  }, [isExpanded, lastUpdated]);
 
   if (collapsed) {
     return (
@@ -155,7 +194,14 @@ export const WeatherWidget = ({ collapsed }: WeatherWidgetProps) => {
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform">
             <CloudSun className="w-4 h-4 text-white" />
           </div>
-          <span className="text-sm font-medium text-foreground">Weather in Regions</span>
+          <div className="text-left">
+            <span className="text-sm font-medium text-foreground block">Weather in Regions</span>
+            {lastUpdated && (
+              <span className="text-[10px] text-muted-foreground">
+                Updated {lastUpdated.toLocaleTimeString()}
+              </span>
+            )}
+          </div>
         </div>
         {isExpanded ? (
           <ChevronUp className="w-4 h-4 text-muted-foreground" />
@@ -174,6 +220,20 @@ export const WeatherWidget = ({ collapsed }: WeatherWidgetProps) => {
             className="overflow-hidden"
           >
             <div className="pt-3 space-y-2">
+              {/* Refresh Button */}
+              <button
+                onClick={fetchWeatherData}
+                disabled={loading}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors text-sm font-medium text-primary disabled:opacity-50"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="w-4 h-4" />
+                )}
+                {loading ? "Updating..." : "Refresh Weather"}
+              </button>
+
               {/* Selected Region Card */}
               <AnimatePresence mode="wait">
                 {selectedRegion && (
@@ -206,6 +266,9 @@ export const WeatherWidget = ({ collapsed }: WeatherWidgetProps) => {
                             <span className="text-4xl font-bold text-white">{selectedRegion.temp}</span>
                             <span className="text-white/80 text-lg">°C</span>
                           </div>
+                          {selectedRegion.description && (
+                            <p className="text-white/70 text-xs mt-1 capitalize">{selectedRegion.description}</p>
+                          )}
                         </div>
                         {getLargeWeatherIcon(selectedRegion.condition)}
                       </div>
@@ -233,7 +296,7 @@ export const WeatherWidget = ({ collapsed }: WeatherWidgetProps) => {
 
               {/* Region List */}
               <div className="space-y-1 max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
-                {mockWeatherData.map((weather, index) => (
+                {weatherData.map((weather, index) => (
                   <motion.button
                     key={weather.region}
                     initial={{ opacity: 0, x: -10 }}
@@ -263,10 +326,11 @@ export const WeatherWidget = ({ collapsed }: WeatherWidgetProps) => {
                 ))}
               </div>
 
-              {/* Quick tip */}
-              <div className="px-3 py-2 rounded-lg bg-muted/50 border border-border/50">
-                <p className="text-[10px] text-muted-foreground text-center">
-                  ✨ Tap a region to see detailed weather
+              {/* Live indicator */}
+              <div className="px-3 py-2 rounded-lg bg-muted/50 border border-border/50 flex items-center justify-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                <p className="text-[10px] text-muted-foreground">
+                  Live weather from OpenWeatherMap
                 </p>
               </div>
             </div>
