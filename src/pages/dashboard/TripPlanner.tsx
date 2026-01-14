@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Sparkles, 
@@ -22,7 +22,10 @@ import {
   Luggage,
   Lightbulb,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  TrendingUp,
+  Star,
+  Zap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +53,17 @@ const travelStyles = [
   { id: "comfort", label: "Comfortable", description: "Balance of value and comfort" },
   { id: "luxury", label: "Luxury", description: "Premium experiences all the way" },
 ];
+
+interface DestinationSuggestion {
+  name: string;
+  tagline: string;
+  description: string;
+  matchScore: number;
+  bestTime: string;
+  avgDailyCost: number;
+  highlights: string[];
+  imageQuery: string;
+}
 
 interface DayActivity {
   time: string;
@@ -94,10 +108,14 @@ const TripPlanner = () => {
   const [travelers, setTravelers] = useState([2]);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [travelStyle, setTravelStyle] = useState("comfort");
-  const [budget, setBudget] = useState("moderate");
   const [loading, setLoading] = useState(false);
   const [tripPlan, setTripPlan] = useState<TripPlan | null>(null);
   const [expandedDay, setExpandedDay] = useState<number | null>(null);
+  
+  // Destination suggestions state
+  const [suggestions, setSuggestions] = useState<DestinationSuggestion[]>([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   const toggleInterest = (id: string) => {
     setSelectedInterests(prev => 
@@ -105,6 +123,44 @@ const TripPlanner = () => {
         ? prev.filter(i => i !== id)
         : [...prev, id]
     );
+  };
+
+  // Fetch destination suggestions when interests or travel style changes
+  const fetchSuggestions = async () => {
+    if (selectedInterests.length === 0) {
+      setSuggestions([]);
+      return;
+    }
+
+    setLoadingSuggestions(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('suggest-destinations', {
+        body: {
+          interests: selectedInterests.map(id => interests.find(i => i.id === id)?.label || id),
+          travelStyle,
+        }
+      });
+
+      if (error) {
+        console.error("Error fetching suggestions:", error);
+        return;
+      }
+
+      if (data?.destinations) {
+        setSuggestions(data.destinations);
+        setShowSuggestions(true);
+      }
+    } catch (error) {
+      console.error("Error:", error);
+    } finally {
+      setLoadingSuggestions(false);
+    }
+  };
+
+  const selectDestination = (dest: DestinationSuggestion) => {
+    setDestination(dest.name);
+    setShowSuggestions(false);
+    toast.success(`Selected ${dest.name}!`);
   };
 
   const generateTrip = async () => {
@@ -295,6 +351,92 @@ const TripPlanner = () => {
                   })}
                 </div>
               </div>
+
+              {/* AI Destination Suggestions */}
+              {selectedInterests.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-amber-500" />
+                      Need inspiration?
+                    </Label>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={fetchSuggestions}
+                      disabled={loadingSuggestions}
+                      className="border-amber-500/30 hover:bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                    >
+                      {loadingSuggestions ? (
+                        <>
+                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                          Finding...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-3 h-3 mr-1" />
+                          Get AI Suggestions
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                  
+                  <AnimatePresence>
+                    {showSuggestions && suggestions.length > 0 && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="space-y-2"
+                      >
+                        <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+                          {suggestions.map((dest, idx) => (
+                            <motion.button
+                              key={dest.name}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: idx * 0.05 }}
+                              onClick={() => selectDestination(dest)}
+                              className={cn(
+                                "p-3 rounded-xl border text-left transition-all duration-300 hover:scale-[1.02]",
+                                destination === dest.name
+                                  ? "border-amber-500 bg-amber-500/10"
+                                  : "border-border hover:border-amber-500/50 hover:bg-amber-500/5"
+                              )}
+                            >
+                              <div className="flex items-start justify-between gap-1 mb-1">
+                                <p className="font-medium text-sm line-clamp-1">{dest.name}</p>
+                                <Badge variant="secondary" className="text-[10px] shrink-0 bg-green-500/10 text-green-600">
+                                  {dest.matchScore}%
+                                </Badge>
+                              </div>
+                              <p className="text-[11px] text-muted-foreground line-clamp-1 mb-1.5">{dest.tagline}</p>
+                              <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                                <span className="flex items-center gap-0.5">
+                                  <DollarSign className="w-3 h-3" />
+                                  ${dest.avgDailyCost}/day
+                                </span>
+                                <span className="flex items-center gap-0.5">
+                                  <Calendar className="w-3 h-3" />
+                                  {dest.bestTime}
+                                </span>
+                              </div>
+                            </motion.button>
+                          ))}
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setShowSuggestions(false)}
+                          className="w-full text-xs text-muted-foreground"
+                        >
+                          Hide suggestions
+                        </Button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
 
               {/* Generate Button */}
               <Button
