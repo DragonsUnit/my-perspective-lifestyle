@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Sparkles, 
@@ -25,8 +25,13 @@ import {
   ChevronUp,
   TrendingUp,
   Star,
-  Zap
+  Zap,
+  Globe2,
+  Map
 } from "lucide-react";
+
+// Lazy load the 3D globe for performance
+const InteractiveGlobe = lazy(() => import("@/components/dashboard/InteractiveGlobe"));
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -111,11 +116,21 @@ const TripPlanner = () => {
   const [loading, setLoading] = useState(false);
   const [tripPlan, setTripPlan] = useState<TripPlan | null>(null);
   const [expandedDay, setExpandedDay] = useState<number | null>(null);
+  const [showGlobe, setShowGlobe] = useState(true);
   
   // Destination suggestions state
   const [suggestions, setSuggestions] = useState<DestinationSuggestion[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
+
+  // Globe destinations derived from trip plan
+  const globeDestinations = useMemo(() => {
+    if (!tripPlan) return [];
+    return tripPlan.dailyItinerary.map(day => ({
+      day: day.day,
+      location: day.activities[0]?.location || destination,
+    }));
+  }, [tripPlan, destination]);
 
   const toggleInterest = (id: string) => {
     setSelectedInterests(prev => 
@@ -569,6 +584,86 @@ const TripPlanner = () => {
           </AnimatePresence>
         </motion.div>
       </div>
+
+      {/* Interactive 3D Globe Map */}
+      {tripPlan && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25 }}
+          className="space-y-4"
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-2xl font-bold flex items-center gap-2">
+              <Globe2 className="w-6 h-6 text-violet-500" />
+              Interactive Journey Map
+            </h3>
+            <button
+              onClick={() => setShowGlobe(!showGlobe)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-violet-500/10 hover:bg-violet-500/20 transition-colors text-sm font-medium text-violet-600 dark:text-violet-400"
+            >
+              {showGlobe ? (
+                <>
+                  <Map className="w-4 h-4" />
+                  Hide Globe
+                </>
+              ) : (
+                <>
+                  <Globe2 className="w-4 h-4" />
+                  Show Globe
+                </>
+              )}
+            </button>
+          </div>
+          
+          <AnimatePresence>
+            {showGlobe && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 500 }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.5, ease: "easeInOut" }}
+                className="overflow-hidden rounded-2xl border-2 border-violet-500/20 shadow-2xl shadow-violet-500/10"
+              >
+                <Suspense 
+                  fallback={
+                    <div className="w-full h-[500px] flex items-center justify-center bg-gradient-to-b from-slate-900 to-violet-950 rounded-xl">
+                      <div className="text-center">
+                        <Loader2 className="w-10 h-10 text-violet-500 animate-spin mx-auto mb-3" />
+                        <p className="text-violet-300 text-sm">Loading 3D Globe...</p>
+                      </div>
+                    </div>
+                  }
+                >
+                  <InteractiveGlobe
+                    destinations={globeDestinations}
+                    activeDay={expandedDay}
+                    onDaySelect={setExpandedDay}
+                  />
+                </Suspense>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          
+          {/* Globe Tips */}
+          {showGlobe && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex items-center justify-center gap-6 text-xs text-muted-foreground"
+            >
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-violet-500 animate-pulse" />
+                Click markers to jump to that day
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-4 h-0.5 bg-gradient-to-r from-violet-500 to-pink-500 rounded" />
+                Animated flight paths show your journey
+              </span>
+            </motion.div>
+          )}
+        </motion.div>
+      )}
 
       {/* Daily Itinerary */}
       {tripPlan && (
