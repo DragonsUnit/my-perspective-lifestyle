@@ -31,6 +31,15 @@ import Payments from "./pages/dashboard/Payments";
 import Settings from "./pages/dashboard/Settings";
 import TripPlanner from "./pages/dashboard/TripPlanner";
 
+// Business Portal
+import BusinessAuth from "./pages/business/BusinessAuth";
+import BusinessLayout from "./pages/business/BusinessLayout";
+import BusinessDashboard from "./pages/business/BusinessDashboard";
+import BusinessServices from "./pages/business/BusinessServices";
+import BusinessBookings from "./pages/business/BusinessBookings";
+import AIPricing from "./pages/business/AIPricing";
+import SmartAvailability from "./pages/business/SmartAvailability";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -66,6 +75,15 @@ const App = () => (
               <Route path="profile" element={<Profile />} />
               <Route path="payments" element={<Payments />} />
               <Route path="settings" element={<Settings />} />
+            </Route>
+            {/* Business Portal Routes */}
+            <Route path="/business/auth" element={<BusinessAuth />} />
+            <Route path="/business" element={<BusinessLayout />}>
+              <Route index element={<BusinessDashboard />} />
+              <Route path="services" element={<BusinessServices />} />
+              <Route path="bookings" element={<BusinessBookings />} />
+              <Route path="ai-pricing" element={<AIPricing />} />
+              <Route path="availability" element={<SmartAvailability />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
