@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_pricing_logs: {
+        Row: {
+          competitor_avg: number | null
+          created_at: string
+          current_price: number
+          demand_score: number | null
+          id: string
+          reasoning: string | null
+          service_id: string
+          suggested_price: number
+          was_applied: boolean
+        }
+        Insert: {
+          competitor_avg?: number | null
+          created_at?: string
+          current_price: number
+          demand_score?: number | null
+          id?: string
+          reasoning?: string | null
+          service_id: string
+          suggested_price: number
+          was_applied?: boolean
+        }
+        Update: {
+          competitor_avg?: number | null
+          created_at?: string
+          current_price?: number
+          demand_score?: number | null
+          id?: string
+          reasoning?: string | null
+          service_id?: string
+          suggested_price?: number
+          was_applied?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_pricing_logs_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "business_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           adults: number
@@ -67,6 +111,622 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      business_bookings: {
+        Row: {
+          adults: number
+          booking_date: string
+          booking_reference: string
+          business_id: string
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          children: number
+          commission_amount: number
+          completed_at: string | null
+          created_at: string
+          currency: string
+          customer_email: string
+          customer_id: string | null
+          customer_name: string
+          customer_phone: string | null
+          discount_amount: number
+          end_date: string | null
+          extras: Json | null
+          extras_total: number
+          guests: number
+          id: string
+          internal_notes: string | null
+          net_amount: number
+          payment_status: string
+          service_id: string | null
+          special_requests: string | null
+          status: Database["public"]["Enums"]["booking_status"]
+          subtotal: number
+          time_slot: string | null
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          adults?: number
+          booking_date: string
+          booking_reference: string
+          business_id: string
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          children?: number
+          commission_amount?: number
+          completed_at?: string | null
+          created_at?: string
+          currency?: string
+          customer_email: string
+          customer_id?: string | null
+          customer_name: string
+          customer_phone?: string | null
+          discount_amount?: number
+          end_date?: string | null
+          extras?: Json | null
+          extras_total?: number
+          guests?: number
+          id?: string
+          internal_notes?: string | null
+          net_amount: number
+          payment_status?: string
+          service_id?: string | null
+          special_requests?: string | null
+          status?: Database["public"]["Enums"]["booking_status"]
+          subtotal: number
+          time_slot?: string | null
+          total_amount: number
+          updated_at?: string
+        }
+        Update: {
+          adults?: number
+          booking_date?: string
+          booking_reference?: string
+          business_id?: string
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          children?: number
+          commission_amount?: number
+          completed_at?: string | null
+          created_at?: string
+          currency?: string
+          customer_email?: string
+          customer_id?: string | null
+          customer_name?: string
+          customer_phone?: string | null
+          discount_amount?: number
+          end_date?: string | null
+          extras?: Json | null
+          extras_total?: number
+          guests?: number
+          id?: string
+          internal_notes?: string | null
+          net_amount?: number
+          payment_status?: string
+          service_id?: string | null
+          special_requests?: string | null
+          status?: Database["public"]["Enums"]["booking_status"]
+          subtotal?: number
+          time_slot?: string | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_bookings_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_bookings_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "business_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_messages: {
+        Row: {
+          attachments: Json | null
+          booking_id: string | null
+          business_id: string
+          conversation_id: string
+          created_at: string
+          customer_id: string
+          id: string
+          is_read: boolean
+          message: string
+          sender_type: string
+        }
+        Insert: {
+          attachments?: Json | null
+          booking_id?: string | null
+          business_id: string
+          conversation_id: string
+          created_at?: string
+          customer_id: string
+          id?: string
+          is_read?: boolean
+          message: string
+          sender_type: string
+        }
+        Update: {
+          attachments?: Json | null
+          booking_id?: string | null
+          business_id?: string
+          conversation_id?: string
+          created_at?: string
+          customer_id?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          sender_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_messages_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "business_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_messages_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_notifications: {
+        Row: {
+          business_id: string
+          created_at: string
+          data: Json | null
+          id: string
+          is_read: boolean
+          message: string
+          title: string
+          type: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          data?: Json | null
+          id?: string
+          is_read?: boolean
+          message: string
+          title: string
+          type: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          data?: Json | null
+          id?: string
+          is_read?: boolean
+          message?: string
+          title?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_notifications_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_payouts: {
+        Row: {
+          bookings_count: number
+          business_id: string
+          commission_amount: number
+          created_at: string
+          gross_revenue: number
+          id: string
+          net_amount: number
+          notes: string | null
+          payout_method: string | null
+          payout_reference: string | null
+          period_end: string
+          period_start: string
+          processed_at: string | null
+          status: string
+        }
+        Insert: {
+          bookings_count: number
+          business_id: string
+          commission_amount: number
+          created_at?: string
+          gross_revenue: number
+          id?: string
+          net_amount: number
+          notes?: string | null
+          payout_method?: string | null
+          payout_reference?: string | null
+          period_end: string
+          period_start: string
+          processed_at?: string | null
+          status?: string
+        }
+        Update: {
+          bookings_count?: number
+          business_id?: string
+          commission_amount?: number
+          created_at?: string
+          gross_revenue?: number
+          id?: string
+          net_amount?: number
+          notes?: string | null
+          payout_method?: string | null
+          payout_reference?: string | null
+          period_end?: string
+          period_start?: string
+          processed_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_payouts_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_profiles: {
+        Row: {
+          address: string | null
+          average_rating: number | null
+          business_name: string
+          business_type: Database["public"]["Enums"]["business_type"]
+          city: string | null
+          commission_rate: number
+          country: string | null
+          cover_image_url: string | null
+          created_at: string
+          description: string | null
+          email: string
+          featured: boolean
+          id: string
+          latitude: number | null
+          logo_url: string | null
+          longitude: number | null
+          operating_hours: Json | null
+          phone: string | null
+          social_links: Json | null
+          total_bookings: number
+          total_revenue: number
+          total_reviews: number
+          updated_at: string
+          user_id: string
+          verification_documents: Json | null
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          average_rating?: number | null
+          business_name: string
+          business_type: Database["public"]["Enums"]["business_type"]
+          city?: string | null
+          commission_rate?: number
+          country?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          email: string
+          featured?: boolean
+          id?: string
+          latitude?: number | null
+          logo_url?: string | null
+          longitude?: number | null
+          operating_hours?: Json | null
+          phone?: string | null
+          social_links?: Json | null
+          total_bookings?: number
+          total_revenue?: number
+          total_reviews?: number
+          updated_at?: string
+          user_id: string
+          verification_documents?: Json | null
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          average_rating?: number | null
+          business_name?: string
+          business_type?: Database["public"]["Enums"]["business_type"]
+          city?: string | null
+          commission_rate?: number
+          country?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          email?: string
+          featured?: boolean
+          id?: string
+          latitude?: number | null
+          logo_url?: string | null
+          longitude?: number | null
+          operating_hours?: Json | null
+          phone?: string | null
+          social_links?: Json | null
+          total_bookings?: number
+          total_revenue?: number
+          total_reviews?: number
+          updated_at?: string
+          user_id?: string
+          verification_documents?: Json | null
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          website?: string | null
+        }
+        Relationships: []
+      }
+      business_promotions: {
+        Row: {
+          business_id: string
+          code: string | null
+          created_at: string
+          description: string | null
+          discount_type: string
+          discount_value: number
+          id: string
+          is_active: boolean
+          max_uses: number | null
+          min_booking_value: number | null
+          name: string
+          service_id: string | null
+          used_count: number
+          valid_from: string
+          valid_until: string
+        }
+        Insert: {
+          business_id: string
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          discount_type: string
+          discount_value: number
+          id?: string
+          is_active?: boolean
+          max_uses?: number | null
+          min_booking_value?: number | null
+          name: string
+          service_id?: string | null
+          used_count?: number
+          valid_from: string
+          valid_until: string
+        }
+        Update: {
+          business_id?: string
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          discount_type?: string
+          discount_value?: number
+          id?: string
+          is_active?: boolean
+          max_uses?: number | null
+          min_booking_value?: number | null
+          name?: string
+          service_id?: string | null
+          used_count?: number
+          valid_from?: string
+          valid_until?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_promotions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_promotions_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "business_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_reviews: {
+        Row: {
+          booking_id: string | null
+          business_id: string
+          business_response: string | null
+          content: string | null
+          created_at: string
+          customer_id: string
+          customer_name: string
+          helpful_count: number
+          id: string
+          images: Json | null
+          is_verified: boolean
+          rating: number
+          response_date: string | null
+          service_id: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          booking_id?: string | null
+          business_id: string
+          business_response?: string | null
+          content?: string | null
+          created_at?: string
+          customer_id: string
+          customer_name: string
+          helpful_count?: number
+          id?: string
+          images?: Json | null
+          is_verified?: boolean
+          rating: number
+          response_date?: string | null
+          service_id?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          business_id?: string
+          business_response?: string | null
+          content?: string | null
+          created_at?: string
+          customer_id?: string
+          customer_name?: string
+          helpful_count?: number
+          id?: string
+          images?: Json | null
+          is_verified?: boolean
+          rating?: number
+          response_date?: string | null
+          service_id?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "business_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_reviews_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_reviews_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "business_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_services: {
+        Row: {
+          amenities: Json | null
+          availability_rules: Json | null
+          average_rating: number | null
+          base_occupancy: number | null
+          base_price: number
+          business_id: string
+          cancellation_policy: string | null
+          category: string
+          created_at: string
+          currency: string
+          description: string | null
+          duration_minutes: number | null
+          dynamic_pricing_enabled: boolean
+          exclusions: Json | null
+          extra_person_charge: number | null
+          id: string
+          images: Json | null
+          inclusions: Json | null
+          latitude: number | null
+          location: string | null
+          longitude: number | null
+          max_capacity: number | null
+          price_per: string
+          short_description: string | null
+          status: Database["public"]["Enums"]["service_status"]
+          subcategory: string | null
+          title: string
+          total_bookings: number
+          total_reviews: number
+          updated_at: string
+        }
+        Insert: {
+          amenities?: Json | null
+          availability_rules?: Json | null
+          average_rating?: number | null
+          base_occupancy?: number | null
+          base_price: number
+          business_id: string
+          cancellation_policy?: string | null
+          category: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_minutes?: number | null
+          dynamic_pricing_enabled?: boolean
+          exclusions?: Json | null
+          extra_person_charge?: number | null
+          id?: string
+          images?: Json | null
+          inclusions?: Json | null
+          latitude?: number | null
+          location?: string | null
+          longitude?: number | null
+          max_capacity?: number | null
+          price_per?: string
+          short_description?: string | null
+          status?: Database["public"]["Enums"]["service_status"]
+          subcategory?: string | null
+          title: string
+          total_bookings?: number
+          total_reviews?: number
+          updated_at?: string
+        }
+        Update: {
+          amenities?: Json | null
+          availability_rules?: Json | null
+          average_rating?: number | null
+          base_occupancy?: number | null
+          base_price?: number
+          business_id?: string
+          cancellation_policy?: string | null
+          category?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_minutes?: number | null
+          dynamic_pricing_enabled?: boolean
+          exclusions?: Json | null
+          extra_person_charge?: number | null
+          id?: string
+          images?: Json | null
+          inclusions?: Json | null
+          latitude?: number | null
+          location?: string | null
+          longitude?: number | null
+          max_capacity?: number | null
+          price_per?: string
+          short_description?: string | null
+          status?: Database["public"]["Enums"]["service_status"]
+          subcategory?: string | null
+          title?: string
+          total_bookings?: number
+          total_reviews?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_services_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       community_posts: {
         Row: {
@@ -134,6 +794,71 @@ export type Database = {
         }
         Relationships: []
       }
+      service_availability: {
+        Row: {
+          available_slots: number
+          booked_slots: number
+          created_at: string
+          custom_price: number | null
+          date: string
+          id: string
+          is_blocked: boolean
+          notes: string | null
+          service_id: string
+        }
+        Insert: {
+          available_slots?: number
+          booked_slots?: number
+          created_at?: string
+          custom_price?: number | null
+          date: string
+          id?: string
+          is_blocked?: boolean
+          notes?: string | null
+          service_id: string
+        }
+        Update: {
+          available_slots?: number
+          booked_slots?: number
+          created_at?: string
+          custom_price?: number | null
+          date?: string
+          id?: string
+          is_blocked?: boolean
+          notes?: string | null
+          service_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_availability_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "business_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       wishlist: {
         Row: {
           created_at: string
@@ -172,10 +897,31 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user" | "business"
+      booking_status:
+        | "pending"
+        | "confirmed"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
+        | "refunded"
+      business_type:
+        | "hotel"
+        | "tour_guide"
+        | "transport"
+        | "agency"
+        | "merchant"
+      service_status: "draft" | "active" | "paused" | "archived"
+      verification_status: "pending" | "basic" | "verified" | "premium"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -302,6 +1048,19 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user", "business"],
+      booking_status: [
+        "pending",
+        "confirmed",
+        "in_progress",
+        "completed",
+        "cancelled",
+        "refunded",
+      ],
+      business_type: ["hotel", "tour_guide", "transport", "agency", "merchant"],
+      service_status: ["draft", "active", "paused", "archived"],
+      verification_status: ["pending", "basic", "verified", "premium"],
+    },
   },
 } as const
