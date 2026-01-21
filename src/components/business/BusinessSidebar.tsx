@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 import { 
   LayoutDashboard, 
   Package, 
@@ -18,7 +20,6 @@ import {
   Shield,
   TrendingUp
 } from "lucide-react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -71,10 +72,66 @@ const getVerificationColor = (status: string) => {
 
 export function BusinessSidebar({ profile, onSignOut, currentPath }: BusinessSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  useEffect(() => {
+    if (profile?.id) {
+      fetchUnreadCount();
+      subscribeToUnreadMessages();
+    }
+  }, [profile?.id]);
+
+  const fetchUnreadCount = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("business_messages")
+        .select("id")
+        .eq("business_id", profile.id)
+        .eq("sender_type", "customer")
+        .eq("is_read", false);
+
+      if (!error && data) {
+        setUnreadMessages(data.length);
+      }
+    } catch (err) {
+      console.error("Error fetching unread count:", err);
+    }
+  };
+
+  const subscribeToUnreadMessages = () => {
+    const channel = supabase
+      .channel("sidebar_messages")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "business_messages",
+          filter: `business_id=eq.${profile.id}`
+        },
+        () => {
+          // Refresh unread count on any message change
+          fetchUnreadCount();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  };
 
   const isActive = (path: string, exact?: boolean) => {
     if (exact) return currentPath === path;
     return currentPath.startsWith(path);
+  };
+
+  // Get dynamic badge for menu items (e.g., unread messages count)
+  const getDynamicBadge = (path: string) => {
+    if (path === "/business/messages" && unreadMessages > 0) {
+      return unreadMessages.toString();
+    }
+    return null;
   };
 
   return (
@@ -133,7 +190,11 @@ export function BusinessSidebar({ profile, onSignOut, currentPath }: BusinessSid
               {!collapsed && (
                 <>
                   <span className="flex-1">{item.label}</span>
-                  {item.badge && (
+                  {getDynamicBadge(item.path) ? (
+                    <Badge className="bg-primary text-primary-foreground text-xs">
+                      {getDynamicBadge(item.path)}
+                    </Badge>
+                  ) : item.badge && (
                     <Badge variant={item.badge === "Live" ? "default" : "secondary"} className="text-xs">
                       {item.badge}
                     </Badge>

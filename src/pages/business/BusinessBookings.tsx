@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -61,6 +61,7 @@ interface Booking {
 
 export default function BusinessBookings() {
   const { profile } = useOutletContext<{ profile: any }>();
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -436,7 +437,15 @@ export default function BusinessBookings() {
               )}
 
               <div className="flex gap-2 pt-4">
-                <Button variant="outline" className="flex-1">
+                <Button 
+                  variant="outline" 
+                  className="flex-1"
+                  onClick={() => {
+                    // Generate conversation ID from booking
+                    const conversationId = `conv_${selectedBooking.id}`;
+                    navigate(`/business/messages?conversation=${conversationId}&booking=${selectedBooking.id}&customer=${selectedBooking.customer_name}&email=${selectedBooking.customer_email}`);
+                  }}
+                >
                   <MessageSquare className="w-4 h-4 mr-2" />
                   Message Customer
                 </Button>

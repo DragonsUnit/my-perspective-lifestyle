@@ -37,6 +37,7 @@ import BusinessLayout from "./pages/business/BusinessLayout";
 import BusinessDashboard from "./pages/business/BusinessDashboard";
 import BusinessServices from "./pages/business/BusinessServices";
 import BusinessBookings from "./pages/business/BusinessBookings";
+import BusinessMessages from "./pages/business/BusinessMessages";
 import AIPricing from "./pages/business/AIPricing";
 import SmartAvailability from "./pages/business/SmartAvailability";
 
@@ -82,6 +83,7 @@ const App = () => (
               <Route index element={<BusinessDashboard />} />
               <Route path="services" element={<BusinessServices />} />
               <Route path="bookings" element={<BusinessBookings />} />
+              <Route path="messages" element={<BusinessMessages />} />
               <Route path="ai-pricing" element={<AIPricing />} />
               <Route path="availability" element={<SmartAvailability />} />
             </Route>
