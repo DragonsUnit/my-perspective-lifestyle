@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { useOutletContext, Link } from "react-router-dom";
+import { useOutletContext, Link, useNavigate } from "react-router-dom";
 import { format, differenceInDays } from "date-fns";
 import { 
   Calendar, MapPin, Users, Clock, Plane, ArrowRight, 
-  X, Download, XCircle, Sparkles, Sun, Moon, AlertTriangle
+  X, Download, XCircle, Sparkles, Sun, Moon, AlertTriangle, MessageSquare
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -35,6 +35,7 @@ interface Booking {
 
 const Upcoming = () => {
   const { user } = useOutletContext<{ user: User | null }>();
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -427,6 +428,18 @@ const Upcoming = () => {
                       Download Receipt
                     </>
                   )}
+                </button>
+
+                {/* Message Provider Button */}
+                <button
+                  onClick={() => {
+                    const conversationId = `conv_${selectedBooking.id}_${Date.now()}`;
+                    navigate(`/dashboard/messages?conversation=${conversationId}&booking=${selectedBooking.id}&destination=${encodeURIComponent(selectedBooking.destination_name)}`);
+                  }}
+                  className="w-full py-3 px-4 bg-accent hover:bg-accent/80 text-accent-foreground font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Message Provider
                 </button>
                 
                 <button

@@ -19,6 +19,7 @@ import {
   UtensilsCrossed,
   Car,
   Sparkles,
+  MessageSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,6 +37,7 @@ const menuItems = [
   { icon: Plane, label: "My Trips", path: "/dashboard/trips", section: "main", hasBadge: false },
   { icon: Calendar, label: "Upcoming", path: "/dashboard/upcoming", section: "main", hasBadge: true },
   { icon: Heart, label: "Wishlist", path: "/dashboard/wishlist", section: "main", hasBadge: false },
+  { icon: MessageSquare, label: "Messages", path: "/dashboard/messages", section: "main", hasBadge: true },
 ];
 
 const serviceItems = [
@@ -56,6 +58,7 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
   const [collapsed, setCollapsed] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(2); // Mock count for notifications
   const [pendingBookings, setPendingBookings] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(0);
   const location = useLocation();
   const { user } = useAuth();
 
@@ -72,7 +75,42 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
       setPendingBookings(count || 0);
     };
 
+    const fetchUnreadMessages = async () => {
+      if (!user?.id) return;
+      
+      const { count } = await supabase
+        .from("business_messages")
+        .select("*", { count: "exact", head: true })
+        .eq("customer_id", user.id)
+        .eq("sender_type", "business")
+        .eq("is_read", false);
+      
+      setUnreadMessages(count || 0);
+    };
+
     fetchPendingBookings();
+    fetchUnreadMessages();
+
+    // Real-time subscription for new messages
+    const channel = supabase
+      .channel("sidebar_messages")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "business_messages",
+          filter: `customer_id=eq.${user?.id}`
+        },
+        () => {
+          fetchUnreadMessages();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [user?.id]);
 
   const isActive = (path: string) => {
@@ -85,6 +123,7 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
   const getBadgeCount = (path: string) => {
     if (path === "/dashboard/notifications") return unreadNotifications;
     if (path === "/dashboard/upcoming") return pendingBookings;
+    if (path === "/dashboard/messages") return unreadMessages;
     return 0;
   };
 
