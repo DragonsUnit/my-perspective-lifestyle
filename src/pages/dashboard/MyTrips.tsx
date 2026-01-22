@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useNavigate } from "react-router-dom";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, addMonths, subMonths, differenceInDays } from "date-fns";
 import { 
   Plane, Calendar, Users, DollarSign, MapPin,
   Clock, CheckCircle, XCircle, Search, X, ChevronLeft, ChevronRight,
-  CalendarDays, LayoutGrid, Download, Printer, Pencil, Save, Minus, Plus, AlertTriangle
+  CalendarDays, LayoutGrid, Download, Printer, Pencil, Save, Minus, Plus, AlertTriangle, MessageSquare
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
@@ -48,6 +48,7 @@ const statusConfig = {
 
 const MyTrips = () => {
   const { user } = useOutletContext<{ user: User | null }>();
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -686,6 +687,18 @@ const MyTrips = () => {
                         Print
                       </button>
                     </div>
+
+                    {/* Message Provider Button */}
+                    <button
+                      onClick={() => {
+                        const conversationId = `conv_${selectedBooking.id}_${Date.now()}`;
+                        navigate(`/dashboard/messages?conversation=${conversationId}&booking=${selectedBooking.id}&destination=${encodeURIComponent(selectedBooking.destination_name)}`);
+                      }}
+                      className="w-full py-3 px-4 bg-accent hover:bg-accent/80 text-accent-foreground font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      Message Provider
+                    </button>
 
                     {/* Cancel Button */}
                     {(selectedBooking.status === "pending" || selectedBooking.status === "confirmed") && (

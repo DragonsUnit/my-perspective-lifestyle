@@ -30,6 +30,7 @@ import Profile from "./pages/dashboard/Profile";
 import Payments from "./pages/dashboard/Payments";
 import Settings from "./pages/dashboard/Settings";
 import TripPlanner from "./pages/dashboard/TripPlanner";
+import Messages from "./pages/dashboard/Messages";
 
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
@@ -72,6 +73,7 @@ const App = () => (
               <Route path="trips" element={<MyTrips />} />
               <Route path="upcoming" element={<Upcoming />} />
               <Route path="wishlist" element={<Wishlist />} />
+              <Route path="messages" element={<Messages />} />
               <Route path="notifications" element={<Notifications />} />
               <Route path="profile" element={<Profile />} />
               <Route path="payments" element={<Payments />} />

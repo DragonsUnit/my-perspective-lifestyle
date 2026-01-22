@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { 
   Plane, Calendar, DollarSign, X, Download, Printer,
   Clock, CheckCircle, XCircle, Users, MapPin, TrendingUp,
-  Sparkles, Globe, Award, Pencil, Save, Minus, Plus, AlertTriangle
+  Sparkles, Globe, Award, Pencil, Save, Minus, Plus, AlertTriangle, MessageSquare
 } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
@@ -661,6 +661,18 @@ const Dashboard = () => {
                         Print
                       </button>
                     </div>
+
+                    {/* Message Provider Button */}
+                    <button
+                      onClick={() => {
+                        const conversationId = `conv_${selectedBooking.id}_${Date.now()}`;
+                        navigate(`/dashboard/messages?conversation=${conversationId}&booking=${selectedBooking.id}&destination=${encodeURIComponent(selectedBooking.destination_name)}`);
+                      }}
+                      className="w-full py-3 px-4 bg-accent hover:bg-accent/80 text-accent-foreground font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      Message Provider
+                    </button>
 
                     {/* Cancel Button */}
                     {(selectedBooking.status === "pending" || selectedBooking.status === "confirmed") && (
