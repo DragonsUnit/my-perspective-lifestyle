@@ -43,6 +43,7 @@ import BusinessAnalytics from "./pages/business/BusinessAnalytics";
 import AIPricing from "./pages/business/AIPricing";
 import SmartAvailability from "./pages/business/SmartAvailability";
 import NewService from "./pages/business/NewService";
+import BusinessPromotions from "./pages/business/BusinessPromotions";
 
 const queryClient = new QueryClient();
 
@@ -92,6 +93,7 @@ const App = () => (
               <Route path="analytics" element={<BusinessAnalytics />} />
               <Route path="ai-pricing" element={<AIPricing />} />
               <Route path="availability" element={<SmartAvailability />} />
+              <Route path="promotions" element={<BusinessPromotions />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
