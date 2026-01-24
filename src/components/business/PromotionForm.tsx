@@ -270,14 +270,17 @@ export default function PromotionForm({ businessId, initialData, onSuccess, onCa
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Apply to Service</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select 
+                  onValueChange={(value) => field.onChange(value === "all" ? undefined : value)} 
+                  defaultValue={field.value || "all"}
+                >
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="All services" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="">All Services</SelectItem>
+                    <SelectItem value="all">All Services</SelectItem>
                     {services.map((service) => (
                       <SelectItem key={service.id} value={service.id}>
                         {service.title}
