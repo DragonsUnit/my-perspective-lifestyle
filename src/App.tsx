@@ -21,6 +21,7 @@ import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Shop from "./pages/Shop";
 import Community from "./pages/Community";
+import Services from "./pages/Services";
 import DashboardLayout from "./pages/dashboard/DashboardLayout";
 import MyTrips from "./pages/dashboard/MyTrips";
 import Upcoming from "./pages/dashboard/Upcoming";
@@ -70,6 +71,7 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/community" element={<Community />} />
+            <Route path="/services" element={<Services />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route path="ai-planner" element={<TripPlanner />} />
