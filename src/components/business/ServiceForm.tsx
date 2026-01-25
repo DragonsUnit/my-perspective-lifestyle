@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { uploadServiceImage, deleteServiceImage } from "@/lib/storage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -84,6 +85,7 @@ const CURRENCIES = [
 export default function ServiceForm({ businessId, initialData, mode = "create" }: ServiceFormProps) {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [images, setImages] = useState<string[]>(initialData?.images || []);
   const [amenities, setAmenities] = useState<string[]>([]);
   const [newAmenity, setNewAmenity] = useState("");
@@ -114,15 +116,66 @@ export default function ServiceForm({ businessId, initialData, mode = "create" }
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    // For now, we'll use placeholder URLs - in production, upload to Supabase Storage
-    const newImages = Array.from(files).map((file) => 
-      URL.createObjectURL(file)
-    );
-    setImages((prev) => [...prev, ...newImages]);
-    toast({ title: "Images added", description: "Images uploaded successfully" });
+    setIsUploading(true);
+    const uploadedUrls: string[] = [];
+
+    try {
+      for (const file of Array.from(files)) {
+        // Validate file type
+        if (!file.type.startsWith("image/")) {
+          toast({ 
+            title: "Invalid file", 
+            description: `${file.name} is not an image`, 
+            variant: "destructive" 
+          });
+          continue;
+        }
+
+        // Validate file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+          toast({ 
+            title: "File too large", 
+            description: `${file.name} exceeds 5MB limit`, 
+            variant: "destructive" 
+          });
+          continue;
+        }
+
+        const url = await uploadServiceImage(file, businessId);
+        if (url) {
+          uploadedUrls.push(url);
+        }
+      }
+
+      if (uploadedUrls.length > 0) {
+        setImages((prev) => [...prev, ...uploadedUrls]);
+        toast({ 
+          title: "Images uploaded", 
+          description: `${uploadedUrls.length} image(s) uploaded successfully` 
+        });
+      }
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast({ 
+        title: "Upload failed", 
+        description: "Failed to upload images", 
+        variant: "destructive" 
+      });
+    } finally {
+      setIsUploading(false);
+      // Reset the input
+      e.target.value = "";
+    }
   };
 
-  const removeImage = (index: number) => {
+  const removeImage = async (index: number) => {
+    const imageUrl = images[index];
+    
+    // Only try to delete from storage if it's a Supabase URL
+    if (imageUrl.includes("service-images")) {
+      await deleteServiceImage(imageUrl);
+    }
+    
     setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
@@ -476,15 +529,25 @@ export default function ServiceForm({ businessId, initialData, mode = "create" }
                   </button>
                 </div>
               ))}
-              <label className="aspect-video border-2 border-dashed border-muted-foreground/25 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-colors">
-                <Upload className="w-8 h-8 text-muted-foreground mb-2" />
-                <span className="text-sm text-muted-foreground">Upload Image</span>
+              <label className={`aspect-video border-2 border-dashed border-muted-foreground/25 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-colors ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                {isUploading ? (
+                  <>
+                    <Loader2 className="w-8 h-8 text-muted-foreground mb-2 animate-spin" />
+                    <span className="text-sm text-muted-foreground">Uploading...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-8 h-8 text-muted-foreground mb-2" />
+                    <span className="text-sm text-muted-foreground">Upload Image</span>
+                  </>
+                )}
                 <input
                   type="file"
                   accept="image/*"
                   multiple
                   className="hidden"
                   onChange={handleImageUpload}
+                  disabled={isUploading}
                 />
               </label>
             </div>
