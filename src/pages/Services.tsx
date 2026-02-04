@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -280,99 +281,101 @@ export default function Services() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.05 }}
                     >
-                      <Card className="overflow-hidden group hover:shadow-lg transition-all duration-300 cursor-pointer">
-                        <div className="aspect-[4/3] relative overflow-hidden bg-muted">
-                          {getServiceImages(service.images)[0] ? (
-                            <img
-                              src={getServiceImages(service.images)[0]}
-                              alt={service.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                              No image
-                            </div>
-                          )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                          <Badge className="absolute top-4 left-4 bg-primary/90 text-primary-foreground">
-                            {service.category}
-                          </Badge>
-                          <div className="absolute bottom-4 left-4 right-4">
-                            <h3 className="font-display font-bold text-xl text-white line-clamp-1">
-                              {service.title}
-                            </h3>
-                          </div>
-                        </div>
-                        <CardContent className="p-5">
-                          <p className="text-muted-foreground text-sm line-clamp-2 mb-4">
-                            {service.short_description || service.description || "No description available"}
-                          </p>
-                          
-                          <div className="flex flex-wrap gap-3 text-sm text-muted-foreground mb-4">
-                            {service.location && (
-                              <div className="flex items-center gap-1">
-                                <MapPin className="w-4 h-4" />
-                                <span className="line-clamp-1">{service.location}</span>
+                      <Link to={`/services/${service.id}`}>
+                        <Card className="overflow-hidden group hover:shadow-lg transition-all duration-300 cursor-pointer h-full">
+                          <div className="aspect-[4/3] relative overflow-hidden bg-muted">
+                            {getServiceImages(service.images)[0] ? (
+                              <img
+                                src={getServiceImages(service.images)[0]}
+                                alt={service.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                                No image
                               </div>
                             )}
-                            {service.duration_minutes && (
-                              <div className="flex items-center gap-1">
-                                <Clock className="w-4 h-4" />
-                                <span>{formatDuration(service.duration_minutes)}</span>
-                              </div>
-                            )}
-                            {service.max_capacity && (
-                              <div className="flex items-center gap-1">
-                                <Users className="w-4 h-4" />
-                                <span>Up to {service.max_capacity}</span>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex items-center justify-between pt-3 border-t">
-                            <div className="flex items-center gap-2">
-                              <Star className="w-4 h-4 fill-secondary text-secondary" />
-                              <span className="font-medium">
-                                {service.average_rating?.toFixed(1) || "New"}
-                              </span>
-                              {service.total_reviews > 0 && (
-                                <span className="text-muted-foreground text-sm">
-                                  ({service.total_reviews})
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-right">
-                              <span className="font-bold text-lg">
-                                {getCurrencySymbol(service.currency)}{service.base_price}
-                              </span>
-                              <span className="text-muted-foreground text-sm">
-                                /{service.price_per}
-                              </span>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                            <Badge className="absolute top-4 left-4 bg-primary/90 text-primary-foreground">
+                              {service.category}
+                            </Badge>
+                            <div className="absolute bottom-4 left-4 right-4">
+                              <h3 className="font-display font-bold text-xl text-white line-clamp-1">
+                                {service.title}
+                              </h3>
                             </div>
                           </div>
-
-                          {service.business_profiles && (
-                            <div className="flex items-center gap-2 mt-4 pt-3 border-t">
-                              {service.business_profiles.logo_url ? (
-                                <img
-                                  src={service.business_profiles.logo_url}
-                                  alt={service.business_profiles.business_name}
-                                  className="w-6 h-6 rounded-full object-cover"
-                                />
-                              ) : (
-                                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
-                                  <span className="text-xs font-bold text-primary">
-                                    {service.business_profiles.business_name.charAt(0)}
-                                  </span>
+                          <CardContent className="p-5">
+                            <p className="text-muted-foreground text-sm line-clamp-2 mb-4">
+                              {service.short_description || service.description || "No description available"}
+                            </p>
+                            
+                            <div className="flex flex-wrap gap-3 text-sm text-muted-foreground mb-4">
+                              {service.location && (
+                                <div className="flex items-center gap-1">
+                                  <MapPin className="w-4 h-4" />
+                                  <span className="line-clamp-1">{service.location}</span>
                                 </div>
                               )}
-                              <span className="text-sm text-muted-foreground">
-                                {service.business_profiles.business_name}
-                              </span>
+                              {service.duration_minutes && (
+                                <div className="flex items-center gap-1">
+                                  <Clock className="w-4 h-4" />
+                                  <span>{formatDuration(service.duration_minutes)}</span>
+                                </div>
+                              )}
+                              {service.max_capacity && (
+                                <div className="flex items-center gap-1">
+                                  <Users className="w-4 h-4" />
+                                  <span>Up to {service.max_capacity}</span>
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </CardContent>
-                      </Card>
+
+                            <div className="flex items-center justify-between pt-3 border-t">
+                              <div className="flex items-center gap-2">
+                                <Star className="w-4 h-4 fill-secondary text-secondary" />
+                                <span className="font-medium">
+                                  {service.average_rating?.toFixed(1) || "New"}
+                                </span>
+                                {service.total_reviews > 0 && (
+                                  <span className="text-muted-foreground text-sm">
+                                    ({service.total_reviews})
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-right">
+                                <span className="font-bold text-lg">
+                                  {getCurrencySymbol(service.currency)}{service.base_price}
+                                </span>
+                                <span className="text-muted-foreground text-sm">
+                                  /{service.price_per}
+                                </span>
+                              </div>
+                            </div>
+
+                            {service.business_profiles && (
+                              <div className="flex items-center gap-2 mt-4 pt-3 border-t">
+                                {service.business_profiles.logo_url ? (
+                                  <img
+                                    src={service.business_profiles.logo_url}
+                                    alt={service.business_profiles.business_name}
+                                    className="w-6 h-6 rounded-full object-cover"
+                                  />
+                                ) : (
+                                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <span className="text-xs font-bold text-primary">
+                                      {service.business_profiles.business_name.charAt(0)}
+                                    </span>
+                                  </div>
+                                )}
+                                <span className="text-sm text-muted-foreground">
+                                  {service.business_profiles.business_name}
+                                </span>
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      </Link>
                     </motion.div>
                   ))}
                 </div>
