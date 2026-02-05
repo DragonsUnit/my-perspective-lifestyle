@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
+import { useRealtimeServices } from "@/hooks/useRealtimeServices";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "@/hooks/use-toast";
 
 interface Service {
   id: string;
@@ -88,6 +90,90 @@ export default function Services() {
   useEffect(() => {
     fetchServices();
   }, []);
+
+  // Real-time updates: when a new active service is added
+  const handleServiceInsert = useCallback((newService: any) => {
+    if (newService.status === "active") {
+      // Fetch with business profile for complete data
+      fetchServiceById(newService.id);
+      toast({ title: "New service available!", description: newService.title });
+    }
+  }, []);
+
+  // Real-time updates: when a service is updated
+  const handleServiceUpdate = useCallback((updatedService: any) => {
+    setServices((prev) => {
+      // If service becomes active, add it (or update it)
+      if (updatedService.status === "active") {
+        const exists = prev.find((s) => s.id === updatedService.id);
+        if (exists) {
+          return prev.map((s) => 
+            s.id === updatedService.id ? { ...s, ...updatedService } : s
+          );
+        } else {
+          fetchServiceById(updatedService.id);
+          return prev;
+        }
+      } else {
+        // If service is no longer active, remove it
+        return prev.filter((s) => s.id !== updatedService.id);
+      }
+    });
+  }, []);
+
+  // Real-time updates: when a service is deleted
+  const handleServiceDelete = useCallback((oldService: any) => {
+    setServices((prev) => prev.filter((s) => s.id !== oldService.id));
+  }, []);
+
+  useRealtimeServices({
+    onInsert: handleServiceInsert,
+    onUpdate: handleServiceUpdate,
+    onDelete: handleServiceDelete,
+  });
+
+  const fetchServiceById = async (serviceId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from("business_services")
+        .select(`
+          id,
+          title,
+          short_description,
+          description,
+          category,
+          base_price,
+          currency,
+          price_per,
+          images,
+          average_rating,
+          total_reviews,
+          location,
+          duration_minutes,
+          max_capacity,
+          business_profiles!inner (
+            business_name,
+            logo_url
+          )
+        `)
+        .eq("id", serviceId)
+        .eq("status", "active")
+        .single();
+
+      if (error) throw error;
+      if (data) {
+        setServices((prev) => {
+          const exists = prev.find((s) => s.id === data.id);
+          if (exists) {
+            return prev.map((s) => s.id === data.id ? data : s);
+          }
+          return [data, ...prev];
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching service:", error);
+    }
+  };
 
   const fetchServices = async () => {
     try {
