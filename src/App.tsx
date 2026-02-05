@@ -45,6 +45,7 @@ import BusinessAnalytics from "./pages/business/BusinessAnalytics";
 import AIPricing from "./pages/business/AIPricing";
 import SmartAvailability from "./pages/business/SmartAvailability";
 import NewService from "./pages/business/NewService";
+import EditService from "./pages/business/EditService";
 import BusinessPromotions from "./pages/business/BusinessPromotions";
 
 const queryClient = new QueryClient();
@@ -92,6 +93,7 @@ const App = () => (
               <Route index element={<BusinessDashboard />} />
               <Route path="services" element={<BusinessServices />} />
               <Route path="services/new" element={<NewService />} />
+              <Route path="services/:id/edit" element={<EditService />} />
               <Route path="bookings" element={<BusinessBookings />} />
               <Route path="messages" element={<BusinessMessages />} />
               <Route path="analytics" element={<BusinessAnalytics />} />
