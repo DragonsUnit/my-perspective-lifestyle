@@ -33,6 +33,7 @@ import Payments from "./pages/dashboard/Payments";
 import Settings from "./pages/dashboard/Settings";
 import TripPlanner from "./pages/dashboard/TripPlanner";
 import Messages from "./pages/dashboard/Messages";
+import Translator from "./pages/dashboard/Translator";
 
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
@@ -86,6 +87,7 @@ const App = () => (
               <Route path="profile" element={<Profile />} />
               <Route path="payments" element={<Payments />} />
               <Route path="settings" element={<Settings />} />
+              <Route path="translator" element={<Translator />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />

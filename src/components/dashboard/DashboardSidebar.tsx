@@ -20,6 +20,7 @@ import {
   Car,
   Sparkles,
   MessageSquare,
+  Languages,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,6 +39,7 @@ const menuItems = [
   { icon: Calendar, label: "Upcoming", path: "/dashboard/upcoming", section: "main", hasBadge: true },
   { icon: Heart, label: "Wishlist", path: "/dashboard/wishlist", section: "main", hasBadge: false },
   { icon: MessageSquare, label: "Messages", path: "/dashboard/messages", section: "main", hasBadge: true },
+  { icon: Languages, label: "AI Translator", path: "/dashboard/translator", section: "main", hasBadge: false, isNew: true },
 ];
 
 const serviceItems = [
