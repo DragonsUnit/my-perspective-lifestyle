@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Languages, ArrowRightLeft, Send, Loader2, Copy, Check, Volume2 } from "lucide-react";
+import { Languages, ArrowRightLeft, Send, Loader2, Copy, Check, Volume2, Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -47,7 +48,55 @@ export default function Translator() {
   const [isTranslating, setIsTranslating] = useState(false);
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const recognitionRef = useRef<any>(null);
+
+  const startListening = useCallback(() => {
+    const SpeechRecognitionCtor = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognitionCtor) {
+      toast({ title: "Not supported", description: "Speech recognition is not supported in this browser.", variant: "destructive" });
+      return;
+    }
+    const recognition = new SpeechRecognitionCtor();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = sourceLang === "auto" ? "en-US" : sourceLang;
+    let finalTranscript = sourceText;
+
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        } else {
+          interim += event.results[i][0].transcript;
+        }
+      }
+      setSourceText(finalTranscript + interim);
+    };
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+    recognitionRef.current = recognition;
+    recognition.start();
+    setIsListening(true);
+  }, [sourceLang, sourceText]);
+
+  const stopListening = useCallback(() => {
+    recognitionRef.current?.stop();
+    setIsListening(false);
+  }, []);
+
+  const speakText = useCallback((text: string, lang: string) => {
+    if (!text || isSpeaking) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang;
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    speechSynthesis.speak(utterance);
+  }, [isSpeaking]);
 
   const swapLanguages = () => {
     if (sourceLang === "auto") return;
@@ -220,7 +269,23 @@ export default function Translator() {
               className="min-h-[200px] border-0 resize-none focus-visible:ring-0 text-base p-4"
             />
             <div className="flex items-center justify-between px-4 py-2 border-t bg-muted/30">
-              <span className="text-xs text-muted-foreground">{sourceText.length} chars</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">{sourceText.length} chars</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={isListening ? stopListening : startListening}
+                  className={`rounded-lg gap-1.5 ${isListening ? "text-destructive" : ""}`}
+                >
+                  {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                  {isListening ? "Stop" : "Mic"}
+                </Button>
+                {sourceText && (
+                  <Button variant="ghost" size="sm" onClick={() => speakText(sourceText, sourceLang === "auto" ? "en" : sourceLang)} className="rounded-lg gap-1.5">
+                    <Volume2 className="w-3.5 h-3.5" />
+                  </Button>
+                )}
+              </div>
               <Button
                 onClick={translate}
                 disabled={!sourceText.trim() || isTranslating}
@@ -268,10 +333,16 @@ export default function Translator() {
             </div>
             <div className="flex items-center justify-end gap-2 px-4 py-2 border-t bg-muted/30">
               {translatedText && (
-                <Button variant="ghost" size="sm" onClick={copyToClipboard} className="gap-1.5 rounded-lg">
-                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? "Copied" : "Copy"}
-                </Button>
+                <>
+                  <Button variant="ghost" size="sm" onClick={() => speakText(translatedText, targetLang)} className="gap-1.5 rounded-lg">
+                    <Volume2 className="w-3.5 h-3.5" />
+                    {isSpeaking ? "Speaking..." : "Listen"}
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={copyToClipboard} className="gap-1.5 rounded-lg">
+                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? "Copied" : "Copy"}
+                  </Button>
+                </>
               )}
             </div>
           </CardContent>
