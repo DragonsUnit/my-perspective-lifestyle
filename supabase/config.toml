@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.suggest-destinations]
 verify_jwt = false
+
+[functions.ai-translator]
+verify_jwt = false
