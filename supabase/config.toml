@@ -14,3 +14,12 @@ verify_jwt = false
 
 [functions.ai-translator]
 verify_jwt = false
+
+[functions.ai-health-advisor]
+verify_jwt = false
+
+[functions.ai-sentiment-analysis]
+verify_jwt = false
+
+[functions.ai-disruption-alerts]
+verify_jwt = false
