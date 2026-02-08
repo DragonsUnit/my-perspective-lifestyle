@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.ai-disruption-alerts]
 verify_jwt = false
+
+[functions.ai-map-assistant]
+verify_jwt = false

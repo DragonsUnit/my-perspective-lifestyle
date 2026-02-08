@@ -24,6 +24,7 @@ import {
   HeartPulse,
   Brain,
   AlertTriangle,
+  Map,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,6 +47,7 @@ const menuItems = [
   { icon: HeartPulse, label: "Health Advisor", path: "/dashboard/health", section: "main", hasBadge: false, isNew: true },
   { icon: Brain, label: "Sentiment AI", path: "/dashboard/sentiment", section: "main", hasBadge: false, isNew: true },
   { icon: AlertTriangle, label: "Disruption Alerts", path: "/dashboard/disruptions", section: "main", hasBadge: false, isNew: true },
+  { icon: Map, label: "Travel Map", path: "/dashboard/map", section: "main", hasBadge: false, isNew: true },
 ];
 
 const serviceItems = [

@@ -37,6 +37,7 @@ import Translator from "./pages/dashboard/Translator";
 import HealthAdvisor from "./pages/dashboard/HealthAdvisor";
 import SentimentEngine from "./pages/dashboard/SentimentEngine";
 import DisruptionAlerts from "./pages/dashboard/DisruptionAlerts";
+import TravelMap from "./pages/dashboard/TravelMap";
 
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
@@ -94,6 +95,7 @@ const App = () => (
               <Route path="health" element={<HealthAdvisor />} />
               <Route path="sentiment" element={<SentimentEngine />} />
               <Route path="disruptions" element={<DisruptionAlerts />} />
+              <Route path="map" element={<TravelMap />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
