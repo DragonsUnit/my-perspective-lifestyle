@@ -25,6 +25,10 @@ import {
   Brain,
   AlertTriangle,
   Map,
+  CalendarDays,
+  Handshake,
+  MessageSquareText,
+  Shield,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,10 +48,15 @@ const menuItems = [
   { icon: Heart, label: "Wishlist", path: "/dashboard/wishlist", section: "main", hasBadge: false },
   { icon: MessageSquare, label: "Messages", path: "/dashboard/messages", section: "main", hasBadge: true },
   { icon: Languages, label: "AI Translator", path: "/dashboard/translator", section: "main", hasBadge: false, isNew: true },
+  { icon: UtensilsCrossed, label: "Food Companion", path: "/dashboard/food", section: "main", hasBadge: false, isNew: true },
   { icon: HeartPulse, label: "Health Advisor", path: "/dashboard/health", section: "main", hasBadge: false, isNew: true },
   { icon: Brain, label: "Sentiment AI", path: "/dashboard/sentiment", section: "main", hasBadge: false, isNew: true },
   { icon: AlertTriangle, label: "Disruption Alerts", path: "/dashboard/disruptions", section: "main", hasBadge: false, isNew: true },
   { icon: Map, label: "Travel Map", path: "/dashboard/map", section: "main", hasBadge: false, isNew: true },
+  { icon: CalendarDays, label: "Event Radar", path: "/dashboard/events", section: "main", hasBadge: false, isNew: true },
+  { icon: Handshake, label: "Business Match", path: "/dashboard/matchmaker", section: "main", hasBadge: false, isNew: true },
+  { icon: MessageSquareText, label: "Review AI", path: "/dashboard/reviews", section: "main", hasBadge: false, isNew: true },
+  { icon: Shield, label: "Safety Signals", path: "/dashboard/safety", section: "main", hasBadge: false, isNew: true },
 ];
 
 const serviceItems = [

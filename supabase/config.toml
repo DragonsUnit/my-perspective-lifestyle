@@ -26,3 +26,18 @@ verify_jwt = false
 
 [functions.ai-map-assistant]
 verify_jwt = false
+
+[functions.ai-food-companion]
+verify_jwt = false
+
+[functions.ai-event-radar]
+verify_jwt = false
+
+[functions.ai-business-match]
+verify_jwt = false
+
+[functions.ai-review-summarizer]
+verify_jwt = false
+
+[functions.smart-availability]
+verify_jwt = false

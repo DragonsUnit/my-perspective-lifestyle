@@ -794,6 +794,60 @@ export type Database = {
         }
         Relationships: []
       }
+      safety_signals: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          downvotes: number
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          latitude: number
+          longitude: number
+          severity: number
+          signal_type: string
+          title: string
+          updated_at: string
+          upvotes: number
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string | null
+          downvotes?: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          latitude: number
+          longitude: number
+          severity?: number
+          signal_type: string
+          title: string
+          updated_at?: string
+          upvotes?: number
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          downvotes?: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          latitude?: number
+          longitude?: number
+          severity?: number
+          signal_type?: string
+          title?: string
+          updated_at?: string
+          upvotes?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       service_availability: {
         Row: {
           available_slots: number
