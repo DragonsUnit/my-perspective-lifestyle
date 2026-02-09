@@ -38,7 +38,11 @@ import HealthAdvisor from "./pages/dashboard/HealthAdvisor";
 import SentimentEngine from "./pages/dashboard/SentimentEngine";
 import DisruptionAlerts from "./pages/dashboard/DisruptionAlerts";
 import TravelMap from "./pages/dashboard/TravelMap";
-
+import FoodCompanion from "./pages/dashboard/FoodCompanion";
+import EventRadar from "./pages/dashboard/EventRadar";
+import BusinessMatchmaker from "./pages/dashboard/BusinessMatchmaker";
+import ReviewSummarizer from "./pages/dashboard/ReviewSummarizer";
+import SafetySignals from "./pages/dashboard/SafetySignals";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
@@ -96,6 +100,11 @@ const App = () => (
               <Route path="sentiment" element={<SentimentEngine />} />
               <Route path="disruptions" element={<DisruptionAlerts />} />
               <Route path="map" element={<TravelMap />} />
+              <Route path="food" element={<FoodCompanion />} />
+              <Route path="events" element={<EventRadar />} />
+              <Route path="matchmaker" element={<BusinessMatchmaker />} />
+              <Route path="reviews" element={<ReviewSummarizer />} />
+              <Route path="safety" element={<SafetySignals />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
