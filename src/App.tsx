@@ -56,6 +56,18 @@ import SmartAvailability from "./pages/business/SmartAvailability";
 import NewService from "./pages/business/NewService";
 import EditService from "./pages/business/EditService";
 import BusinessPromotions from "./pages/business/BusinessPromotions";
+// Admin Portal
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminOverview from "./pages/admin/AdminOverview";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminBusinesses from "./pages/admin/AdminBusinesses";
+import AdminVerification from "./pages/admin/AdminVerification";
+import AdminModeration from "./pages/admin/AdminModeration";
+import AdminCommissions from "./pages/admin/AdminCommissions";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminSafety from "./pages/admin/AdminSafety";
+import AdminFeatures from "./pages/admin/AdminFeatures";
+import AdminSettings from "./pages/admin/AdminSettings";
 
 const queryClient = new QueryClient();
 
@@ -119,6 +131,19 @@ const App = () => (
               <Route path="ai-pricing" element={<AIPricing />} />
               <Route path="availability" element={<SmartAvailability />} />
               <Route path="promotions" element={<BusinessPromotions />} />
+            </Route>
+            {/* Admin Portal Routes */}
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminOverview />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="businesses" element={<AdminBusinesses />} />
+              <Route path="verification" element={<AdminVerification />} />
+              <Route path="moderation" element={<AdminModeration />} />
+              <Route path="commissions" element={<AdminCommissions />} />
+              <Route path="analytics" element={<AdminAnalytics />} />
+              <Route path="safety" element={<AdminSafety />} />
+              <Route path="features" element={<AdminFeatures />} />
+              <Route path="settings" element={<AdminSettings />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
