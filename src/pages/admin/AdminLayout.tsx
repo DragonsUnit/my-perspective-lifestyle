@@ -1,16 +1,26 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import {
   LayoutDashboard, Users, Building2, Shield, BarChart3,
   Settings, LogOut, ChevronLeft, ChevronRight, Bell,
-  FileText, CreditCard, ToggleLeft, AlertTriangle
+  FileText, CreditCard, ToggleLeft, AlertTriangle, ShoppingBag, X
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Badge } from "@/components/ui/badge";
 import type { User } from "@supabase/supabase-js";
+
+interface AdminNotification {
+  id: string;
+  type: "booking" | "safety";
+  title: string;
+  message: string;
+  timestamp: string;
+  read: boolean;
+}
 
 const adminMenuItems = [
   { icon: LayoutDashboard, label: "Overview", path: "/admin" },
@@ -30,8 +40,13 @@ export default function AdminLayout() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
+
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -56,6 +71,61 @@ export default function AdminLayout() {
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     navigate("/");
+  };
+
+  // Real-time subscriptions for bookings and safety signals
+  useEffect(() => {
+    if (!isAdmin) return;
+
+    const bookingChannel = supabase
+      .channel("admin_bookings_rt")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "business_bookings" }, (payload) => {
+        const row = payload.new as any;
+        setNotifications(prev => [{
+          id: `booking-${row.id}`,
+          type: "booking" as const,
+          title: "New Booking",
+          message: `${row.customer_name} booked for ${row.booking_date}`,
+          timestamp: row.created_at,
+          read: false,
+        }, ...prev].slice(0, 50));
+      })
+      .subscribe();
+
+    const safetyChannel = supabase
+      .channel("admin_safety_rt")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "safety_signals" }, (payload) => {
+        const row = payload.new as any;
+        setNotifications(prev => [{
+          id: `safety-${row.id}`,
+          type: "safety" as const,
+          title: "Safety Alert",
+          message: `${row.title} (${row.category}, severity ${row.severity}/5)`,
+          timestamp: row.created_at,
+          read: false,
+        }, ...prev].slice(0, 50));
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(bookingChannel);
+      supabase.removeChannel(safetyChannel);
+    };
+  }, [isAdmin]);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setShowNotifications(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const markAllRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
   };
 
   if (loading || !isAdmin) {
@@ -133,9 +203,87 @@ export default function AdminLayout() {
               <p className="text-sm text-muted-foreground">{user?.email}</p>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="icon" className="rounded-full" asChild>
-                <Link to="/admin/safety"><Bell className="w-4 h-4" /></Link>
-              </Button>
+              <div className="relative" ref={notifRef}>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full relative"
+                  onClick={() => setShowNotifications(!showNotifications)}
+                >
+                  <Bell className="w-4 h-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center">
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </span>
+                  )}
+                </Button>
+
+                <AnimatePresence>
+                  {showNotifications && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 top-12 w-96 max-h-[28rem] bg-card border border-border rounded-xl shadow-xl overflow-hidden z-50"
+                    >
+                      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+                        <h3 className="font-semibold text-sm">Notifications</h3>
+                        <div className="flex items-center gap-2">
+                          {unreadCount > 0 && (
+                            <button onClick={markAllRead} className="text-xs text-primary hover:underline">
+                              Mark all read
+                            </button>
+                          )}
+                          <button onClick={() => setShowNotifications(false)}>
+                            <X className="w-4 h-4 text-muted-foreground" />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="overflow-y-auto max-h-[22rem]">
+                        {notifications.length === 0 ? (
+                          <div className="px-4 py-8 text-center text-muted-foreground text-sm">
+                            No notifications yet. New bookings and safety alerts will appear here in real-time.
+                          </div>
+                        ) : (
+                          notifications.map((n) => (
+                            <div
+                              key={n.id}
+                              className={cn(
+                                "px-4 py-3 border-b border-border/50 flex items-start gap-3 hover:bg-muted/50 transition-colors cursor-pointer",
+                                !n.read && "bg-primary/5"
+                              )}
+                              onClick={() => {
+                                setNotifications(prev => prev.map(x => x.id === n.id ? { ...x, read: true } : x));
+                                if (n.type === "booking") navigate("/admin/businesses");
+                                else navigate("/admin/safety");
+                                setShowNotifications(false);
+                              }}
+                            >
+                              <div className={cn(
+                                "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5",
+                                n.type === "booking" ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
+                              )}>
+                                {n.type === "booking" ? <ShoppingBag className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-medium text-sm">{n.title}</span>
+                                  {!n.read && <span className="w-2 h-2 rounded-full bg-primary shrink-0" />}
+                                </div>
+                                <p className="text-xs text-muted-foreground mt-0.5 truncate">{n.message}</p>
+                                <p className="text-[10px] text-muted-foreground/70 mt-1">
+                                  {new Date(n.timestamp).toLocaleString()}
+                                </p>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
               <ThemeToggle />
             </div>
           </div>
