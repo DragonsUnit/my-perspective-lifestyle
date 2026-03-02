@@ -8,6 +8,7 @@ import {
   FileText, CreditCard, ToggleLeft, AlertTriangle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import type { User } from "@supabase/supabase-js";
 
@@ -148,10 +149,3 @@ export default function AdminLayout() {
   );
 }
 
-function Button(props: any) {
-  const { variant, size, className, asChild, children, ...rest } = props;
-  if (asChild) {
-    return children;
-  }
-  return <button className={className} {...rest}>{children}</button>;
-}
