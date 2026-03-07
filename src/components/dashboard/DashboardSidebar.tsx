@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { WeatherWidget } from "./WeatherWidget";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 interface DashboardSidebarProps {
   onSignOut: () => void;
@@ -75,11 +76,29 @@ const accountItems = [
 
 export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps) => {
   const [collapsed, setCollapsed] = useState(false);
-  const [unreadNotifications, setUnreadNotifications] = useState(2); // Mock count for notifications
+  const [unreadNotifications, setUnreadNotifications] = useState(2);
   const [pendingBookings, setPendingBookings] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [fullName, setFullName] = useState<string | null>(null);
   const location = useLocation();
   const { user } = useAuth();
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user?.id) return;
+      const { data } = await supabase
+        .from("profiles")
+        .select("avatar_url, full_name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (data) {
+        setAvatarUrl(data.avatar_url);
+        setFullName(data.full_name);
+      }
+    };
+    fetchProfile();
+  }, [user?.id]);
 
   useEffect(() => {
     const fetchPendingBookings = async () => {
@@ -180,12 +199,15 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
           className="p-4 border-b border-border/50"
         >
           <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
-            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/20">
-              <User className="w-5 h-5 text-primary-foreground" />
-            </div>
+            <Avatar className="w-11 h-11 shadow-lg shadow-primary/20">
+              {avatarUrl && <AvatarImage src={avatarUrl} alt={fullName || "User"} />}
+              <AvatarFallback className="bg-gradient-to-br from-primary to-primary/60 text-primary-foreground font-semibold">
+                {fullName ? fullName.charAt(0).toUpperCase() : (userEmail ? userEmail.charAt(0).toUpperCase() : "U")}
+              </AvatarFallback>
+            </Avatar>
             <div className="overflow-hidden">
               <p className="text-sm font-semibold text-foreground truncate">
-                {userEmail || "Traveler"}
+                {fullName || userEmail || "Traveler"}
               </p>
               <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
