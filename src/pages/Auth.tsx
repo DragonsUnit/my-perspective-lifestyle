@@ -119,7 +119,7 @@ const Auth = () => {
         
         toast({
           title: "Account created!",
-          description: "Welcome to Wanderlust. Start exploring!",
+          description: "Welcome to Aero. Start exploring!",
         });
       }
     } catch (error: any) {
