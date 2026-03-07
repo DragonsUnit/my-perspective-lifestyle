@@ -74,7 +74,7 @@ const handler = async (req: Request): Promise<Response> => {
           </div>
           <div class="content">
             <p>Hello <strong>${customerName || 'Traveler'}</strong>,</p>
-            <p>Thank you for booking with Wanderlust! Your trip to <strong>${destinationName}</strong> has been confirmed.</p>
+            <p>Thank you for booking with Aero! Your trip to <strong>${destinationName}</strong> has been confirmed.</p>
             
             <div class="booking-details">
               <h3 style="margin-top: 0; color: #1e293b;">Booking Details</h3>
@@ -112,7 +112,7 @@ const handler = async (req: Request): Promise<Response> => {
             <p style="margin-top: 24px;">We'll send you more details about your trip as the departure date approaches. In the meantime, feel free to reach out if you have any questions!</p>
           </div>
           <div class="footer">
-            <p>© 2024 Wanderlust Travel. All rights reserved.</p>
+            <p>© 2024 Aero Travel. All rights reserved.</p>
             <p>Questions? Contact us at support@wanderlust.com</p>
           </div>
         </div>

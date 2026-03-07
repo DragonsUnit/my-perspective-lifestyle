@@ -847,7 +847,7 @@ const Index = () => {
                 variants={fadeInUp}
                 className="inline-block px-5 py-2 rounded-full glass border-primary/30 text-primary text-sm font-bold mb-6"
               >
-                Why Wanderlust
+                Why Aero
               </motion.span>
               <motion.h2 
                 variants={fadeInUp}
@@ -1182,7 +1182,7 @@ const Index = () => {
           </div>
           
           <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm text-muted-foreground">© 2025 Wanderlust. All rights reserved.</p>
+            <p className="text-sm text-muted-foreground">© 2025 Aero. All rights reserved.</p>
             <div className="flex items-center gap-4">
               <ThemeToggle />
             </div>

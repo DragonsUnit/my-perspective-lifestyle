@@ -119,7 +119,7 @@ const Auth = () => {
         
         toast({
           title: "Account created!",
-          description: "Welcome to Wanderlust. Start exploring!",
+          description: "Welcome to Aero. Start exploring!",
         });
       }
     } catch (error: any) {
@@ -156,14 +156,12 @@ const Auth = () => {
       >
         <div className="glass-strong rounded-3xl p-8 shadow-elevated">
           {/* Logo */}
-          <motion.div 
+          <motion.div
             className="flex items-center justify-center gap-3 mb-8"
             whileHover={{ scale: 1.02 }}
           >
-            <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shadow-glow">
-              <Compass className="w-6 h-6 text-primary-foreground" />
-            </div>
-            <span className="font-display font-bold text-2xl text-foreground">Wanderlust</span>
+            <img src="/assets/logo.png" alt="Aero" className="w-12 h-12" />
+            <span className="font-display font-bold text-2xl text-foreground">Aero</span>
           </motion.div>
 
           {/* Toggle */}
