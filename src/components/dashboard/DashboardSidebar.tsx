@@ -209,7 +209,6 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
               <p className="text-sm font-semibold text-foreground truncate">
                 {fullName || userEmail || "Traveler"}
               </p>
-              </p>
               <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 <p className="text-xs text-muted-foreground">Premium Member</p>
