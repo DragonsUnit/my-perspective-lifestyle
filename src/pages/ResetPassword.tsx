@@ -67,11 +67,9 @@ const ResetPassword = () => {
         className="w-full max-w-md relative z-10"
       >
         <div className="glass-strong rounded-3xl p-8 shadow-elevated">
-          <motion.div className="flex items-center justify-center gap-3 mb-8" whileHover={{ scale: 1.02 }}>
-            <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shadow-glow">
-              <Compass className="w-6 h-6 text-primary-foreground" />
-            </div>
-            <span className="font-display font-bold text-2xl text-foreground">Wanderlust</span>
+        <motion.div className="flex items-center justify-center gap-3 mb-8" whileHover={{ scale: 1.02 }}>
+            <img src="/assets/logo.png" alt="Aero" className="w-12 h-12" />
+            <span className="font-display font-bold text-2xl text-foreground">Aero</span>
           </motion.div>
 
           {success ? (
