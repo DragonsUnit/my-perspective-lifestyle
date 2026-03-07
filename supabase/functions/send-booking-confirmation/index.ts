@@ -74,7 +74,7 @@ const handler = async (req: Request): Promise<Response> => {
           </div>
           <div class="content">
             <p>Hello <strong>${customerName || 'Traveler'}</strong>,</p>
-            <p>Thank you for booking with Wanderlust! Your trip to <strong>${destinationName}</strong> has been confirmed.</p>
+            <p>Thank you for booking with Aero! Your trip to <strong>${destinationName}</strong> has been confirmed.</p>
             
             <div class="booking-details">
               <h3 style="margin-top: 0; color: #1e293b;">Booking Details</h3>
