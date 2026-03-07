@@ -175,9 +175,7 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
       {/* Logo */}
       <div className="p-4 border-b border-border/50">
         <Link to="/" className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-primary to-primary/80 flex items-center justify-center shadow-lg shadow-primary/25 shrink-0">
-            <Plane className="w-5 h-5 text-primary-foreground" />
-          </div>
+          <img src={import.meta.env.VITE_PUBLIC_URL ? `${import.meta.env.VITE_PUBLIC_URL}/assets/logo.png` : '/assets/logo.png'} alt="Aero" className="w-10 h-10 shrink-0" />
           {!collapsed && (
             <motion.span
               initial={{ opacity: 0, x: -10 }}
@@ -185,7 +183,7 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
               exit={{ opacity: 0, x: -10 }}
               className="font-display font-bold text-xl bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent"
             >
-              Wanderlust
+              Aero
             </motion.span>
           )}
         </Link>

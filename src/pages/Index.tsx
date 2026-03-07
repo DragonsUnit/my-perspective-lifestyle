@@ -1182,7 +1182,7 @@ const Index = () => {
           </div>
           
           <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm text-muted-foreground">© 2025 Wanderlust. All rights reserved.</p>
+            <p className="text-sm text-muted-foreground">© 2025 Aero. All rights reserved.</p>
             <div className="flex items-center gap-4">
               <ThemeToggle />
             </div>

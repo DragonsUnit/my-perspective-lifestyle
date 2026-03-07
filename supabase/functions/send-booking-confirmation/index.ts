@@ -112,7 +112,7 @@ const handler = async (req: Request): Promise<Response> => {
             <p style="margin-top: 24px;">We'll send you more details about your trip as the departure date approaches. In the meantime, feel free to reach out if you have any questions!</p>
           </div>
           <div class="footer">
-            <p>© 2024 Wanderlust Travel. All rights reserved.</p>
+            <p>© 2024 Aero Travel. All rights reserved.</p>
             <p>Questions? Contact us at support@wanderlust.com</p>
           </div>
         </div>
