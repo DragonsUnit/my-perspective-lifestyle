@@ -847,7 +847,7 @@ const Index = () => {
                 variants={fadeInUp}
                 className="inline-block px-5 py-2 rounded-full glass border-primary/30 text-primary text-sm font-bold mb-6"
               >
-                Why Wanderlust
+                Why Aero
               </motion.span>
               <motion.h2 
                 variants={fadeInUp}
