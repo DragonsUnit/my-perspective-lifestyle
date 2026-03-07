@@ -76,11 +76,29 @@ const accountItems = [
 
 export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps) => {
   const [collapsed, setCollapsed] = useState(false);
-  const [unreadNotifications, setUnreadNotifications] = useState(2); // Mock count for notifications
+  const [unreadNotifications, setUnreadNotifications] = useState(2);
   const [pendingBookings, setPendingBookings] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [fullName, setFullName] = useState<string | null>(null);
   const location = useLocation();
   const { user } = useAuth();
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user?.id) return;
+      const { data } = await supabase
+        .from("profiles")
+        .select("avatar_url, full_name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (data) {
+        setAvatarUrl(data.avatar_url);
+        setFullName(data.full_name);
+      }
+    };
+    fetchProfile();
+  }, [user?.id]);
 
   useEffect(() => {
     const fetchPendingBookings = async () => {
