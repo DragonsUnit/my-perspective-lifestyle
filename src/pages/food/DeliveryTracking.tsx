@@ -267,6 +267,22 @@ export default function DeliveryTracking() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Incoming call listener */}
+      {currentUserId && <IncomingCallBanner userId={currentUserId} />}
+
+      {/* Video call overlay */}
+      <AnimatePresence>
+        {videoCallSession && currentUserId && (
+          <VideoCallOverlay
+            sessionId={videoCallSession}
+            userId={currentUserId}
+            isCaller={true}
+            calleeName={videoCallTarget}
+            onClose={() => setVideoCallSession(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
