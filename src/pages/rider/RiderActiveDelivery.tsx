@@ -150,6 +150,23 @@ export default function RiderActiveDelivery() {
     fetchVerifications(assignment.id);
   };
 
+  const startVideoCall = async (targetUserId: string, targetName: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user || !assignment) return;
+    const { data, error } = await supabase.from("video_call_sessions").insert({
+      caller_id: session.user.id,
+      callee_id: targetUserId,
+      assignment_id: assignment.id,
+      status: "ringing",
+    }).select().single();
+    if (data) {
+      setVideoCallSession(data.id);
+      setVideoCallTarget(targetName);
+    } else if (error) {
+      toast({ title: "Failed to start call", description: error.message, variant: "destructive" });
+    }
+  };
+
   if (loading) return (
     <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-emerald-500" /></div>
   );
