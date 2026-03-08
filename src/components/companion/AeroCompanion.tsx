@@ -105,6 +105,46 @@ export const AeroCompanion = () => {
     }
   }, []);
 
+  // Fetch proactive alerts periodically
+  const fetchProactiveAlerts = useCallback(async () => {
+    if (!user) return;
+    try {
+      const { data: moodData } = await supabase
+        .from("mood_checkins")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      const latestMood = moodData?.[0];
+
+      const { data, error } = await supabase.functions.invoke("ai-companion-alerts", {
+        body: {
+          action: "generate_alerts",
+          context: {
+            mood: latestMood?.mood || "neutral",
+            energyLevel: latestMood?.energy_level || 5,
+            location: (latestMood?.context as any)?.location || "",
+            localTime: new Date().toLocaleTimeString(),
+          },
+        },
+      });
+      if (!error && data?.result?.alerts) {
+        setProactiveAlerts(data.result.alerts);
+        setAlertCount(data.result.alerts.filter((a: any) => a.priority === "high" || a.priority === "medium").length);
+      }
+    } catch {
+      // Silent fail for background alerts
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (user) {
+      fetchProactiveAlerts();
+      const interval = setInterval(fetchProactiveAlerts, 10 * 60 * 1000);
+      return () => clearInterval(interval);
+    }
+  }, [user, fetchProactiveAlerts]);
+
   const handleMoodSelect = (moodId: string) => {
     setSelectedMood(moodId);
     setStep("energy");
