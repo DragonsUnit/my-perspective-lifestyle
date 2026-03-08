@@ -1008,6 +1008,106 @@ export type Database = {
           },
         ]
       }
+      studio_media: {
+        Row: {
+          business_id: string
+          created_at: string
+          description: string | null
+          id: string
+          is_verified: boolean | null
+          media_type: string
+          media_url: string | null
+          metadata: Json | null
+          mood_tags: string[] | null
+          prompt: string
+          status: string
+          text_overlay: string | null
+          thumbnail_url: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_verified?: boolean | null
+          media_type?: string
+          media_url?: string | null
+          metadata?: Json | null
+          mood_tags?: string[] | null
+          prompt: string
+          status?: string
+          text_overlay?: string | null
+          thumbnail_url?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_verified?: boolean | null
+          media_type?: string
+          media_url?: string | null
+          metadata?: Json | null
+          mood_tags?: string[] | null
+          prompt?: string
+          status?: string
+          text_overlay?: string | null
+          thumbnail_url?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_media_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_usage: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          image_count: number
+          month: string
+          tier: string
+          video_count: number
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          image_count?: number
+          month: string
+          tier?: string
+          video_count?: number
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          image_count?: number
+          month?: string
+          tier?: string
+          video_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_usage_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_memories: {
         Row: {
           ai_highlights: Json | null
