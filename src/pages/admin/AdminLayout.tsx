@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   LayoutDashboard, Users, Building2, Shield, BarChart3,
   Settings, LogOut, ChevronLeft, ChevronRight, Bell,
-  FileText, CreditCard, ToggleLeft, AlertTriangle, ShoppingBag, X
+  FileText, CreditCard, ToggleLeft, AlertTriangle, ShoppingBag, X, MapPin
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
