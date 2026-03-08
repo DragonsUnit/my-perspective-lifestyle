@@ -125,6 +125,11 @@ const App = () => (
             <Route path="/services/:id" element={<ServiceDetail />} />
             <Route path="/search" element={<SmartSearch />} />
             <Route path="/flights" element={<FlightSearch />} />
+            {/* Food Platform */}
+            <Route path="/food" element={<FoodHub />} />
+            <Route path="/food/restaurant/:id" element={<RestaurantDetail />} />
+            <Route path="/food/orders" element={<FoodOrders />} />
+            <Route path="/food/checkout" element={<FoodCheckout />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route path="ai-planner" element={<TripPlanner />} />
