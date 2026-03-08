@@ -58,6 +58,10 @@ const menuItems = [
   { icon: BarChart3, label: "Analytics", path: "/business/analytics" },
   { icon: Megaphone, label: "Promotions", path: "/business/promotions" },
   { icon: Camera, label: "Media Studio", path: "/business/media-studio", badge: "AI" },
+  { icon: Brain, label: "Guest Mood", path: "/business/guest-mood", badge: "NEW" },
+  { icon: Zap, label: "Micro-Packages", path: "/business/micro-packages", badge: "NEW" },
+  { icon: Award, label: "Badges", path: "/business/badges" },
+  { icon: Video, label: "Co-Create", path: "/business/content-collab" },
   { icon: Bell, label: "Notifications", path: "/business/notifications" },
 ];
 

@@ -54,7 +54,7 @@ export default function GuestMoodPredictor() {
       .select("*")
       .eq("business_id", profile.id)
       .order("arrival_date", { ascending: true });
-    if (data) setPredictions(data as Prediction[]);
+    if (data) setPredictions(data as unknown as Prediction[]);
     setIsLoading(false);
   };
 
