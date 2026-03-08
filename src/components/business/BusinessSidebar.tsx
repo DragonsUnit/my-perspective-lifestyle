@@ -27,6 +27,7 @@ import {
   Heart,
   Activity,
   UtensilsCrossed,
+  Bike,
   MessageSquare as MessageSquareHeart
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
