@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AeroCompanion } from "@/components/companion/AeroCompanion";
+import { useLocationTracker } from "@/hooks/useLocationTracker";
 import type { User } from "@supabase/supabase-js";
 
 export const DashboardLayout = () => {
