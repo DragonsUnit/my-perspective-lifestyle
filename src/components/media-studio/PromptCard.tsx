@@ -3,11 +3,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { Mic, MicOff, Sparkles, Image, Film, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface PromptCardProps {
-  onGenerate: (prompt: string, type: "image" | "video") => void;
+  onGenerate: (prompt: string, type: "image" | "video", options?: { duration?: number }) => void;
   isGenerating: boolean;
   usageInfo: { imageCount: number; limit: number; tier: string } | null;
 }
@@ -15,6 +17,7 @@ interface PromptCardProps {
 export default function PromptCard({ onGenerate, isGenerating, usageInfo }: PromptCardProps) {
   const [prompt, setPrompt] = useState("");
   const [mediaType, setMediaType] = useState<"image" | "video">("image");
+  const [videoDuration, setVideoDuration] = useState("30");
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
 
@@ -81,7 +84,9 @@ export default function PromptCard({ onGenerate, isGenerating, usageInfo }: Prom
           <Textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder='e.g. "Create a serene sunset view from my Agonda eco-lodge with calm ocean waves and no crowds"'
+            placeholder={mediaType === "video"
+              ? 'e.g. "Create a 30-second serene sunset video for my Agonda eco-lodge with a relaxed vibe and no crowds"'
+              : 'e.g. "Create a serene sunset view from my eco-lodge with calm ocean waves"'}
             className="min-h-[100px] pr-12 bg-background border-border"
             disabled={isGenerating}
           />
@@ -113,7 +118,7 @@ export default function PromptCard({ onGenerate, isGenerating, usageInfo }: Prom
           )}
         </AnimatePresence>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <div className="flex rounded-lg border border-border overflow-hidden">
             <button
               onClick={() => setMediaType("image")}
@@ -132,13 +137,37 @@ export default function PromptCard({ onGenerate, isGenerating, usageInfo }: Prom
               <Film className="h-4 w-4" /> Video
             </button>
           </div>
+
+          <AnimatePresence>
+            {mediaType === "video" && (
+              <motion.div
+                initial={{ opacity: 0, width: 0 }}
+                animate={{ opacity: 1, width: "auto" }}
+                exit={{ opacity: 0, width: 0 }}
+                className="flex items-center gap-2"
+              >
+                <Label className="text-xs text-muted-foreground whitespace-nowrap">Duration:</Label>
+                <Select value={videoDuration} onValueChange={setVideoDuration}>
+                  <SelectTrigger className="w-24 h-9">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="15">15s</SelectItem>
+                    <SelectItem value="30">30s</SelectItem>
+                    <SelectItem value="60">60s</SelectItem>
+                  </SelectContent>
+                </Select>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <Button
-            onClick={() => onGenerate(prompt, mediaType)}
+            onClick={() => onGenerate(prompt, mediaType, mediaType === "video" ? { duration: parseInt(videoDuration) } : undefined)}
             disabled={!prompt.trim() || isGenerating || atLimit}
-            className="flex-1"
+            className="flex-1 min-w-[140px]"
           >
             {isGenerating ? (
-              <><Loader2 className="h-4 w-4 animate-spin" /> Generating...</>
+              <><Loader2 className="h-4 w-4 animate-spin" /> {mediaType === "video" ? "Creating Storyboard..." : "Generating..."}</>
             ) : (
               <><Sparkles className="h-4 w-4" /> Generate {mediaType === "image" ? "Image" : "Video"}</>
             )}
@@ -146,9 +175,17 @@ export default function PromptCard({ onGenerate, isGenerating, usageInfo }: Prom
         </div>
 
         {mediaType === "video" && (
-          <p className="text-xs text-muted-foreground bg-muted/50 rounded-lg p-3">
-            🎬 Video generation creates an AI-powered storyboard preview. Full video rendering available on Premium tier.
-          </p>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+            <div className="flex items-center gap-2">
+              <Film className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">Video Storyboard Mode</span>
+              <Badge variant="outline" className="text-[10px]">Preview</Badge>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Generates a 3-frame AI storyboard with opening, mid, and closing shots plus a director's script.
+              Connect RunwayML, Luma AI, or Replicate later for full video rendering.
+            </p>
+          </motion.div>
         )}
       </CardContent>
     </Card>

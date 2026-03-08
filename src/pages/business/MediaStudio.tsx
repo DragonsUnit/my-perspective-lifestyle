@@ -76,23 +76,24 @@ export default function MediaStudio() {
     setUsage(data ? { imageCount: data.image_count, videoCount: data.video_count, tier: data.tier } : { imageCount: 0, videoCount: 0, tier: "free" });
   };
 
-  const handleGenerate = async (prompt: string, type: "image" | "video") => {
+  const handleGenerate = async (prompt: string, type: "image" | "video", options?: { duration?: number }) => {
     if (usage && usage.tier === "free" && usage.imageCount >= FREE_LIMIT) {
       toast.error("Free tier limit reached. Upgrade to Premium for unlimited generations.");
       return;
     }
-    if (type === "video") {
-      toast.info("Video generation creates a storyboard preview. Full rendering available on Premium.");
-    }
 
     setIsGenerating(true);
     try {
-      const { data, error } = await supabase.functions.invoke("ai-media-studio", {
-        body: { prompt, businessId: profile.id, action: "generate-image" },
-      });
+      const action = type === "video" ? "generate-video" : "generate-image";
+      const body: any = { prompt, businessId: profile.id, action };
+      if (type === "video" && options?.duration) {
+        body.duration = options.duration;
+      }
+
+      const { data, error } = await supabase.functions.invoke("ai-media-studio", { body });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      toast.success("Media generated successfully!");
+      toast.success(type === "video" ? "Video storyboard generated!" : "Image generated successfully!");
       fetchMedia();
       fetchUsage();
     } catch (err: any) {
