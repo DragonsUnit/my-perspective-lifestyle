@@ -4,7 +4,7 @@ import {
   MapPin, Navigation, Car, Clock, Star, Music, MessageSquare,
   Phone, Shield, Mic, MicOff, Send, ChevronRight, X, Loader2,
   Volume2, Route, Zap, Battery, Coffee, ArrowRight, Check,
-  User, ChevronDown, Heart, AlertTriangle,
+  User, ChevronDown, Heart, AlertTriangle, ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png";
+import RideChatPanel from "@/components/rides/RideChatPanel";
+import { DriverSafetyBadge, SafetyRatingForm } from "@/components/rides/DriverSafetyRating";
 
 // Types
 interface Driver {
@@ -89,6 +91,8 @@ const RidesPage = () => {
     { role: "assistant", text: "Hey! 👋 Where would you like to go? I'll find the perfect ride for your mood." },
   ]);
   const [chatInput, setChatInput] = useState("");
+  const [driverChatOpen, setDriverChatOpen] = useState(false);
+  const [safetyRatingOpen, setSafetyRatingOpen] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
@@ -398,10 +402,11 @@ const RidesPage = () => {
                     <p className="font-semibold text-sm">{selectedDriver.full_name}</p>
                     <p className="text-xs text-muted-foreground">{selectedDriver.vehicle_color} {selectedDriver.vehicle_make} {selectedDriver.vehicle_model} • {selectedDriver.license_plate}</p>
                   </div>
-                  <div className="flex gap-2">
-                    <Button size="icon" variant="outline" className="rounded-full h-10 w-10"><Phone className="w-4 h-4" /></Button>
-                    <Button size="icon" variant="destructive" onClick={cancelRide} className="rounded-full h-10 w-10"><X className="w-4 h-4" /></Button>
-                  </div>
+                   <div className="flex gap-2">
+                     <Button size="icon" variant="outline" onClick={() => setDriverChatOpen(true)} className="rounded-full h-10 w-10"><MessageSquare className="w-4 h-4" /></Button>
+                     <Button size="icon" variant="outline" className="rounded-full h-10 w-10"><Phone className="w-4 h-4" /></Button>
+                     <Button size="icon" variant="destructive" onClick={cancelRide} className="rounded-full h-10 w-10"><X className="w-4 h-4" /></Button>
+                   </div>
                 </div>
               )}
               <div className="grid grid-cols-3 gap-3 mt-3 pt-3 border-t border-border/50">
@@ -596,12 +601,12 @@ const RidesPage = () => {
                             {i === 0 && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-secondary/20 text-secondary">TOP PICK</span>}
                           </div>
                           <p className="text-[11px] text-muted-foreground">{driver.vehicle_color} {driver.vehicle_make} {driver.vehicle_model}</p>
-                          <div className="flex items-center gap-3 mt-1">
-                            <span className="text-[11px] flex items-center gap-0.5"><Star className="w-3 h-3 text-secondary fill-secondary" />{driver.average_rating}</span>
-                            <span className="text-[11px] text-muted-foreground">{driver.total_rides} rides</span>
-                            <span className="text-[11px] text-muted-foreground">{driver.eta_minutes} min</span>
-                            <span className="text-[11px] text-muted-foreground">{driver.distance_km} km</span>
-                          </div>
+                         <div className="flex items-center gap-3">
+                           <span className="text-[11px] flex items-center gap-0.5"><Star className="w-3 h-3 text-secondary fill-secondary" />{driver.average_rating}</span>
+                           <span className="text-[11px] text-muted-foreground">{driver.total_rides} rides</span>
+                           <span className="text-[11px] text-muted-foreground">{driver.eta_minutes} min</span>
+                           <span className="text-[11px] flex items-center gap-0.5"><ShieldCheck className="w-3 h-3 text-primary" />{(driver as any).safety_score?.toFixed(1) || "5.0"}</span>
+                         </div>
                         </div>
                         <div className="text-right">
                           <div className={cn(
@@ -631,8 +636,51 @@ const RidesPage = () => {
                 </Button>
               </motion.div>
             )}
+
+            {/* Step: Completed — show rating */}
+            {step === "completed" && selectedDriver && activeRide && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4 py-4">
+                <div className="text-center">
+                  <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-3">
+                    <Check className="w-8 h-8 text-green-500" />
+                  </div>
+                  <h3 className="font-bold text-lg">Ride Complete! 🎉</h3>
+                  <p className="text-sm text-muted-foreground mt-1">How was your ride with {selectedDriver.full_name}?</p>
+                </div>
+                <Button
+                  onClick={() => setSafetyRatingOpen(true)}
+                  className="w-full h-11 rounded-xl bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold"
+                >
+                  <Shield className="w-4 h-4 mr-2" /> Rate Safety & Experience
+                </Button>
+                <Button variant="ghost" onClick={() => { setStep("idle"); setActiveRide(null); setSelectedDriver(null); }} className="w-full text-xs">
+                  Skip for now
+                </Button>
+              </motion.div>
+            )}
           </div>
         </ScrollArea>
+
+        {/* Driver Chat Panel overlay */}
+        {activeRide && selectedDriver && (
+          <RideChatPanel
+            rideId={activeRide.id}
+            driverName={selectedDriver.full_name}
+            isOpen={driverChatOpen}
+            onClose={() => setDriverChatOpen(false)}
+          />
+        )}
+
+        {/* Safety Rating Form overlay */}
+        {activeRide && selectedDriver && (
+          <SafetyRatingForm
+            driverId={selectedDriver.id}
+            rideId={activeRide.id}
+            driverName={selectedDriver.full_name}
+            isOpen={safetyRatingOpen}
+            onClose={() => { setSafetyRatingOpen(false); setStep("idle"); setActiveRide(null); setSelectedDriver(null); }}
+          />
+        )}
 
         {/* Chat input */}
         <div className="p-3 border-t border-border/50 bg-background/80">
