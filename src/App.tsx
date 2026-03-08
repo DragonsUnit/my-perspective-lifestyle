@@ -24,6 +24,8 @@ import Shop from "./pages/Shop";
 import Community from "./pages/Community";
 import Services from "./pages/Services";
 import ServiceDetail from "./pages/ServiceDetail";
+import SmartSearch from "./pages/SmartSearch";
+import FlightSearch from "./pages/FlightSearch";
 import DashboardLayout from "./pages/dashboard/DashboardLayout";
 import MyTrips from "./pages/dashboard/MyTrips";
 import Upcoming from "./pages/dashboard/Upcoming";
