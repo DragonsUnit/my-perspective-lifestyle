@@ -26,6 +26,7 @@ import {
   Video,
   Heart,
   Activity,
+  UtensilsCrossed,
   MessageSquare as MessageSquareHeart
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
