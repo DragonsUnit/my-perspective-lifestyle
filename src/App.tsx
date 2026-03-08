@@ -73,6 +73,14 @@ import ContentCollab from "./pages/business/ContentCollab";
 import RitualBuilder from "./pages/business/RitualBuilder";
 import EmotionPulse from "./pages/business/EmotionPulse";
 import VoiceThanks from "./pages/business/VoiceThanks";
+import FoodMenuManager from "./pages/business/FoodMenuManager";
+import FoodOrderQueue from "./pages/business/FoodOrderQueue";
+import FoodInsights from "./pages/business/FoodInsights";
+// Food Platform (Customer)
+import FoodHub from "./pages/food/FoodHub";
+import RestaurantDetail from "./pages/food/RestaurantDetail";
+import FoodOrders from "./pages/food/FoodOrders";
+import FoodCheckout from "./pages/food/FoodCheckout";
 // Admin Portal
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminOverview from "./pages/admin/AdminOverview";
