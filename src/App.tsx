@@ -81,6 +81,16 @@ import FoodHub from "./pages/food/FoodHub";
 import RestaurantDetail from "./pages/food/RestaurantDetail";
 import FoodOrders from "./pages/food/FoodOrders";
 import FoodCheckout from "./pages/food/FoodCheckout";
+import DeliveryTracking from "./pages/food/DeliveryTracking";
+// Rider Portal
+import RiderAuth from "./pages/rider/RiderAuth";
+import RiderLayout from "./pages/rider/RiderLayout";
+import RiderDashboard from "./pages/rider/RiderDashboard";
+import RiderActiveDelivery from "./pages/rider/RiderActiveDelivery";
+import RiderHistory from "./pages/rider/RiderHistory";
+import RiderProfile from "./pages/rider/RiderProfile";
+// Business Delivery
+import DeliveryManagement from "./pages/business/DeliveryManagement";
 // Admin Portal
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminOverview from "./pages/admin/AdminOverview";
@@ -130,6 +140,15 @@ const App = () => (
             <Route path="/food/restaurant/:id" element={<RestaurantDetail />} />
             <Route path="/food/orders" element={<FoodOrders />} />
             <Route path="/food/checkout" element={<FoodCheckout />} />
+            <Route path="/food/tracking/:orderId" element={<DeliveryTracking />} />
+            {/* Rider Portal */}
+            <Route path="/rider/auth" element={<RiderAuth />} />
+            <Route path="/rider" element={<RiderLayout />}>
+              <Route index element={<RiderDashboard />} />
+              <Route path="active" element={<RiderActiveDelivery />} />
+              <Route path="history" element={<RiderHistory />} />
+              <Route path="profile" element={<RiderProfile />} />
+            </Route>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route path="ai-planner" element={<TripPlanner />} />
@@ -182,6 +201,7 @@ const App = () => (
               <Route path="food-menu" element={<FoodMenuManager />} />
               <Route path="food-orders" element={<FoodOrderQueue />} />
               <Route path="food-insights" element={<FoodInsights />} />
+              <Route path="deliveries" element={<DeliveryManagement />} />
             </Route>
             {/* Admin Portal Routes */}
             <Route path="/admin" element={<AdminLayout />}>
