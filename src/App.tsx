@@ -142,6 +142,7 @@ const App = () => (
               <Route path="ai-pricing" element={<AIPricing />} />
               <Route path="availability" element={<SmartAvailability />} />
               <Route path="promotions" element={<BusinessPromotions />} />
+              <Route path="media-studio" element={<MediaStudio />} />
             </Route>
             {/* Admin Portal Routes */}
             <Route path="/admin" element={<AdminLayout />}>
