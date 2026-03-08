@@ -563,6 +563,10 @@ export default function ServiceDetail() {
                     </div>
                   </>
                 )}
+
+                {/* Property Q&A */}
+                <Separator />
+                <PropertyQA serviceId={id!} />
               </div>
 
               {/* Right Column - Booking Card */}
