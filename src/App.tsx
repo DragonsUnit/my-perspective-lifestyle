@@ -120,6 +120,7 @@ const App = () => (
               <Route path="matchmaker" element={<BusinessMatchmaker />} />
               <Route path="reviews" element={<ReviewSummarizer />} />
               <Route path="safety" element={<SafetySignals />} />
+              <Route path="mood-energy" element={<MoodEnergy />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
