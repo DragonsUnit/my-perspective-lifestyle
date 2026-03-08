@@ -11,6 +11,7 @@ import { format, differenceInDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CompanionChatPanel } from "@/components/companion/CompanionChatPanel";
+import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import logo from "@/assets/logo.png";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { RecentBookings } from "@/components/dashboard/RecentBookings";
