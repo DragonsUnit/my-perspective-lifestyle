@@ -248,9 +248,15 @@ export default function RiderActiveDelivery() {
                 <p className="text-sm font-semibold">{assignment.food_restaurants?.name}</p>
                 <p className="text-xs text-muted-foreground">{assignment.food_restaurants?.address}</p>
                 {assignment.food_restaurants?.phone && (
-                  <a href={`tel:${assignment.food_restaurants.phone}`} className="inline-flex items-center gap-1 text-xs text-emerald-500 mt-0.5">
-                    <Phone className="w-3 h-3" /> Call
-                  </a>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <a href={`tel:${assignment.food_restaurants.phone}`} className="inline-flex items-center gap-1 text-xs text-emerald-500">
+                      <Phone className="w-3 h-3" /> Call
+                    </a>
+                    <button onClick={() => startVideoCall(assignment.food_orders?.user_id, assignment.food_restaurants?.name || "Restaurant")}
+                      className="inline-flex items-center gap-1 text-xs text-purple-500 hover:text-purple-400">
+                      <Video className="w-3 h-3" /> Video
+                    </button>
+                  </div>
                 )}
               </div>
               <div>
