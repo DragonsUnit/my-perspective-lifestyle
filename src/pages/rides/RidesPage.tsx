@@ -91,6 +91,8 @@ const RidesPage = () => {
     { role: "assistant", text: "Hey! 👋 Where would you like to go? I'll find the perfect ride for your mood." },
   ]);
   const [chatInput, setChatInput] = useState("");
+  const [driverChatOpen, setDriverChatOpen] = useState(false);
+  const [safetyRatingOpen, setSafetyRatingOpen] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
