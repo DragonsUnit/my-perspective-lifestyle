@@ -12,7 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Header } from "@/components/Header";
+import Header from "@/components/Header";
 
 const MOOD_OPTIONS = [
   { emoji: "😌", label: "Comfort Food", mood: "comfort", color: "bg-amber-500/10 text-amber-700 border-amber-300" },

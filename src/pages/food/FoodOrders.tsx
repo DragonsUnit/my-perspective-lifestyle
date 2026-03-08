@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
-import { Header } from "@/components/Header";
+import Header from "@/components/Header";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: any; step: number }> = {
   pending: { label: "Pending", color: "bg-yellow-500", icon: Clock, step: 1 },
