@@ -4,12 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AeroCompanion } from "@/components/companion/AeroCompanion";
+import { useLocationTracker } from "@/hooks/useLocationTracker";
 import type { User } from "@supabase/supabase-js";
 
 export const DashboardLayout = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  useLocationTracker(!!user);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
