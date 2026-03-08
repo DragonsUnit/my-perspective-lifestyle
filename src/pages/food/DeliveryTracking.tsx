@@ -30,6 +30,9 @@ export default function DeliveryTracking() {
   const [assignment, setAssignment] = useState<any>(null);
   const [riderLocation, setRiderLocation] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [videoCallSession, setVideoCallSession] = useState<string | null>(null);
+  const [videoCallTarget, setVideoCallTarget] = useState("");
 
   useEffect(() => {
     if (!orderId) return;
