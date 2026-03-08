@@ -402,10 +402,11 @@ const RidesPage = () => {
                     <p className="font-semibold text-sm">{selectedDriver.full_name}</p>
                     <p className="text-xs text-muted-foreground">{selectedDriver.vehicle_color} {selectedDriver.vehicle_make} {selectedDriver.vehicle_model} • {selectedDriver.license_plate}</p>
                   </div>
-                  <div className="flex gap-2">
-                    <Button size="icon" variant="outline" className="rounded-full h-10 w-10"><Phone className="w-4 h-4" /></Button>
-                    <Button size="icon" variant="destructive" onClick={cancelRide} className="rounded-full h-10 w-10"><X className="w-4 h-4" /></Button>
-                  </div>
+                   <div className="flex gap-2">
+                     <Button size="icon" variant="outline" onClick={() => setDriverChatOpen(true)} className="rounded-full h-10 w-10"><MessageSquare className="w-4 h-4" /></Button>
+                     <Button size="icon" variant="outline" className="rounded-full h-10 w-10"><Phone className="w-4 h-4" /></Button>
+                     <Button size="icon" variant="destructive" onClick={cancelRide} className="rounded-full h-10 w-10"><X className="w-4 h-4" /></Button>
+                   </div>
                 </div>
               )}
               <div className="grid grid-cols-3 gap-3 mt-3 pt-3 border-t border-border/50">
