@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Package, MapPin, Phone, CheckCircle2, Thermometer,
   PackageCheck, Navigation, Loader2, AlertTriangle, ChevronUp,
-  Bike, Clock, MessageSquare, Maximize2, Minimize2
+  Bike, Clock, MessageSquare, Maximize2, Minimize2, Video
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import RiderMapView from "@/components/rider/RiderMapView";
+import VideoCallOverlay from "@/components/video/VideoCallOverlay";
 
 const STATUS_FLOW: Record<string, { next: string; label: string; icon: any }> = {
   assigned: { next: "verifying", label: "Arrived at Restaurant", icon: MapPin },
@@ -43,6 +44,8 @@ export default function RiderActiveDelivery() {
   const [notes, setNotes] = useState("");
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [riderPos, setRiderPos] = useState<{ latitude: number; longitude: number; heading?: number } | null>(null);
+  const [videoCallSession, setVideoCallSession] = useState<string | null>(null);
+  const [videoCallTarget, setVideoCallTarget] = useState<string>("");
   const locationInterval = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -147,6 +150,23 @@ export default function RiderActiveDelivery() {
     fetchVerifications(assignment.id);
   };
 
+  const startVideoCall = async (targetUserId: string, targetName: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user || !assignment) return;
+    const { data, error } = await supabase.from("video_call_sessions").insert({
+      caller_id: session.user.id,
+      callee_id: targetUserId,
+      assignment_id: assignment.id,
+      status: "ringing",
+    }).select().single();
+    if (data) {
+      setVideoCallSession(data.id);
+      setVideoCallTarget(targetName);
+    } else if (error) {
+      toast({ title: "Failed to start call", description: error.message, variant: "destructive" });
+    }
+  };
+
   if (loading) return (
     <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-emerald-500" /></div>
   );
@@ -245,9 +265,15 @@ export default function RiderActiveDelivery() {
                 <p className="text-sm font-semibold">{assignment.food_restaurants?.name}</p>
                 <p className="text-xs text-muted-foreground">{assignment.food_restaurants?.address}</p>
                 {assignment.food_restaurants?.phone && (
-                  <a href={`tel:${assignment.food_restaurants.phone}`} className="inline-flex items-center gap-1 text-xs text-emerald-500 mt-0.5">
-                    <Phone className="w-3 h-3" /> Call
-                  </a>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <a href={`tel:${assignment.food_restaurants.phone}`} className="inline-flex items-center gap-1 text-xs text-emerald-500">
+                      <Phone className="w-3 h-3" /> Call
+                    </a>
+                    <button onClick={() => startVideoCall(assignment.food_orders?.user_id, assignment.food_restaurants?.name || "Restaurant")}
+                      className="inline-flex items-center gap-1 text-xs text-purple-500 hover:text-purple-400">
+                      <Video className="w-3 h-3" /> Video
+                    </button>
+                  </div>
                 )}
               </div>
               <div>
@@ -357,6 +383,19 @@ export default function RiderActiveDelivery() {
           </div>
         )}
       </motion.div>
+
+      {/* Video Call Overlay */}
+      <AnimatePresence>
+        {videoCallSession && (
+          <VideoCallOverlay
+            sessionId={videoCallSession}
+            userId={rider.user_id}
+            isCaller={true}
+            calleeName={videoCallTarget}
+            onClose={() => setVideoCallSession(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

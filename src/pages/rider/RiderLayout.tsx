@@ -7,6 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import IncomingCallBanner from "@/components/video/IncomingCallBanner";
 
 const NAV_ITEMS = [
   { to: "/rider", icon: LayoutDashboard, label: "Dashboard", end: true },
@@ -72,6 +73,9 @@ export default function RiderLayout() {
           </div>
         </div>
       </header>
+
+      {/* Incoming Call Banner */}
+      <IncomingCallBanner userId={rider?.user_id} />
 
       {/* Main content */}
       <main className="max-w-5xl mx-auto p-4 pb-24">

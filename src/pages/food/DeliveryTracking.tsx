@@ -3,13 +3,15 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Bike, MapPin, Clock, CheckCircle2, Package, Phone, ChefHat,
-  Navigation, Loader2, ArrowLeft, Star, MessageSquare
+  Navigation, Loader2, ArrowLeft, Star, MessageSquare, Video
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
+import VideoCallOverlay from "@/components/video/VideoCallOverlay";
+import IncomingCallBanner from "@/components/video/IncomingCallBanner";
 
 const STEPS = [
   { key: "confirmed", label: "Order Confirmed", icon: CheckCircle2 },
@@ -28,10 +30,16 @@ export default function DeliveryTracking() {
   const [assignment, setAssignment] = useState<any>(null);
   const [riderLocation, setRiderLocation] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [videoCallSession, setVideoCallSession] = useState<string | null>(null);
+  const [videoCallTarget, setVideoCallTarget] = useState("");
 
   useEffect(() => {
     if (!orderId) return;
     fetchData();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) setCurrentUserId(session.user.id);
+    });
 
     // Realtime subscription for assignment updates
     const ch1 = supabase.channel(`track-assignment-${orderId}`)
@@ -194,13 +202,37 @@ export default function DeliveryTracking() {
                     </div>
                   </div>
                 </div>
-                {assignment.delivery_riders.phone && (
-                  <a href={`tel:${assignment.delivery_riders.phone}`}>
-                    <Button variant="outline" size="icon" className="rounded-xl">
-                      <Phone className="w-4 h-4" />
+                <div className="flex items-center gap-2">
+                  {assignment.delivery_riders.phone && (
+                    <a href={`tel:${assignment.delivery_riders.phone}`}>
+                      <Button variant="outline" size="icon" className="rounded-xl">
+                        <Phone className="w-4 h-4" />
+                      </Button>
+                    </a>
+                  )}
+                  {currentUserId && (
+                    <Button variant="outline" size="icon" className="rounded-xl border-purple-500/30 text-purple-500 hover:bg-purple-500/10"
+                      onClick={async () => {
+                        const riderUserId = assignment.delivery_riders?.user_id || assignment.rider_id;
+                        // We need the rider's user_id - fetch it
+                        const { data: riderData } = await supabase.from("delivery_riders")
+                          .select("user_id").eq("id", assignment.rider_id).single();
+                        if (!riderData) return;
+                        const { data } = await supabase.from("video_call_sessions").insert({
+                          caller_id: currentUserId,
+                          callee_id: riderData.user_id,
+                          assignment_id: assignment.id,
+                          status: "ringing",
+                        }).select().single();
+                        if (data) {
+                          setVideoCallSession(data.id);
+                          setVideoCallTarget(assignment.delivery_riders.full_name);
+                        }
+                      }}>
+                      <Video className="w-4 h-4" />
                     </Button>
-                  </a>
-                )}
+                  )}
+                </div>
               </div>
 
               {/* Live location indicator */}
@@ -235,6 +267,22 @@ export default function DeliveryTracking() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Incoming call listener */}
+      {currentUserId && <IncomingCallBanner userId={currentUserId} />}
+
+      {/* Video call overlay */}
+      <AnimatePresence>
+        {videoCallSession && currentUserId && (
+          <VideoCallOverlay
+            sessionId={videoCallSession}
+            userId={currentUserId}
+            isCaller={true}
+            calleeName={videoCallTarget}
+            onClose={() => setVideoCallSession(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
