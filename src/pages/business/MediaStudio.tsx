@@ -28,6 +28,13 @@ interface MediaItem {
   text_overlay: string | null;
   status: string;
   created_at: string;
+  metadata?: {
+    keyframes?: { time: number; url: string; description: string }[];
+    script?: string;
+    duration_seconds?: number;
+    video_api?: string;
+    [key: string]: any;
+  };
 }
 
 const FREE_LIMIT = 10;
