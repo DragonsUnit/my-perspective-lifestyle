@@ -61,6 +61,7 @@ import SmartAvailability from "./pages/business/SmartAvailability";
 import NewService from "./pages/business/NewService";
 import EditService from "./pages/business/EditService";
 import BusinessPromotions from "./pages/business/BusinessPromotions";
+import MediaStudio from "./pages/business/MediaStudio";
 // Admin Portal
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminOverview from "./pages/admin/AdminOverview";
