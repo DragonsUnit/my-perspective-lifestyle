@@ -63,6 +63,10 @@ import NewService from "./pages/business/NewService";
 import EditService from "./pages/business/EditService";
 import BusinessPromotions from "./pages/business/BusinessPromotions";
 import MediaStudio from "./pages/business/MediaStudio";
+import GuestMoodPredictor from "./pages/business/GuestMoodPredictor";
+import MicroPackages from "./pages/business/MicroPackages";
+import PartnerBadges from "./pages/business/PartnerBadges";
+import ContentCollab from "./pages/business/ContentCollab";
 // Admin Portal
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminOverview from "./pages/admin/AdminOverview";
