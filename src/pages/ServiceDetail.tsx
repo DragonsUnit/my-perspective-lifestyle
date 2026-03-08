@@ -9,6 +9,8 @@ import { Separator } from "@/components/ui/separator";
 import Header from "@/components/Header";
 import PageTransition from "@/components/PageTransition";
 import BookingForm from "@/components/booking/BookingForm";
+import PropertyQA from "@/components/service/PropertyQA";
+import ReviewSummaryCard from "@/components/service/ReviewSummaryCard";
 import { 
   Star, 
   MapPin, 
