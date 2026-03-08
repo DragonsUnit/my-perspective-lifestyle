@@ -89,6 +89,7 @@ import RiderDashboard from "./pages/rider/RiderDashboard";
 import RiderActiveDelivery from "./pages/rider/RiderActiveDelivery";
 import RiderHistory from "./pages/rider/RiderHistory";
 import RiderProfile from "./pages/rider/RiderProfile";
+import RiderAnalytics from "./pages/rider/RiderAnalytics";
 // Business Delivery
 import DeliveryManagement from "./pages/business/DeliveryManagement";
 // Admin Portal
