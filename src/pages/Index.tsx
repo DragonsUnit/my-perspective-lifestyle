@@ -429,9 +429,9 @@ const Index = () => {
               transition={{ duration: 0.6, type: "spring" }}
               className="w-9 h-9 md:w-10 md:h-10 rounded-xl gradient-primary flex items-center justify-center shadow-glow"
             >
-              <Compass className="w-4 h-4 md:w-5 md:h-5 text-primary-foreground" />
+              <img src={import.meta.env.VITE_PUBLIC_URL ? `${import.meta.env.VITE_PUBLIC_URL}/assets/logo.png` : '/assets/logo.png'} alt="Aero" className="w-5 h-5 md:w-6 md:h-6" />
             </motion.div>
-            <span className="font-display font-bold text-base md:text-lg text-foreground group-hover:text-primary transition-colors duration-300">Wanderlust</span>
+            <span className="font-display font-bold text-base md:text-lg text-foreground group-hover:text-primary transition-colors duration-300">Aero</span>
           </Link>
           
           {/* Desktop Nav */}
@@ -1144,10 +1144,8 @@ const Index = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12 mb-16">
             <div className="col-span-2 md:col-span-1">
               <Link to="/" className="flex items-center gap-2.5 mb-6">
-                <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-glow">
-                  <Compass className="w-5 h-5 text-primary-foreground" />
-                </div>
-                <span className="font-display font-bold text-xl">Wanderlust</span>
+                <img src={import.meta.env.VITE_PUBLIC_URL ? `${import.meta.env.VITE_PUBLIC_URL}/assets/logo.png` : '/assets/logo.png'} alt="Aero" className="w-10 h-10" />
+                <span className="font-display font-bold text-xl">Aero</span>
               </Link>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Making travel dreams come true since 2020. Your adventure awaits.
