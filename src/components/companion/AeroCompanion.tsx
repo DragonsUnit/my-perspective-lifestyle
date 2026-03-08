@@ -213,6 +213,15 @@ export const AeroCompanion = () => {
         ) : (
           <img src={logo} alt="Aero" className="w-8 h-8 rounded-full" />
         )}
+        {!isOpen && alertCount > 0 && (
+          <motion.span
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            className="absolute -top-1 -right-1 min-w-[20px] h-5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center shadow-md"
+          >
+            {alertCount}
+          </motion.span>
+        )}
       </motion.button>
 
       {/* Panel */}
