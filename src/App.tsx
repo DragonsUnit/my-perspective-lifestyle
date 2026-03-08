@@ -147,6 +147,7 @@ const App = () => (
             <Route path="/rider" element={<RiderLayout />}>
               <Route index element={<RiderDashboard />} />
               <Route path="active" element={<RiderActiveDelivery />} />
+              <Route path="analytics" element={<RiderAnalytics />} />
               <Route path="history" element={<RiderHistory />} />
               <Route path="profile" element={<RiderProfile />} />
             </Route>
