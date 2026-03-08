@@ -45,7 +45,7 @@ import BusinessMatchmaker from "./pages/dashboard/BusinessMatchmaker";
 import ReviewSummarizer from "./pages/dashboard/ReviewSummarizer";
 import SafetySignals from "./pages/dashboard/SafetySignals";
 import MoodEnergy from "./pages/dashboard/MoodEnergy";
-import BusinessAuth from "./pages/business/BusinessAuth";
+// Business Portal
 import BusinessLayout from "./pages/business/BusinessLayout";
 import BusinessDashboard from "./pages/business/BusinessDashboard";
 import BusinessServices from "./pages/business/BusinessServices";

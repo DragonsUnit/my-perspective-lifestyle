@@ -59,6 +59,7 @@ export const DashboardLayout = () => {
           <Outlet context={{ user }} />
         </div>
       </main>
+      <AeroCompanion />
     </div>
   );
 };
