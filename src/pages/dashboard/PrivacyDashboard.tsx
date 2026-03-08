@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Shield, Database, Download, Trash2, Cloud, CloudOff,
   HardDrive, Lock, Eye, EyeOff, AlertTriangle, Check,
