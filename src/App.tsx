@@ -82,6 +82,9 @@ import RestaurantDetail from "./pages/food/RestaurantDetail";
 import FoodOrders from "./pages/food/FoodOrders";
 import FoodCheckout from "./pages/food/FoodCheckout";
 import DeliveryTracking from "./pages/food/DeliveryTracking";
+// Hotels
+import HotelsHub from "./pages/hotels/HotelsHub";
+import HotelDetail from "./pages/hotels/HotelDetail";
 // Rider Portal
 import RiderAuth from "./pages/rider/RiderAuth";
 import RiderLayout from "./pages/rider/RiderLayout";
@@ -136,6 +139,9 @@ const App = () => (
             <Route path="/services/:id" element={<ServiceDetail />} />
             <Route path="/search" element={<SmartSearch />} />
             <Route path="/flights" element={<FlightSearch />} />
+            {/* Hotels */}
+            <Route path="/hotels" element={<HotelsHub />} />
+            <Route path="/hotels/:id" element={<HotelDetail />} />
             {/* Food Platform */}
             <Route path="/food" element={<FoodHub />} />
             <Route path="/food/restaurant/:id" element={<RestaurantDetail />} />
