@@ -3,13 +3,15 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Bike, MapPin, Clock, CheckCircle2, Package, Phone, ChefHat,
-  Navigation, Loader2, ArrowLeft, Star, MessageSquare
+  Navigation, Loader2, ArrowLeft, Star, MessageSquare, Video
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
+import VideoCallOverlay from "@/components/video/VideoCallOverlay";
+import IncomingCallBanner from "@/components/video/IncomingCallBanner";
 
 const STEPS = [
   { key: "confirmed", label: "Order Confirmed", icon: CheckCircle2 },
