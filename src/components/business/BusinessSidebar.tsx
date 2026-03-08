@@ -19,7 +19,11 @@ import {
   ChevronLeft,
   Building2,
   Shield,
-  TrendingUp
+  TrendingUp,
+  Brain,
+  Zap,
+  Award,
+  Video
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
