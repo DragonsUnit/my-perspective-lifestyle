@@ -2593,6 +2593,320 @@ export type Database = {
         }
         Relationships: []
       }
+      ride_bookings: {
+        Row: {
+          actual_distance_km: number | null
+          actual_duration_minutes: number | null
+          actual_fare: number | null
+          booking_reference: string
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          companion_notes: Json | null
+          conversation_preference: string | null
+          created_at: string
+          currency: string | null
+          driver_accepted_at: string | null
+          driver_arrived_at: string | null
+          driver_feedback: string | null
+          driver_id: string | null
+          driver_rating: number | null
+          dropoff_address: string
+          dropoff_latitude: number
+          dropoff_longitude: number
+          dropoff_name: string | null
+          energy_at_booking: number | null
+          estimated_distance_km: number | null
+          estimated_duration_minutes: number | null
+          estimated_fare: number | null
+          id: string
+          is_scheduled: boolean | null
+          mood_at_booking: string | null
+          music_preference: string | null
+          payment_method: string | null
+          payment_status: string | null
+          pickup_address: string
+          pickup_latitude: number
+          pickup_longitude: number
+          pickup_name: string | null
+          ride_completed_at: string | null
+          ride_started_at: string | null
+          ride_type: string
+          route_geometry: Json | null
+          route_preference: string | null
+          scheduled_for: string | null
+          special_requests: string | null
+          status: string
+          surge_multiplier: number | null
+          tip_amount: number | null
+          updated_at: string
+          user_feedback: string | null
+          user_id: string
+          user_rating: number | null
+        }
+        Insert: {
+          actual_distance_km?: number | null
+          actual_duration_minutes?: number | null
+          actual_fare?: number | null
+          booking_reference?: string
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          companion_notes?: Json | null
+          conversation_preference?: string | null
+          created_at?: string
+          currency?: string | null
+          driver_accepted_at?: string | null
+          driver_arrived_at?: string | null
+          driver_feedback?: string | null
+          driver_id?: string | null
+          driver_rating?: number | null
+          dropoff_address: string
+          dropoff_latitude: number
+          dropoff_longitude: number
+          dropoff_name?: string | null
+          energy_at_booking?: number | null
+          estimated_distance_km?: number | null
+          estimated_duration_minutes?: number | null
+          estimated_fare?: number | null
+          id?: string
+          is_scheduled?: boolean | null
+          mood_at_booking?: string | null
+          music_preference?: string | null
+          payment_method?: string | null
+          payment_status?: string | null
+          pickup_address: string
+          pickup_latitude: number
+          pickup_longitude: number
+          pickup_name?: string | null
+          ride_completed_at?: string | null
+          ride_started_at?: string | null
+          ride_type?: string
+          route_geometry?: Json | null
+          route_preference?: string | null
+          scheduled_for?: string | null
+          special_requests?: string | null
+          status?: string
+          surge_multiplier?: number | null
+          tip_amount?: number | null
+          updated_at?: string
+          user_feedback?: string | null
+          user_id: string
+          user_rating?: number | null
+        }
+        Update: {
+          actual_distance_km?: number | null
+          actual_duration_minutes?: number | null
+          actual_fare?: number | null
+          booking_reference?: string
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          companion_notes?: Json | null
+          conversation_preference?: string | null
+          created_at?: string
+          currency?: string | null
+          driver_accepted_at?: string | null
+          driver_arrived_at?: string | null
+          driver_feedback?: string | null
+          driver_id?: string | null
+          driver_rating?: number | null
+          dropoff_address?: string
+          dropoff_latitude?: number
+          dropoff_longitude?: number
+          dropoff_name?: string | null
+          energy_at_booking?: number | null
+          estimated_distance_km?: number | null
+          estimated_duration_minutes?: number | null
+          estimated_fare?: number | null
+          id?: string
+          is_scheduled?: boolean | null
+          mood_at_booking?: string | null
+          music_preference?: string | null
+          payment_method?: string | null
+          payment_status?: string | null
+          pickup_address?: string
+          pickup_latitude?: number
+          pickup_longitude?: number
+          pickup_name?: string | null
+          ride_completed_at?: string | null
+          ride_started_at?: string | null
+          ride_type?: string
+          route_geometry?: Json | null
+          route_preference?: string | null
+          scheduled_for?: string | null
+          special_requests?: string | null
+          status?: string
+          surge_multiplier?: number | null
+          tip_amount?: number | null
+          updated_at?: string
+          user_feedback?: string | null
+          user_id?: string
+          user_rating?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_bookings_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "ride_drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_drivers: {
+        Row: {
+          accepts_pets: boolean | null
+          avatar_url: string | null
+          average_rating: number | null
+          bio: string | null
+          child_seat_available: boolean | null
+          created_at: string
+          current_heading: number | null
+          current_latitude: number | null
+          current_longitude: number | null
+          driving_style: string | null
+          full_name: string
+          id: string
+          is_active: boolean | null
+          is_available: boolean | null
+          is_verified: boolean | null
+          languages: string[] | null
+          last_location_update: string | null
+          license_plate: string | null
+          max_distance_km: number | null
+          music_preference: string[] | null
+          phone: string | null
+          preferred_zones: string[] | null
+          total_earnings: number | null
+          total_rides: number | null
+          updated_at: string
+          user_id: string
+          vehicle_color: string | null
+          vehicle_make: string | null
+          vehicle_model: string | null
+          vehicle_type: string
+          vehicle_year: number | null
+          wheelchair_accessible: boolean | null
+        }
+        Insert: {
+          accepts_pets?: boolean | null
+          avatar_url?: string | null
+          average_rating?: number | null
+          bio?: string | null
+          child_seat_available?: boolean | null
+          created_at?: string
+          current_heading?: number | null
+          current_latitude?: number | null
+          current_longitude?: number | null
+          driving_style?: string | null
+          full_name: string
+          id?: string
+          is_active?: boolean | null
+          is_available?: boolean | null
+          is_verified?: boolean | null
+          languages?: string[] | null
+          last_location_update?: string | null
+          license_plate?: string | null
+          max_distance_km?: number | null
+          music_preference?: string[] | null
+          phone?: string | null
+          preferred_zones?: string[] | null
+          total_earnings?: number | null
+          total_rides?: number | null
+          updated_at?: string
+          user_id: string
+          vehicle_color?: string | null
+          vehicle_make?: string | null
+          vehicle_model?: string | null
+          vehicle_type?: string
+          vehicle_year?: number | null
+          wheelchair_accessible?: boolean | null
+        }
+        Update: {
+          accepts_pets?: boolean | null
+          avatar_url?: string | null
+          average_rating?: number | null
+          bio?: string | null
+          child_seat_available?: boolean | null
+          created_at?: string
+          current_heading?: number | null
+          current_latitude?: number | null
+          current_longitude?: number | null
+          driving_style?: string | null
+          full_name?: string
+          id?: string
+          is_active?: boolean | null
+          is_available?: boolean | null
+          is_verified?: boolean | null
+          languages?: string[] | null
+          last_location_update?: string | null
+          license_plate?: string | null
+          max_distance_km?: number | null
+          music_preference?: string[] | null
+          phone?: string | null
+          preferred_zones?: string[] | null
+          total_earnings?: number | null
+          total_rides?: number | null
+          updated_at?: string
+          user_id?: string
+          vehicle_color?: string | null
+          vehicle_make?: string | null
+          vehicle_model?: string | null
+          vehicle_type?: string
+          vehicle_year?: number | null
+          wheelchair_accessible?: boolean | null
+        }
+        Relationships: []
+      }
+      ride_location_updates: {
+        Row: {
+          accuracy: number | null
+          created_at: string
+          driver_id: string
+          heading: number | null
+          id: string
+          latitude: number
+          longitude: number
+          ride_id: string
+          speed: number | null
+        }
+        Insert: {
+          accuracy?: number | null
+          created_at?: string
+          driver_id: string
+          heading?: number | null
+          id?: string
+          latitude: number
+          longitude: number
+          ride_id: string
+          speed?: number | null
+        }
+        Update: {
+          accuracy?: number | null
+          created_at?: string
+          driver_id?: string
+          heading?: number | null
+          id?: string
+          latitude?: number
+          longitude?: number
+          ride_id?: string
+          speed?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_location_updates_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "ride_drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_location_updates_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "ride_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       safety_signals: {
         Row: {
           category: string

@@ -65,3 +65,6 @@ verify_jwt = false
 
 [functions.hotel-search]
 verify_jwt = false
+
+[functions.ride-service]
+verify_jwt = false
