@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Package, MapPin, Phone, CheckCircle2, Thermometer,
   PackageCheck, Navigation, Loader2, AlertTriangle, ChevronUp,
-  Bike, Clock, MessageSquare, Maximize2, Minimize2
+  Bike, Clock, MessageSquare, Maximize2, Minimize2, Video
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import RiderMapView from "@/components/rider/RiderMapView";
+import VideoCallOverlay from "@/components/video/VideoCallOverlay";
 
 const STATUS_FLOW: Record<string, { next: string; label: string; icon: any }> = {
   assigned: { next: "verifying", label: "Arrived at Restaurant", icon: MapPin },
