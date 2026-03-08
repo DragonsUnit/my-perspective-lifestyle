@@ -73,6 +73,14 @@ import ContentCollab from "./pages/business/ContentCollab";
 import RitualBuilder from "./pages/business/RitualBuilder";
 import EmotionPulse from "./pages/business/EmotionPulse";
 import VoiceThanks from "./pages/business/VoiceThanks";
+import FoodMenuManager from "./pages/business/FoodMenuManager";
+import FoodOrderQueue from "./pages/business/FoodOrderQueue";
+import FoodInsights from "./pages/business/FoodInsights";
+// Food Platform (Customer)
+import FoodHub from "./pages/food/FoodHub";
+import RestaurantDetail from "./pages/food/RestaurantDetail";
+import FoodOrders from "./pages/food/FoodOrders";
+import FoodCheckout from "./pages/food/FoodCheckout";
 // Admin Portal
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminOverview from "./pages/admin/AdminOverview";
@@ -117,6 +125,11 @@ const App = () => (
             <Route path="/services/:id" element={<ServiceDetail />} />
             <Route path="/search" element={<SmartSearch />} />
             <Route path="/flights" element={<FlightSearch />} />
+            {/* Food Platform */}
+            <Route path="/food" element={<FoodHub />} />
+            <Route path="/food/restaurant/:id" element={<RestaurantDetail />} />
+            <Route path="/food/orders" element={<FoodOrders />} />
+            <Route path="/food/checkout" element={<FoodCheckout />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route path="ai-planner" element={<TripPlanner />} />
@@ -166,6 +179,9 @@ const App = () => (
               <Route path="ritual-builder" element={<RitualBuilder />} />
               <Route path="emotion-pulse" element={<EmotionPulse />} />
               <Route path="voice-thanks" element={<VoiceThanks />} />
+              <Route path="food-menu" element={<FoodMenuManager />} />
+              <Route path="food-orders" element={<FoodOrderQueue />} />
+              <Route path="food-insights" element={<FoodInsights />} />
             </Route>
             {/* Admin Portal Routes */}
             <Route path="/admin" element={<AdminLayout />}>
