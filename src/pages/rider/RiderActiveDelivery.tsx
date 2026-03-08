@@ -44,6 +44,8 @@ export default function RiderActiveDelivery() {
   const [notes, setNotes] = useState("");
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [riderPos, setRiderPos] = useState<{ latitude: number; longitude: number; heading?: number } | null>(null);
+  const [videoCallSession, setVideoCallSession] = useState<string | null>(null);
+  const [videoCallTarget, setVideoCallTarget] = useState<string>("");
   const locationInterval = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
