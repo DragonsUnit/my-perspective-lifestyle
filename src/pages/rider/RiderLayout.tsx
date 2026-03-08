@@ -7,6 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import IncomingCallBanner from "@/components/video/IncomingCallBanner";
 
 const NAV_ITEMS = [
   { to: "/rider", icon: LayoutDashboard, label: "Dashboard", end: true },
