@@ -3,13 +3,18 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { AeroCompanion } from "@/components/companion/AeroCompanion";
+import { CompanionChatPanel } from "@/components/companion/CompanionChatPanel";
 import { useLocationTracker } from "@/hooks/useLocationTracker";
+import { MessageSquare, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { motion, AnimatePresence } from "framer-motion";
 import type { User } from "@supabase/supabase-js";
+import logo from "@/assets/logo.png";
 
 export const DashboardLayout = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [companionOpen, setCompanionOpen] = useState(false);
   const navigate = useNavigate();
   useLocationTracker(!!user);
 
