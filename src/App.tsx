@@ -68,6 +68,9 @@ import GuestMoodPredictor from "./pages/business/GuestMoodPredictor";
 import MicroPackages from "./pages/business/MicroPackages";
 import PartnerBadges from "./pages/business/PartnerBadges";
 import ContentCollab from "./pages/business/ContentCollab";
+import RitualBuilder from "./pages/business/RitualBuilder";
+import EmotionPulse from "./pages/business/EmotionPulse";
+import VoiceThanks from "./pages/business/VoiceThanks";
 // Admin Portal
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminOverview from "./pages/admin/AdminOverview";
@@ -156,6 +159,9 @@ const App = () => (
               <Route path="micro-packages" element={<MicroPackages />} />
               <Route path="badges" element={<PartnerBadges />} />
               <Route path="content-collab" element={<ContentCollab />} />
+              <Route path="ritual-builder" element={<RitualBuilder />} />
+              <Route path="emotion-pulse" element={<EmotionPulse />} />
+              <Route path="voice-thanks" element={<VoiceThanks />} />
             </Route>
             {/* Admin Portal Routes */}
             <Route path="/admin" element={<AdminLayout />}>
