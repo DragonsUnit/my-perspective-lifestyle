@@ -19,6 +19,7 @@ const features = [
   { id: "matchmaker", name: "Business Matchmaker", description: "AI service recommendations", icon: Handshake, enabled: true },
   { id: "review-summarizer", name: "Review Summarizer", description: "AI review aggregation", icon: MessageSquareText, enabled: true },
   { id: "safety-signals", name: "Safety Signals", description: "Crowdsourced safety alerts", icon: Shield, enabled: true },
+  { id: "mood-energy", name: "Mood & Energy Engine", description: "Mood-aware itinerary adaptation", icon: Brain, enabled: true },
 ];
 
 export default function AdminFeatures() {
