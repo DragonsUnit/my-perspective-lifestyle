@@ -794,6 +794,62 @@ export type Database = {
         }
         Relationships: []
       }
+      memory_entries: {
+        Row: {
+          ai_caption: string | null
+          content: string | null
+          created_at: string
+          energy_level: number | null
+          entry_date: string | null
+          entry_type: string
+          id: string
+          location: string | null
+          media_url: string | null
+          memory_id: string
+          metadata: Json | null
+          mood: string | null
+          user_id: string
+        }
+        Insert: {
+          ai_caption?: string | null
+          content?: string | null
+          created_at?: string
+          energy_level?: number | null
+          entry_date?: string | null
+          entry_type?: string
+          id?: string
+          location?: string | null
+          media_url?: string | null
+          memory_id: string
+          metadata?: Json | null
+          mood?: string | null
+          user_id: string
+        }
+        Update: {
+          ai_caption?: string | null
+          content?: string | null
+          created_at?: string
+          energy_level?: number | null
+          entry_date?: string | null
+          entry_type?: string
+          id?: string
+          location?: string | null
+          media_url?: string | null
+          memory_id?: string
+          metadata?: Json | null
+          mood?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memory_entries_memory_id_fkey"
+            columns: ["memory_id"]
+            isOneToOne: false
+            referencedRelation: "trip_memories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mood_checkins: {
         Row: {
           context: Json | null
@@ -951,6 +1007,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      trip_memories: {
+        Row: {
+          ai_highlights: Json | null
+          ai_summary: string | null
+          cover_image_url: string | null
+          created_at: string
+          destination: string | null
+          end_date: string | null
+          id: string
+          is_favorite: boolean | null
+          mood_snapshot: string | null
+          start_date: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_highlights?: Json | null
+          ai_summary?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          destination?: string | null
+          end_date?: string | null
+          id?: string
+          is_favorite?: boolean | null
+          mood_snapshot?: string | null
+          start_date?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_highlights?: Json | null
+          ai_summary?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          destination?: string | null
+          end_date?: string | null
+          id?: string
+          is_favorite?: boolean | null
+          mood_snapshot?: string | null
+          start_date?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
