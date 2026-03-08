@@ -49,13 +49,16 @@ export const DashboardLayout = () => {
   return (
     <div className="min-h-screen bg-background flex w-full">
       <DashboardSidebar onSignOut={handleSignOut} userEmail={user?.email} />
-      <main className="flex-1 overflow-x-hidden">
-        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border px-6 py-4">
+      <main className="flex-1 overflow-x-hidden min-w-0">
+        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border px-4 md:px-6 py-3 md:py-4">
           <div className="flex items-center justify-end">
+            {/* Left spacer for mobile hamburger */}
+            <div className="w-10 md:hidden" />
+            <div className="flex-1" />
             <ThemeToggle />
           </div>
         </header>
-        <div className="p-6">
+        <div className="p-4 md:p-6">
           <Outlet context={{ user }} />
         </div>
       </main>
