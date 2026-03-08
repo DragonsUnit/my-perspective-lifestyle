@@ -283,7 +283,7 @@ export default function HotelDetail() {
                       <h3 className="font-semibold text-foreground mb-3">What's included</h3>
                       <ul className="space-y-2">
                         {inclusions.map((item, i) => (
-                          <li key={i} className="flex items-center gap-2 text-sm text-muted-foreground"><Check className="w-4 h-4 text-green-500" />{item}</li>
+                          <li key={i} className="flex items-center gap-2 text-sm text-muted-foreground"><Check className="w-4 h-4 text-primary" />{item}</li>
                         ))}
                       </ul>
                     </div>
