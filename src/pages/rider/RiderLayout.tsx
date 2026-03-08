@@ -74,6 +74,9 @@ export default function RiderLayout() {
         </div>
       </header>
 
+      {/* Incoming Call Banner */}
+      <IncomingCallBanner userId={rider?.user_id} />
+
       {/* Main content */}
       <main className="max-w-5xl mx-auto p-4 pb-24">
         <Outlet context={{ rider, setRider }} />
