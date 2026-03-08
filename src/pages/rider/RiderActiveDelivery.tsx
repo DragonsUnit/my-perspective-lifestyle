@@ -366,6 +366,19 @@ export default function RiderActiveDelivery() {
           </div>
         )}
       </motion.div>
+
+      {/* Video Call Overlay */}
+      <AnimatePresence>
+        {videoCallSession && (
+          <VideoCallOverlay
+            sessionId={videoCallSession}
+            userId={rider.user_id}
+            isCaller={true}
+            calleeName={videoCallTarget}
+            onClose={() => setVideoCallSession(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
