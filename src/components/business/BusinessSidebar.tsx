@@ -65,6 +65,9 @@ const menuItems = [
   { icon: Zap, label: "Micro-Packages", path: "/business/micro-packages", badge: "NEW" },
   { icon: Award, label: "Badges", path: "/business/badges" },
   { icon: Video, label: "Co-Create", path: "/business/content-collab" },
+  { icon: Heart, label: "Ritual Builder", path: "/business/ritual-builder", badge: "NEW" },
+  { icon: Activity, label: "Emotion Pulse", path: "/business/emotion-pulse", badge: "NEW" },
+  { icon: MessageSquareHeart, label: "Thank-You Loop", path: "/business/voice-thanks", badge: "NEW" },
   { icon: Bell, label: "Notifications", path: "/business/notifications" },
 ];
 

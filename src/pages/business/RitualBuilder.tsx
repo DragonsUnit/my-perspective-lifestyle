@@ -66,7 +66,7 @@ export default function RitualBuilder() {
       .eq("business_id", profile.id)
       .order("created_at", { ascending: false });
 
-    if (!error) setRituals(data || []);
+    if (!error) setRituals((data || []).map((d: any) => ({ ...d, ritual_items: Array.isArray(d.ritual_items) ? d.ritual_items : [] })));
     setLoading(false);
   };
 

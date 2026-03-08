@@ -159,6 +159,9 @@ const App = () => (
               <Route path="micro-packages" element={<MicroPackages />} />
               <Route path="badges" element={<PartnerBadges />} />
               <Route path="content-collab" element={<ContentCollab />} />
+              <Route path="ritual-builder" element={<RitualBuilder />} />
+              <Route path="emotion-pulse" element={<EmotionPulse />} />
+              <Route path="voice-thanks" element={<VoiceThanks />} />
             </Route>
             {/* Admin Portal Routes */}
             <Route path="/admin" element={<AdminLayout />}>
