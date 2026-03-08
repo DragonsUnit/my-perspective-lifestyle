@@ -54,7 +54,7 @@ const iconMap: Record<string, React.ElementType> = {
 
 export const AeroCompanion = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [step, setStep] = useState<"idle" | "mood" | "energy" | "loading" | "response" | "suggestions">("idle");
+  const [step, setStep] = useState<"idle" | "mood" | "energy" | "loading" | "response" | "suggestions" | "alerts">("idle");
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [energyLevel, setEnergyLevel] = useState([5]);
   const [isListening, setIsListening] = useState(false);
@@ -62,6 +62,8 @@ export const AeroCompanion = () => {
   const [checkinResponse, setCheckinResponse] = useState<CheckinResponse | null>(null);
   const [adaptedResult, setAdaptedResult] = useState<AdaptedResult | null>(null);
   const [location, setLocation] = useState("");
+  const [proactiveAlerts, setProactiveAlerts] = useState<any[]>([]);
+  const [alertCount, setAlertCount] = useState(0);
   const recognitionRef = useRef<any>(null);
   const { user } = useAuth();
 
