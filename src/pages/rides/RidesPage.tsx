@@ -601,12 +601,12 @@ const RidesPage = () => {
                             {i === 0 && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-secondary/20 text-secondary">TOP PICK</span>}
                           </div>
                           <p className="text-[11px] text-muted-foreground">{driver.vehicle_color} {driver.vehicle_make} {driver.vehicle_model}</p>
-                          <div className="flex items-center gap-3 mt-1">
-                            <span className="text-[11px] flex items-center gap-0.5"><Star className="w-3 h-3 text-secondary fill-secondary" />{driver.average_rating}</span>
-                            <span className="text-[11px] text-muted-foreground">{driver.total_rides} rides</span>
-                            <span className="text-[11px] text-muted-foreground">{driver.eta_minutes} min</span>
-                            <span className="text-[11px] text-muted-foreground">{driver.distance_km} km</span>
-                          </div>
+                         <div className="flex items-center gap-3">
+                           <span className="text-[11px] flex items-center gap-0.5"><Star className="w-3 h-3 text-secondary fill-secondary" />{driver.average_rating}</span>
+                           <span className="text-[11px] text-muted-foreground">{driver.total_rides} rides</span>
+                           <span className="text-[11px] text-muted-foreground">{driver.eta_minutes} min</span>
+                           <span className="text-[11px] flex items-center gap-0.5"><ShieldCheck className="w-3 h-3 text-primary" />{(driver as any).safety_score?.toFixed(1) || "5.0"}</span>
+                         </div>
                         </div>
                         <div className="text-right">
                           <div className={cn(
