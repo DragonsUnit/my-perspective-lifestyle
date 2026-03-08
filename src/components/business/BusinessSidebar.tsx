@@ -74,6 +74,7 @@ const menuItems = [
   { icon: UtensilsCrossed, label: "Food Menu", path: "/business/food-menu", badge: "NEW" },
   { icon: Calendar, label: "Food Orders", path: "/business/food-orders", badge: "Live" },
   { icon: BarChart3, label: "Food Insights", path: "/business/food-insights", badge: "NEW" },
+  { icon: Bike, label: "Deliveries", path: "/business/deliveries", badge: "Live" },
   { icon: Bell, label: "Notifications", path: "/business/notifications" },
 ];
 
