@@ -64,6 +64,7 @@ const Dashboard = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedBooking, setEditedBooking] = useState<Partial<Booking>>({});
   const [savingBooking, setSavingBooking] = useState(false);
+  const [companionOpen, setCompanionOpen] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
