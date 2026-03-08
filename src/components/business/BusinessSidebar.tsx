@@ -23,7 +23,10 @@ import {
   Brain,
   Zap,
   Award,
-  Video
+  Video,
+  Heart,
+  Activity,
+  MessageSquare as MessageSquareHeart
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
