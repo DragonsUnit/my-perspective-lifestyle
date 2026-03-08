@@ -489,6 +489,18 @@ export default function ServiceDetail() {
                   </>
                 )}
 
+                {/* AI Review Summary */}
+                {reviews.length >= 2 && (
+                  <>
+                    <Separator />
+                    <ReviewSummaryCard
+                      serviceId={id!}
+                      businessName={service.business_profiles?.business_name || service.title}
+                      reviews={reviews}
+                    />
+                  </>
+                )}
+
                 {/* Reviews */}
                 {reviews.length > 0 && (
                   <>
