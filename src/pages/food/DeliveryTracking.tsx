@@ -202,13 +202,37 @@ export default function DeliveryTracking() {
                     </div>
                   </div>
                 </div>
-                {assignment.delivery_riders.phone && (
-                  <a href={`tel:${assignment.delivery_riders.phone}`}>
-                    <Button variant="outline" size="icon" className="rounded-xl">
-                      <Phone className="w-4 h-4" />
+                <div className="flex items-center gap-2">
+                  {assignment.delivery_riders.phone && (
+                    <a href={`tel:${assignment.delivery_riders.phone}`}>
+                      <Button variant="outline" size="icon" className="rounded-xl">
+                        <Phone className="w-4 h-4" />
+                      </Button>
+                    </a>
+                  )}
+                  {currentUserId && (
+                    <Button variant="outline" size="icon" className="rounded-xl border-purple-500/30 text-purple-500 hover:bg-purple-500/10"
+                      onClick={async () => {
+                        const riderUserId = assignment.delivery_riders?.user_id || assignment.rider_id;
+                        // We need the rider's user_id - fetch it
+                        const { data: riderData } = await supabase.from("delivery_riders")
+                          .select("user_id").eq("id", assignment.rider_id).single();
+                        if (!riderData) return;
+                        const { data } = await supabase.from("video_call_sessions").insert({
+                          caller_id: currentUserId,
+                          callee_id: riderData.user_id,
+                          assignment_id: assignment.id,
+                          status: "ringing",
+                        }).select().single();
+                        if (data) {
+                          setVideoCallSession(data.id);
+                          setVideoCallTarget(assignment.delivery_riders.full_name);
+                        }
+                      }}>
+                      <Video className="w-4 h-4" />
                     </Button>
-                  </a>
-                )}
+                  )}
+                </div>
               </div>
 
               {/* Live location indicator */}
