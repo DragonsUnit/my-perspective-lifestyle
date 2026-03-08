@@ -81,6 +81,16 @@ import FoodHub from "./pages/food/FoodHub";
 import RestaurantDetail from "./pages/food/RestaurantDetail";
 import FoodOrders from "./pages/food/FoodOrders";
 import FoodCheckout from "./pages/food/FoodCheckout";
+import DeliveryTracking from "./pages/food/DeliveryTracking";
+// Rider Portal
+import RiderAuth from "./pages/rider/RiderAuth";
+import RiderLayout from "./pages/rider/RiderLayout";
+import RiderDashboard from "./pages/rider/RiderDashboard";
+import RiderActiveDelivery from "./pages/rider/RiderActiveDelivery";
+import RiderHistory from "./pages/rider/RiderHistory";
+import RiderProfile from "./pages/rider/RiderProfile";
+// Business Delivery
+import DeliveryManagement from "./pages/business/DeliveryManagement";
 // Admin Portal
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminOverview from "./pages/admin/AdminOverview";
