@@ -44,3 +44,6 @@ verify_jwt = false
 
 [functions.ai-mood-companion]
 verify_jwt = false
+
+[functions.ai-companion-alerts]
+verify_jwt = false

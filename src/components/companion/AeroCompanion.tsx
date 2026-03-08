@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mic, MicOff, X, Smile, Frown, Meh, Zap, Battery, BatteryLow,
-  Coffee, Sunset, TreePine, Sparkles, Send, ChevronUp, Volume2
+  Coffee, Sunset, TreePine, Sparkles, Send, ChevronUp, Volume2, Bell,
+  CloudRain, Shield, HeartPulse, MapPin
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -54,7 +55,7 @@ const iconMap: Record<string, React.ElementType> = {
 
 export const AeroCompanion = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [step, setStep] = useState<"idle" | "mood" | "energy" | "loading" | "response" | "suggestions">("idle");
+  const [step, setStep] = useState<"idle" | "mood" | "energy" | "loading" | "response" | "suggestions" | "alerts">("idle");
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [energyLevel, setEnergyLevel] = useState([5]);
   const [isListening, setIsListening] = useState(false);
@@ -62,6 +63,8 @@ export const AeroCompanion = () => {
   const [checkinResponse, setCheckinResponse] = useState<CheckinResponse | null>(null);
   const [adaptedResult, setAdaptedResult] = useState<AdaptedResult | null>(null);
   const [location, setLocation] = useState("");
+  const [proactiveAlerts, setProactiveAlerts] = useState<any[]>([]);
+  const [alertCount, setAlertCount] = useState(0);
   const recognitionRef = useRef<any>(null);
   const { user } = useAuth();
 
@@ -102,6 +105,46 @@ export const AeroCompanion = () => {
       window.speechSynthesis.speak(utterance);
     }
   }, []);
+
+  // Fetch proactive alerts periodically
+  const fetchProactiveAlerts = useCallback(async () => {
+    if (!user) return;
+    try {
+      const { data: moodData } = await supabase
+        .from("mood_checkins")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      const latestMood = moodData?.[0];
+
+      const { data, error } = await supabase.functions.invoke("ai-companion-alerts", {
+        body: {
+          action: "generate_alerts",
+          context: {
+            mood: latestMood?.mood || "neutral",
+            energyLevel: latestMood?.energy_level || 5,
+            location: (latestMood?.context as any)?.location || "",
+            localTime: new Date().toLocaleTimeString(),
+          },
+        },
+      });
+      if (!error && data?.result?.alerts) {
+        setProactiveAlerts(data.result.alerts);
+        setAlertCount(data.result.alerts.filter((a: any) => a.priority === "high" || a.priority === "medium").length);
+      }
+    } catch {
+      // Silent fail for background alerts
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (user) {
+      fetchProactiveAlerts();
+      const interval = setInterval(fetchProactiveAlerts, 10 * 60 * 1000);
+      return () => clearInterval(interval);
+    }
+  }, [user, fetchProactiveAlerts]);
 
   const handleMoodSelect = (moodId: string) => {
     setSelectedMood(moodId);
@@ -171,6 +214,15 @@ export const AeroCompanion = () => {
         ) : (
           <img src={logo} alt="Aero" className="w-8 h-8 rounded-full" />
         )}
+        {!isOpen && alertCount > 0 && (
+          <motion.span
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            className="absolute -top-1 -right-1 min-w-[20px] h-5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center shadow-md"
+          >
+            {alertCount}
+          </motion.span>
+        )}
       </motion.button>
 
       {/* Panel */}
@@ -202,6 +254,44 @@ export const AeroCompanion = () => {
                 {/* Idle State */}
                 {step === "idle" && (
                   <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+                    {/* Proactive alerts preview */}
+                    {proactiveAlerts.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Active Alerts</p>
+                        {proactiveAlerts.slice(0, 2).map((alert: any, i: number) => {
+                          const alertIcons: Record<string, React.ElementType> = {
+                            "cloud-rain": CloudRain, "battery-low": BatteryLow, shield: Shield,
+                            "heart-pulse": HeartPulse, "map-pin": MapPin, coffee: Coffee, sun: Sunset,
+                          };
+                          const AIco = alertIcons[alert.icon] || Bell;
+                          return (
+                            <motion.div
+                              key={alert.id || i}
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: i * 0.1 }}
+                              className={cn(
+                                "p-2.5 rounded-xl border text-left",
+                                alert.priority === "high" ? "bg-destructive/5 border-destructive/20" : "bg-muted/30 border-border/50"
+                              )}
+                            >
+                              <div className="flex items-start gap-2">
+                                <AIco className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold truncate">{alert.title}</p>
+                                  <p className="text-[10px] text-muted-foreground line-clamp-2">{alert.message}</p>
+                                </div>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
+                        {proactiveAlerts.length > 2 && (
+                          <a href="/dashboard/companion-alerts" className="text-[10px] text-primary hover:underline block text-center">
+                            View all {proactiveAlerts.length} alerts →
+                          </a>
+                        )}
+                      </div>
+                    )}
                     <Button onClick={() => setStep("mood")} className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-xl h-12 text-sm font-semibold">
                       <Sparkles className="w-4 h-4 mr-2" />
                       Check In with Aero
@@ -211,7 +301,7 @@ export const AeroCompanion = () => {
                         <span className="text-lg">😌</span>
                         <p className="text-xs font-medium mt-1">Quick mood check</p>
                       </button>
-                      <button onClick={() => { setStep("mood"); }} className="p-3 rounded-xl bg-muted/50 hover:bg-muted transition-colors text-left">
+                      <button onClick={() => setStep("mood")} className="p-3 rounded-xl bg-muted/50 hover:bg-muted transition-colors text-left">
                         <span className="text-lg">🗺️</span>
                         <p className="text-xs font-medium mt-1">Adapt my plans</p>
                       </button>
