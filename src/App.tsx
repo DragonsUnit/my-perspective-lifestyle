@@ -140,6 +140,15 @@ const App = () => (
             <Route path="/food/restaurant/:id" element={<RestaurantDetail />} />
             <Route path="/food/orders" element={<FoodOrders />} />
             <Route path="/food/checkout" element={<FoodCheckout />} />
+            <Route path="/food/tracking/:orderId" element={<DeliveryTracking />} />
+            {/* Rider Portal */}
+            <Route path="/rider/auth" element={<RiderAuth />} />
+            <Route path="/rider" element={<RiderLayout />}>
+              <Route index element={<RiderDashboard />} />
+              <Route path="active" element={<RiderActiveDelivery />} />
+              <Route path="history" element={<RiderHistory />} />
+              <Route path="profile" element={<RiderProfile />} />
+            </Route>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route path="ai-planner" element={<TripPlanner />} />
