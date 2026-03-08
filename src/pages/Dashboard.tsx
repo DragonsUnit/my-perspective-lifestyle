@@ -272,6 +272,13 @@ const Dashboard = () => {
               <p className="text-sm text-muted-foreground">Here's what's happening with your travels</p>
             </div>
             <div className="flex items-center gap-3">
+              <button
+                onClick={() => setCompanionOpen(!companionOpen)}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${companionOpen ? 'bg-primary text-primary-foreground border-primary' : 'bg-background border-border hover:border-primary/50'}`}
+              >
+                <img src={logo} alt="Aero" className="w-4 h-4 rounded-full" />
+                <span className="hidden sm:inline">Ask Aero</span>
+              </button>
               <ThemeToggle />
             </div>
           </div>
