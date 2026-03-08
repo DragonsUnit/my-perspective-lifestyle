@@ -50,3 +50,12 @@ verify_jwt = false
 
 [functions.ai-memory-keeper]
 verify_jwt = false
+
+[functions.ai-smart-search]
+verify_jwt = false
+
+[functions.ai-property-qa]
+verify_jwt = false
+
+[functions.ai-flight-search]
+verify_jwt = false
