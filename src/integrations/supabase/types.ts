@@ -1080,6 +1080,69 @@ export type Database = {
           },
         ]
       }
+      driver_safety_ratings: {
+        Row: {
+          comfort_level: number | null
+          communication: number | null
+          created_at: string
+          driver_id: string
+          driving_safety: number | null
+          feedback: string | null
+          id: string
+          overall_score: number
+          rated_by: string
+          ride_id: string | null
+          route_adherence: number | null
+          safety_concerns: string[] | null
+          vehicle_condition: number | null
+        }
+        Insert: {
+          comfort_level?: number | null
+          communication?: number | null
+          created_at?: string
+          driver_id: string
+          driving_safety?: number | null
+          feedback?: string | null
+          id?: string
+          overall_score: number
+          rated_by: string
+          ride_id?: string | null
+          route_adherence?: number | null
+          safety_concerns?: string[] | null
+          vehicle_condition?: number | null
+        }
+        Update: {
+          comfort_level?: number | null
+          communication?: number | null
+          created_at?: string
+          driver_id?: string
+          driving_safety?: number | null
+          feedback?: string | null
+          id?: string
+          overall_score?: number
+          rated_by?: string
+          ride_id?: string | null
+          route_adherence?: number | null
+          safety_concerns?: string[] | null
+          vehicle_condition?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_safety_ratings_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "ride_drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_safety_ratings_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "ride_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emotion_pulse_snapshots: {
         Row: {
           avg_energy: number | null
@@ -2756,6 +2819,7 @@ export type Database = {
           accepts_pets: boolean | null
           avatar_url: string | null
           average_rating: number | null
+          background_check_date: string | null
           bio: string | null
           child_seat_available: boolean | null
           created_at: string
@@ -2775,21 +2839,27 @@ export type Database = {
           music_preference: string[] | null
           phone: string | null
           preferred_zones: string[] | null
+          safety_badges: string[] | null
+          safety_score: number | null
           total_earnings: number | null
           total_rides: number | null
+          total_safety_ratings: number | null
           updated_at: string
           user_id: string
           vehicle_color: string | null
+          vehicle_inspection_date: string | null
           vehicle_make: string | null
           vehicle_model: string | null
           vehicle_type: string
           vehicle_year: number | null
+          verification_level: string | null
           wheelchair_accessible: boolean | null
         }
         Insert: {
           accepts_pets?: boolean | null
           avatar_url?: string | null
           average_rating?: number | null
+          background_check_date?: string | null
           bio?: string | null
           child_seat_available?: boolean | null
           created_at?: string
@@ -2809,21 +2879,27 @@ export type Database = {
           music_preference?: string[] | null
           phone?: string | null
           preferred_zones?: string[] | null
+          safety_badges?: string[] | null
+          safety_score?: number | null
           total_earnings?: number | null
           total_rides?: number | null
+          total_safety_ratings?: number | null
           updated_at?: string
           user_id: string
           vehicle_color?: string | null
+          vehicle_inspection_date?: string | null
           vehicle_make?: string | null
           vehicle_model?: string | null
           vehicle_type?: string
           vehicle_year?: number | null
+          verification_level?: string | null
           wheelchair_accessible?: boolean | null
         }
         Update: {
           accepts_pets?: boolean | null
           avatar_url?: string | null
           average_rating?: number | null
+          background_check_date?: string | null
           bio?: string | null
           child_seat_available?: boolean | null
           created_at?: string
@@ -2843,15 +2919,20 @@ export type Database = {
           music_preference?: string[] | null
           phone?: string | null
           preferred_zones?: string[] | null
+          safety_badges?: string[] | null
+          safety_score?: number | null
           total_earnings?: number | null
           total_rides?: number | null
+          total_safety_ratings?: number | null
           updated_at?: string
           user_id?: string
           vehicle_color?: string | null
+          vehicle_inspection_date?: string | null
           vehicle_make?: string | null
           vehicle_model?: string | null
           vehicle_type?: string
           vehicle_year?: number | null
+          verification_level?: string | null
           wheelchair_accessible?: boolean | null
         }
         Relationships: []
@@ -2900,6 +2981,50 @@ export type Database = {
           },
           {
             foreignKeyName: "ride_location_updates_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "ride_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_messages: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean | null
+          message: string
+          message_type: string
+          metadata: Json | null
+          ride_id: string
+          sender_id: string
+          sender_type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message: string
+          message_type?: string
+          metadata?: Json | null
+          ride_id: string
+          sender_id: string
+          sender_type?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          message_type?: string
+          metadata?: Json | null
+          ride_id?: string
+          sender_id?: string
+          sender_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_messages_ride_id_fkey"
             columns: ["ride_id"]
             isOneToOne: false
             referencedRelation: "ride_bookings"
