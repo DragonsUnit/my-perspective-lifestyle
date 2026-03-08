@@ -9,6 +9,8 @@ import { Separator } from "@/components/ui/separator";
 import Header from "@/components/Header";
 import PageTransition from "@/components/PageTransition";
 import BookingForm from "@/components/booking/BookingForm";
+import PropertyQA from "@/components/service/PropertyQA";
+import ReviewSummaryCard from "@/components/service/ReviewSummaryCard";
 import { 
   Star, 
   MapPin, 
@@ -487,6 +489,18 @@ export default function ServiceDetail() {
                   </>
                 )}
 
+                {/* AI Review Summary */}
+                {reviews.length >= 2 && (
+                  <>
+                    <Separator />
+                    <ReviewSummaryCard
+                      serviceId={id!}
+                      businessName={service.business_profiles?.business_name || service.title}
+                      reviews={reviews}
+                    />
+                  </>
+                )}
+
                 {/* Reviews */}
                 {reviews.length > 0 && (
                   <>
@@ -549,6 +563,10 @@ export default function ServiceDetail() {
                     </div>
                   </>
                 )}
+
+                {/* Property Q&A */}
+                <Separator />
+                <PropertyQA serviceId={id!} />
               </div>
 
               {/* Right Column - Booking Card */}

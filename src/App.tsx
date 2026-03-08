@@ -24,6 +24,8 @@ import Shop from "./pages/Shop";
 import Community from "./pages/Community";
 import Services from "./pages/Services";
 import ServiceDetail from "./pages/ServiceDetail";
+import SmartSearch from "./pages/SmartSearch";
+import FlightSearch from "./pages/FlightSearch";
 import DashboardLayout from "./pages/dashboard/DashboardLayout";
 import MyTrips from "./pages/dashboard/MyTrips";
 import Upcoming from "./pages/dashboard/Upcoming";
@@ -113,6 +115,8 @@ const App = () => (
             <Route path="/community" element={<Community />} />
             <Route path="/services" element={<Services />} />
             <Route path="/services/:id" element={<ServiceDetail />} />
+            <Route path="/search" element={<SmartSearch />} />
+            <Route path="/flights" element={<FlightSearch />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route path="ai-planner" element={<TripPlanner />} />
