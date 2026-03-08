@@ -201,6 +201,7 @@ const App = () => (
               <Route path="food-menu" element={<FoodMenuManager />} />
               <Route path="food-orders" element={<FoodOrderQueue />} />
               <Route path="food-insights" element={<FoodInsights />} />
+              <Route path="deliveries" element={<DeliveryManagement />} />
             </Route>
             {/* Admin Portal Routes */}
             <Route path="/admin" element={<AdminLayout />}>
