@@ -764,6 +764,56 @@ export type Database = {
         }
         Relationships: []
       }
+      content_collaborations: {
+        Row: {
+          business_id: string
+          content_type: string
+          created_at: string
+          id: string
+          media_ids: string[] | null
+          notes: string | null
+          status: string
+          traveler_id: string
+          traveler_name: string | null
+          trigger_message: string | null
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          media_ids?: string[] | null
+          notes?: string | null
+          status?: string
+          traveler_id: string
+          traveler_name?: string | null
+          trigger_message?: string | null
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          media_ids?: string[] | null
+          notes?: string | null
+          status?: string
+          traveler_id?: string
+          traveler_name?: string | null
+          trigger_message?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_collaborations_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       energy_patterns: {
         Row: {
           created_at: string
@@ -793,6 +843,72 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      guest_mood_predictions: {
+        Row: {
+          arrival_date: string
+          booking_id: string | null
+          business_id: string
+          confidence_score: number
+          created_at: string
+          customer_email: string | null
+          customer_name: string
+          factors: Json
+          id: string
+          predicted_energy: number
+          predicted_mood: string
+          status: string
+          suggested_welcome: string | null
+          updated_at: string
+        }
+        Insert: {
+          arrival_date: string
+          booking_id?: string | null
+          business_id: string
+          confidence_score?: number
+          created_at?: string
+          customer_email?: string | null
+          customer_name: string
+          factors?: Json
+          id?: string
+          predicted_energy?: number
+          predicted_mood?: string
+          status?: string
+          suggested_welcome?: string | null
+          updated_at?: string
+        }
+        Update: {
+          arrival_date?: string
+          booking_id?: string | null
+          business_id?: string
+          confidence_score?: number
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string
+          factors?: Json
+          id?: string
+          predicted_energy?: number
+          predicted_mood?: string
+          status?: string
+          suggested_welcome?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guest_mood_predictions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "business_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guest_mood_predictions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       memory_entries: {
         Row: {
@@ -850,6 +966,126 @@ export type Database = {
           },
         ]
       }
+      micro_package_conversions: {
+        Row: {
+          action: string
+          business_id: string
+          created_at: string
+          energy_at_trigger: number | null
+          id: string
+          mood_at_trigger: string | null
+          package_id: string
+          user_id: string | null
+        }
+        Insert: {
+          action?: string
+          business_id: string
+          created_at?: string
+          energy_at_trigger?: number | null
+          id?: string
+          mood_at_trigger?: string | null
+          package_id: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          business_id?: string
+          created_at?: string
+          energy_at_trigger?: number | null
+          id?: string
+          mood_at_trigger?: string | null
+          package_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "micro_package_conversions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "micro_package_conversions_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "micro_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      micro_packages: {
+        Row: {
+          business_id: string
+          created_at: string
+          currency: string
+          description: string | null
+          duration_minutes: number | null
+          energy_range: unknown
+          id: string
+          is_active: boolean
+          mood_trigger: string[]
+          price: number
+          service_id: string | null
+          suggested_script: string | null
+          title: string
+          total_conversions: number
+          total_impressions: number
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_minutes?: number | null
+          energy_range?: unknown
+          id?: string
+          is_active?: boolean
+          mood_trigger?: string[]
+          price?: number
+          service_id?: string | null
+          suggested_script?: string | null
+          title: string
+          total_conversions?: number
+          total_impressions?: number
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_minutes?: number | null
+          energy_range?: unknown
+          id?: string
+          is_active?: boolean
+          mood_trigger?: string[]
+          price?: number
+          service_id?: string | null
+          suggested_script?: string | null
+          title?: string
+          total_conversions?: number
+          total_impressions?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "micro_packages_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "micro_packages_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "business_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mood_checkins: {
         Row: {
           context: Json | null
@@ -879,6 +1115,56 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      partner_badges: {
+        Row: {
+          badge_icon: string
+          badge_label: string
+          badge_type: string
+          business_id: string
+          created_at: string
+          criteria: Json
+          earned_at: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          score: number
+        }
+        Insert: {
+          badge_icon?: string
+          badge_label: string
+          badge_type: string
+          business_id: string
+          created_at?: string
+          criteria?: Json
+          earned_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          score?: number
+        }
+        Update: {
+          badge_icon?: string
+          badge_label?: string
+          badge_type?: string
+          business_id?: string
+          created_at?: string
+          criteria?: Json
+          earned_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_badges_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
