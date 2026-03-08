@@ -1785,6 +1785,528 @@ export type Database = {
           },
         ]
       }
+      hotel_bookings: {
+        Row: {
+          booking_reference: string
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          check_in: string
+          check_out: string
+          confirmed_at: string | null
+          created_at: string
+          currency: string | null
+          discount_amount: number | null
+          energy_at_booking: number | null
+          extra_charges: number | null
+          guest_email: string
+          guest_name: string
+          guest_phone: string | null
+          guests_adults: number
+          guests_children: number | null
+          hotel_id: string
+          id: string
+          mood_at_booking: string | null
+          nights: number
+          paid_at: string | null
+          payment_method: string | null
+          payment_status: string
+          room_id: string
+          room_price_per_night: number
+          special_requests: string | null
+          status: string
+          stripe_session_id: string | null
+          taxes: number | null
+          total_amount: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          booking_reference: string
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          check_in: string
+          check_out: string
+          confirmed_at?: string | null
+          created_at?: string
+          currency?: string | null
+          discount_amount?: number | null
+          energy_at_booking?: number | null
+          extra_charges?: number | null
+          guest_email: string
+          guest_name: string
+          guest_phone?: string | null
+          guests_adults?: number
+          guests_children?: number | null
+          hotel_id: string
+          id?: string
+          mood_at_booking?: string | null
+          nights?: number
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_status?: string
+          room_id: string
+          room_price_per_night: number
+          special_requests?: string | null
+          status?: string
+          stripe_session_id?: string | null
+          taxes?: number | null
+          total_amount: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          booking_reference?: string
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          check_in?: string
+          check_out?: string
+          confirmed_at?: string | null
+          created_at?: string
+          currency?: string | null
+          discount_amount?: number | null
+          energy_at_booking?: number | null
+          extra_charges?: number | null
+          guest_email?: string
+          guest_name?: string
+          guest_phone?: string | null
+          guests_adults?: number
+          guests_children?: number | null
+          hotel_id?: string
+          id?: string
+          mood_at_booking?: string | null
+          nights?: number
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_status?: string
+          room_id?: string
+          room_price_per_night?: number
+          special_requests?: string | null
+          status?: string
+          stripe_session_id?: string | null
+          taxes?: number | null
+          total_amount?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hotel_bookings_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hotel_bookings_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hotel_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hotel_favorites: {
+        Row: {
+          created_at: string
+          hotel_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          hotel_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          hotel_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hotel_favorites_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hotel_reviews: {
+        Row: {
+          booking_id: string | null
+          cleanliness_rating: number | null
+          comfort_rating: number | null
+          created_at: string
+          facilities_rating: number | null
+          guest_name: string
+          helpful_count: number | null
+          hotel_id: string
+          hotel_response: string | null
+          id: string
+          images: Json | null
+          is_verified: boolean | null
+          location_rating: number | null
+          negative_comment: string | null
+          overall_rating: number
+          positive_comment: string | null
+          response_date: string | null
+          staff_rating: number | null
+          title: string | null
+          trip_type: string | null
+          updated_at: string
+          user_id: string
+          value_rating: number | null
+        }
+        Insert: {
+          booking_id?: string | null
+          cleanliness_rating?: number | null
+          comfort_rating?: number | null
+          created_at?: string
+          facilities_rating?: number | null
+          guest_name: string
+          helpful_count?: number | null
+          hotel_id: string
+          hotel_response?: string | null
+          id?: string
+          images?: Json | null
+          is_verified?: boolean | null
+          location_rating?: number | null
+          negative_comment?: string | null
+          overall_rating: number
+          positive_comment?: string | null
+          response_date?: string | null
+          staff_rating?: number | null
+          title?: string | null
+          trip_type?: string | null
+          updated_at?: string
+          user_id: string
+          value_rating?: number | null
+        }
+        Update: {
+          booking_id?: string | null
+          cleanliness_rating?: number | null
+          comfort_rating?: number | null
+          created_at?: string
+          facilities_rating?: number | null
+          guest_name?: string
+          helpful_count?: number | null
+          hotel_id?: string
+          hotel_response?: string | null
+          id?: string
+          images?: Json | null
+          is_verified?: boolean | null
+          location_rating?: number | null
+          negative_comment?: string | null
+          overall_rating?: number
+          positive_comment?: string | null
+          response_date?: string | null
+          staff_rating?: number | null
+          title?: string | null
+          trip_type?: string | null
+          updated_at?: string
+          user_id?: string
+          value_rating?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hotel_reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "hotel_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hotel_reviews_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hotel_room_availability: {
+        Row: {
+          available_units: number
+          booked_units: number
+          created_at: string
+          custom_price: number | null
+          date: string
+          hotel_id: string
+          id: string
+          is_blocked: boolean | null
+          min_stay_nights: number | null
+          notes: string | null
+          room_id: string
+        }
+        Insert: {
+          available_units?: number
+          booked_units?: number
+          created_at?: string
+          custom_price?: number | null
+          date: string
+          hotel_id: string
+          id?: string
+          is_blocked?: boolean | null
+          min_stay_nights?: number | null
+          notes?: string | null
+          room_id: string
+        }
+        Update: {
+          available_units?: number
+          booked_units?: number
+          created_at?: string
+          custom_price?: number | null
+          date?: string
+          hotel_id?: string
+          id?: string
+          is_blocked?: boolean | null
+          min_stay_nights?: number | null
+          notes?: string | null
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hotel_room_availability_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hotel_room_availability_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hotel_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hotel_rooms: {
+        Row: {
+          amenities: Json | null
+          base_price_per_night: number
+          bed_count: number | null
+          bed_type: string | null
+          created_at: string
+          currency: string | null
+          description: string | null
+          extra_person_charge: number | null
+          floor_level: string | null
+          hotel_id: string
+          id: string
+          images: Json | null
+          is_accessible: boolean | null
+          max_adults: number
+          max_children: number | null
+          max_guests: number
+          name: string
+          room_size_sqm: number | null
+          room_type: string
+          sort_order: number | null
+          status: string
+          total_units: number
+          updated_at: string
+          view_type: string | null
+        }
+        Insert: {
+          amenities?: Json | null
+          base_price_per_night?: number
+          bed_count?: number | null
+          bed_type?: string | null
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          extra_person_charge?: number | null
+          floor_level?: string | null
+          hotel_id: string
+          id?: string
+          images?: Json | null
+          is_accessible?: boolean | null
+          max_adults?: number
+          max_children?: number | null
+          max_guests?: number
+          name: string
+          room_size_sqm?: number | null
+          room_type?: string
+          sort_order?: number | null
+          status?: string
+          total_units?: number
+          updated_at?: string
+          view_type?: string | null
+        }
+        Update: {
+          amenities?: Json | null
+          base_price_per_night?: number
+          bed_count?: number | null
+          bed_type?: string | null
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          extra_person_charge?: number | null
+          floor_level?: string | null
+          hotel_id?: string
+          id?: string
+          images?: Json | null
+          is_accessible?: boolean | null
+          max_adults?: number
+          max_children?: number | null
+          max_guests?: number
+          name?: string
+          room_size_sqm?: number | null
+          room_type?: string
+          sort_order?: number | null
+          status?: string
+          total_units?: number
+          updated_at?: string
+          view_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hotel_rooms_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hotels: {
+        Row: {
+          address: string | null
+          amenities: Json | null
+          average_rating: number | null
+          business_id: string
+          cancellation_policy: string | null
+          check_in_time: string | null
+          check_out_time: string | null
+          child_policy: string | null
+          city: string | null
+          country: string | null
+          cover_image: string | null
+          created_at: string
+          currency: string | null
+          description: string | null
+          email: string | null
+          highlights: Json | null
+          hotel_type: string
+          id: string
+          images: Json | null
+          is_featured: boolean | null
+          is_hidden_gem: boolean | null
+          languages_spoken: Json | null
+          latitude: number | null
+          longitude: number | null
+          min_price_per_night: number | null
+          mood_tags: string[] | null
+          name: string
+          pet_policy: string | null
+          phone: string | null
+          short_description: string | null
+          slug: string | null
+          star_rating: number | null
+          status: string
+          total_bookings: number | null
+          total_reviews: number | null
+          updated_at: string
+          verified: boolean | null
+          virtual_tour_url: string | null
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          amenities?: Json | null
+          average_rating?: number | null
+          business_id: string
+          cancellation_policy?: string | null
+          check_in_time?: string | null
+          check_out_time?: string | null
+          child_policy?: string | null
+          city?: string | null
+          country?: string | null
+          cover_image?: string | null
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          email?: string | null
+          highlights?: Json | null
+          hotel_type?: string
+          id?: string
+          images?: Json | null
+          is_featured?: boolean | null
+          is_hidden_gem?: boolean | null
+          languages_spoken?: Json | null
+          latitude?: number | null
+          longitude?: number | null
+          min_price_per_night?: number | null
+          mood_tags?: string[] | null
+          name: string
+          pet_policy?: string | null
+          phone?: string | null
+          short_description?: string | null
+          slug?: string | null
+          star_rating?: number | null
+          status?: string
+          total_bookings?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+          verified?: boolean | null
+          virtual_tour_url?: string | null
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          amenities?: Json | null
+          average_rating?: number | null
+          business_id?: string
+          cancellation_policy?: string | null
+          check_in_time?: string | null
+          check_out_time?: string | null
+          child_policy?: string | null
+          city?: string | null
+          country?: string | null
+          cover_image?: string | null
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          email?: string | null
+          highlights?: Json | null
+          hotel_type?: string
+          id?: string
+          images?: Json | null
+          is_featured?: boolean | null
+          is_hidden_gem?: boolean | null
+          languages_spoken?: Json | null
+          latitude?: number | null
+          longitude?: number | null
+          min_price_per_night?: number | null
+          mood_tags?: string[] | null
+          name?: string
+          pet_policy?: string | null
+          phone?: string | null
+          short_description?: string | null
+          slug?: string | null
+          star_rating?: number | null
+          status?: string
+          total_bookings?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+          verified?: boolean | null
+          virtual_tour_url?: string | null
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hotels_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       memory_entries: {
         Row: {
           ai_caption: string | null
