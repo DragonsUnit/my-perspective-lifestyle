@@ -4,7 +4,7 @@ import {
   MapPin, Navigation, Car, Clock, Star, Music, MessageSquare,
   Phone, Shield, Mic, MicOff, Send, ChevronRight, X, Loader2,
   Volume2, Route, Zap, Battery, Coffee, ArrowRight, Check,
-  User, ChevronDown, Heart, AlertTriangle,
+  User, ChevronDown, Heart, AlertTriangle, ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png";
+import RideChatPanel from "@/components/rides/RideChatPanel";
+import { DriverSafetyBadge, SafetyRatingForm } from "@/components/rides/DriverSafetyRating";
 
 // Types
 interface Driver {
