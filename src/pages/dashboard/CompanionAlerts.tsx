@@ -402,7 +402,7 @@ export default function CompanionAlerts() {
       {/* Alert Preferences */}
       <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
         <h2 className="text-sm font-semibold flex items-center gap-2">
-          <Settings2Icon className="w-4 h-4 text-muted-foreground" />
+          <AlertTriangle className="w-4 h-4 text-muted-foreground" />
           Alert Preferences
         </h2>
         <div className="grid grid-cols-2 gap-3">
