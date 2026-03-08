@@ -46,6 +46,7 @@ import ReviewSummarizer from "./pages/dashboard/ReviewSummarizer";
 import SafetySignals from "./pages/dashboard/SafetySignals";
 import MoodEnergy from "./pages/dashboard/MoodEnergy";
 // Business Portal
+import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
 import BusinessDashboard from "./pages/business/BusinessDashboard";
 import BusinessServices from "./pages/business/BusinessServices";
