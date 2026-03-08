@@ -59,3 +59,9 @@ verify_jwt = false
 
 [functions.ai-flight-search]
 verify_jwt = false
+
+[functions.ai-travel-agent]
+verify_jwt = false
+
+[functions.hotel-search]
+verify_jwt = false
