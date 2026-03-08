@@ -47,6 +47,7 @@ import SafetySignals from "./pages/dashboard/SafetySignals";
 import MoodEnergy from "./pages/dashboard/MoodEnergy";
 import CompanionAlerts from "./pages/dashboard/CompanionAlerts";
 import MemoryKeeper from "./pages/dashboard/MemoryKeeper";
+import PrivacyDashboard from "./pages/dashboard/PrivacyDashboard";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
