@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, useNavigate, NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  Bike, LayoutDashboard, Package, MapPin, CheckCircle, LogOut, User, Bell
+  Bike, LayoutDashboard, Package, MapPin, CheckCircle, LogOut, User, Bell, BarChart3
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 const NAV_ITEMS = [
   { to: "/rider", icon: LayoutDashboard, label: "Dashboard", end: true },
-  { to: "/rider/active", icon: Package, label: "Active Delivery" },
+  { to: "/rider/active", icon: Package, label: "Active" },
+  { to: "/rider/analytics", icon: BarChart3, label: "Analytics" },
   { to: "/rider/history", icon: CheckCircle, label: "History" },
   { to: "/rider/profile", icon: User, label: "Profile" },
 ];

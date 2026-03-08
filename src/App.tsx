@@ -89,6 +89,7 @@ import RiderDashboard from "./pages/rider/RiderDashboard";
 import RiderActiveDelivery from "./pages/rider/RiderActiveDelivery";
 import RiderHistory from "./pages/rider/RiderHistory";
 import RiderProfile from "./pages/rider/RiderProfile";
+import RiderAnalytics from "./pages/rider/RiderAnalytics";
 // Business Delivery
 import DeliveryManagement from "./pages/business/DeliveryManagement";
 // Admin Portal
@@ -146,6 +147,7 @@ const App = () => (
             <Route path="/rider" element={<RiderLayout />}>
               <Route index element={<RiderDashboard />} />
               <Route path="active" element={<RiderActiveDelivery />} />
+              <Route path="analytics" element={<RiderAnalytics />} />
               <Route path="history" element={<RiderHistory />} />
               <Route path="profile" element={<RiderProfile />} />
             </Route>
