@@ -179,6 +179,9 @@ const App = () => (
               <Route path="ritual-builder" element={<RitualBuilder />} />
               <Route path="emotion-pulse" element={<EmotionPulse />} />
               <Route path="voice-thanks" element={<VoiceThanks />} />
+              <Route path="food-menu" element={<FoodMenuManager />} />
+              <Route path="food-orders" element={<FoodOrderQueue />} />
+              <Route path="food-insights" element={<FoodInsights />} />
             </Route>
             {/* Admin Portal Routes */}
             <Route path="/admin" element={<AdminLayout />}>

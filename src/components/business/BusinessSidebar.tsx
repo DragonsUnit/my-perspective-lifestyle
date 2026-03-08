@@ -68,6 +68,10 @@ const menuItems = [
   { icon: Heart, label: "Ritual Builder", path: "/business/ritual-builder", badge: "NEW" },
   { icon: Activity, label: "Emotion Pulse", path: "/business/emotion-pulse", badge: "NEW" },
   { icon: MessageSquareHeart, label: "Thank-You Loop", path: "/business/voice-thanks", badge: "NEW" },
+  // Food Platform
+  { icon: UtensilsCrossed, label: "Food Menu", path: "/business/food-menu", badge: "NEW" },
+  { icon: Calendar, label: "Food Orders", path: "/business/food-orders", badge: "Live" },
+  { icon: BarChart3, label: "Food Insights", path: "/business/food-insights", badge: "NEW" },
   { icon: Bell, label: "Notifications", path: "/business/notifications" },
 ];
 
