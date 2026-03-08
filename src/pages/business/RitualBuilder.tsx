@@ -31,7 +31,7 @@ interface Ritual {
   mood_trigger: string[];
   energy_min: number;
   energy_max: number;
-  ritual_items: any[];
+  ritual_items: Record<string, any>[];
   welcome_message: string | null;
   branding_voice: string | null;
   is_active: boolean;
