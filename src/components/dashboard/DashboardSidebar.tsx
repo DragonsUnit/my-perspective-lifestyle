@@ -122,6 +122,7 @@ const accountItems: MenuItem[] = [
   { icon: User, label: "Profile", path: "/dashboard/profile" },
   { icon: CreditCard, label: "Payments", path: "/dashboard/payments" },
   { icon: Settings, label: "Settings", path: "/dashboard/settings" },
+  { icon: Shield, label: "Privacy & Data", path: "/dashboard/privacy" },
 ];
 
 /* ── Reusable link ── */
