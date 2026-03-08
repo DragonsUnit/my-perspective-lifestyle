@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mic, MicOff, X, Smile, Frown, Meh, Zap, Battery, BatteryLow,
-  Coffee, Sunset, TreePine, Sparkles, Send, ChevronUp, Volume2
+  Coffee, Sunset, TreePine, Sparkles, Send, ChevronUp, Volume2, Bell,
+  CloudRain, Shield, HeartPulse, MapPin
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
