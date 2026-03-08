@@ -636,8 +636,51 @@ const RidesPage = () => {
                 </Button>
               </motion.div>
             )}
+
+            {/* Step: Completed — show rating */}
+            {step === "completed" && selectedDriver && activeRide && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4 py-4">
+                <div className="text-center">
+                  <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-3">
+                    <Check className="w-8 h-8 text-green-500" />
+                  </div>
+                  <h3 className="font-bold text-lg">Ride Complete! 🎉</h3>
+                  <p className="text-sm text-muted-foreground mt-1">How was your ride with {selectedDriver.full_name}?</p>
+                </div>
+                <Button
+                  onClick={() => setSafetyRatingOpen(true)}
+                  className="w-full h-11 rounded-xl bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold"
+                >
+                  <Shield className="w-4 h-4 mr-2" /> Rate Safety & Experience
+                </Button>
+                <Button variant="ghost" onClick={() => { setStep("idle"); setActiveRide(null); setSelectedDriver(null); }} className="w-full text-xs">
+                  Skip for now
+                </Button>
+              </motion.div>
+            )}
           </div>
         </ScrollArea>
+
+        {/* Driver Chat Panel overlay */}
+        {activeRide && selectedDriver && (
+          <RideChatPanel
+            rideId={activeRide.id}
+            driverName={selectedDriver.full_name}
+            isOpen={driverChatOpen}
+            onClose={() => setDriverChatOpen(false)}
+          />
+        )}
+
+        {/* Safety Rating Form overlay */}
+        {activeRide && selectedDriver && (
+          <SafetyRatingForm
+            driverId={selectedDriver.id}
+            rideId={activeRide.id}
+            driverName={selectedDriver.full_name}
+            isOpen={safetyRatingOpen}
+            onClose={() => { setSafetyRatingOpen(false); setStep("idle"); setActiveRide(null); setSelectedDriver(null); }}
+          />
+        )}
 
         {/* Chat input */}
         <div className="p-3 border-t border-border/50 bg-background/80">
