@@ -814,6 +814,272 @@ export type Database = {
           },
         ]
       }
+      delivery_assignments: {
+        Row: {
+          actual_delivery_at: string | null
+          actual_pickup_at: string | null
+          assigned_by: string | null
+          created_at: string
+          customer_feedback: string | null
+          customer_rating: number | null
+          distance_km: number | null
+          dropoff_address: string | null
+          dropoff_latitude: number | null
+          dropoff_longitude: number | null
+          estimated_delivery_at: string | null
+          estimated_pickup_at: string | null
+          id: string
+          order_id: string
+          pickup_latitude: number | null
+          pickup_longitude: number | null
+          restaurant_id: string
+          rider_earnings: number | null
+          rider_id: string
+          rider_notes: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          actual_delivery_at?: string | null
+          actual_pickup_at?: string | null
+          assigned_by?: string | null
+          created_at?: string
+          customer_feedback?: string | null
+          customer_rating?: number | null
+          distance_km?: number | null
+          dropoff_address?: string | null
+          dropoff_latitude?: number | null
+          dropoff_longitude?: number | null
+          estimated_delivery_at?: string | null
+          estimated_pickup_at?: string | null
+          id?: string
+          order_id: string
+          pickup_latitude?: number | null
+          pickup_longitude?: number | null
+          restaurant_id: string
+          rider_earnings?: number | null
+          rider_id: string
+          rider_notes?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          actual_delivery_at?: string | null
+          actual_pickup_at?: string | null
+          assigned_by?: string | null
+          created_at?: string
+          customer_feedback?: string | null
+          customer_rating?: number | null
+          distance_km?: number | null
+          dropoff_address?: string | null
+          dropoff_latitude?: number | null
+          dropoff_longitude?: number | null
+          estimated_delivery_at?: string | null
+          estimated_pickup_at?: string | null
+          id?: string
+          order_id?: string
+          pickup_latitude?: number | null
+          pickup_longitude?: number | null
+          restaurant_id?: string
+          rider_earnings?: number | null
+          rider_id?: string
+          rider_notes?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_assignments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "food_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_assignments_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "food_restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_assignments_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_riders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_location_updates: {
+        Row: {
+          accuracy: number | null
+          assignment_id: string
+          created_at: string
+          heading: number | null
+          id: string
+          latitude: number
+          longitude: number
+          rider_id: string
+          speed: number | null
+        }
+        Insert: {
+          accuracy?: number | null
+          assignment_id: string
+          created_at?: string
+          heading?: number | null
+          id?: string
+          latitude: number
+          longitude: number
+          rider_id: string
+          speed?: number | null
+        }
+        Update: {
+          accuracy?: number | null
+          assignment_id?: string
+          created_at?: string
+          heading?: number | null
+          id?: string
+          latitude?: number
+          longitude?: number
+          rider_id?: string
+          speed?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_location_updates_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_location_updates_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_riders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_riders: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          current_latitude: number | null
+          current_longitude: number | null
+          full_name: string
+          id: string
+          is_active: boolean
+          is_available: boolean
+          license_plate: string | null
+          phone: string | null
+          rating: number | null
+          total_deliveries: number
+          updated_at: string
+          user_id: string
+          vehicle_type: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          current_latitude?: number | null
+          current_longitude?: number | null
+          full_name: string
+          id?: string
+          is_active?: boolean
+          is_available?: boolean
+          license_plate?: string | null
+          phone?: string | null
+          rating?: number | null
+          total_deliveries?: number
+          updated_at?: string
+          user_id: string
+          vehicle_type?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          current_latitude?: number | null
+          current_longitude?: number | null
+          full_name?: string
+          id?: string
+          is_active?: boolean
+          is_available?: boolean
+          license_plate?: string | null
+          phone?: string | null
+          rating?: number | null
+          total_deliveries?: number
+          updated_at?: string
+          user_id?: string
+          vehicle_type?: string
+        }
+        Relationships: []
+      }
+      delivery_verifications: {
+        Row: {
+          assignment_id: string
+          condition_notes: string | null
+          created_at: string
+          id: string
+          is_verified: boolean
+          item_name: string
+          order_item_id: string | null
+          packaging_ok: boolean | null
+          photo_url: string | null
+          rider_id: string
+          temperature_ok: boolean | null
+        }
+        Insert: {
+          assignment_id: string
+          condition_notes?: string | null
+          created_at?: string
+          id?: string
+          is_verified?: boolean
+          item_name: string
+          order_item_id?: string | null
+          packaging_ok?: boolean | null
+          photo_url?: string | null
+          rider_id: string
+          temperature_ok?: boolean | null
+        }
+        Update: {
+          assignment_id?: string
+          condition_notes?: string | null
+          created_at?: string
+          id?: string
+          is_verified?: boolean
+          item_name?: string
+          order_item_id?: string | null
+          packaging_ok?: boolean | null
+          photo_url?: string | null
+          rider_id?: string
+          temperature_ok?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_verifications_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_verifications_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "food_order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_verifications_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_riders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emotion_pulse_snapshots: {
         Row: {
           avg_energy: number | null
