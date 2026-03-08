@@ -48,6 +48,7 @@ import MoodEnergy from "./pages/dashboard/MoodEnergy";
 import CompanionAlerts from "./pages/dashboard/CompanionAlerts";
 import MemoryKeeper from "./pages/dashboard/MemoryKeeper";
 import PrivacyDashboard from "./pages/dashboard/PrivacyDashboard";
+import ARExperience from "./pages/dashboard/ARExperience";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
@@ -128,6 +129,7 @@ const App = () => (
               <Route path="companion-alerts" element={<CompanionAlerts />} />
               <Route path="memories" element={<MemoryKeeper />} />
               <Route path="privacy" element={<PrivacyDashboard />} />
+              <Route path="ar" element={<ARExperience />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
