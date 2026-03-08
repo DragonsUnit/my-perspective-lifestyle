@@ -37,6 +37,9 @@ export default function DeliveryTracking() {
   useEffect(() => {
     if (!orderId) return;
     fetchData();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) setCurrentUserId(session.user.id);
+    });
 
     // Realtime subscription for assignment updates
     const ch1 = supabase.channel(`track-assignment-${orderId}`)
