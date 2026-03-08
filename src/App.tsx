@@ -85,6 +85,8 @@ import DeliveryTracking from "./pages/food/DeliveryTracking";
 // Hotels
 import HotelsHub from "./pages/hotels/HotelsHub";
 import HotelDetail from "./pages/hotels/HotelDetail";
+// Rides
+import RidesPage from "./pages/rides/RidesPage";
 // Rider Portal
 import RiderAuth from "./pages/rider/RiderAuth";
 import RiderLayout from "./pages/rider/RiderLayout";
