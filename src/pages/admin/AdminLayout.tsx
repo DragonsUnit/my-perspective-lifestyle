@@ -32,6 +32,7 @@ const adminMenuItems = [
   { icon: BarChart3, label: "Analytics", path: "/admin/analytics" },
   { icon: AlertTriangle, label: "Safety", path: "/admin/safety" },
   { icon: ToggleLeft, label: "Feature Toggles", path: "/admin/features" },
+  { icon: MapPin, label: "Location Tracker", path: "/admin/locations" },
   { icon: Settings, label: "Settings", path: "/admin/settings" },
 ];
 

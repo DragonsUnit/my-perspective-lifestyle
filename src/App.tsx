@@ -167,6 +167,7 @@ const App = () => (
               <Route path="safety" element={<AdminSafety />} />
               <Route path="features" element={<AdminFeatures />} />
               <Route path="settings" element={<AdminSettings />} />
+              <Route path="locations" element={<AdminLocationTracker />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
