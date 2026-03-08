@@ -15,6 +15,7 @@ import {
   Sparkles,
   Bell,
   Megaphone,
+  Camera,
   ChevronLeft,
   Building2,
   Shield,
