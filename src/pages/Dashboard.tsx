@@ -10,7 +10,9 @@ import {
 import { format, differenceInDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { CompanionChatPanel } from "@/components/companion/CompanionChatPanel";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import logo from "@/assets/logo.png";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { RecentBookings } from "@/components/dashboard/RecentBookings";
 import { QuickActions } from "@/components/dashboard/QuickActions";
@@ -62,6 +64,7 @@ const Dashboard = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedBooking, setEditedBooking] = useState<Partial<Booking>>({});
   const [savingBooking, setSavingBooking] = useState(false);
+  const [companionOpen, setCompanionOpen] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -269,6 +272,13 @@ const Dashboard = () => {
               <p className="text-sm text-muted-foreground">Here's what's happening with your travels</p>
             </div>
             <div className="flex items-center gap-3">
+              <button
+                onClick={() => setCompanionOpen(!companionOpen)}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${companionOpen ? 'bg-primary text-primary-foreground border-primary' : 'bg-background border-border hover:border-primary/50'}`}
+              >
+                <img src={logo} alt="Aero" className="w-4 h-4 rounded-full" />
+                <span className="hidden sm:inline">Ask Aero</span>
+              </button>
               <ThemeToggle />
             </div>
           </div>
@@ -732,6 +742,20 @@ const Dashboard = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <CompanionChatPanel isOpen={companionOpen} onToggle={() => setCompanionOpen(false)} />
+
+      {/* Mobile FAB */}
+      {!companionOpen && (
+        <motion.button
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          onClick={() => setCompanionOpen(true)}
+          className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-xl shadow-primary/30"
+        >
+          <img src={logo} alt="Aero" className="w-8 h-8 rounded-full" />
+          <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-secondary animate-pulse" />
+        </motion.button>
+      )}
     </div>
   );
 };
