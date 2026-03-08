@@ -115,6 +115,8 @@ const App = () => (
             <Route path="/community" element={<Community />} />
             <Route path="/services" element={<Services />} />
             <Route path="/services/:id" element={<ServiceDetail />} />
+            <Route path="/search" element={<SmartSearch />} />
+            <Route path="/flights" element={<FlightSearch />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route path="ai-planner" element={<TripPlanner />} />
