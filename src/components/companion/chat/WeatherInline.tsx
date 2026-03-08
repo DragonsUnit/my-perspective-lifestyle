@@ -6,10 +6,10 @@ export const WeatherInline = ({ weather }: { weather: any }) => {
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="rounded-xl border border-border/60 bg-gradient-to-r from-blue-500/5 to-cyan-500/5 p-3 flex items-center gap-3"
+      className="rounded-xl border border-border/60 bg-gradient-to-r from-primary/5 to-accent/5 p-3 flex items-center gap-3"
     >
-      <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-        <Thermometer className="w-5 h-5 text-blue-500" />
+      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+        <Thermometer className="w-5 h-5 text-primary" />
       </div>
       <div className="flex-1">
         <h4 className="font-semibold text-xs text-foreground">{weather.city}</h4>
