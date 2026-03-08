@@ -254,6 +254,44 @@ export const AeroCompanion = () => {
                 {/* Idle State */}
                 {step === "idle" && (
                   <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+                    {/* Proactive alerts preview */}
+                    {proactiveAlerts.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Active Alerts</p>
+                        {proactiveAlerts.slice(0, 2).map((alert: any, i: number) => {
+                          const alertIcons: Record<string, React.ElementType> = {
+                            "cloud-rain": CloudRain, "battery-low": BatteryLow, shield: Shield,
+                            "heart-pulse": HeartPulse, "map-pin": MapPin, coffee: Coffee, sun: Sunset,
+                          };
+                          const AIco = alertIcons[alert.icon] || Bell;
+                          return (
+                            <motion.div
+                              key={alert.id || i}
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: i * 0.1 }}
+                              className={cn(
+                                "p-2.5 rounded-xl border text-left",
+                                alert.priority === "high" ? "bg-destructive/5 border-destructive/20" : "bg-muted/30 border-border/50"
+                              )}
+                            >
+                              <div className="flex items-start gap-2">
+                                <AIco className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold truncate">{alert.title}</p>
+                                  <p className="text-[10px] text-muted-foreground line-clamp-2">{alert.message}</p>
+                                </div>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
+                        {proactiveAlerts.length > 2 && (
+                          <a href="/dashboard/companion-alerts" className="text-[10px] text-primary hover:underline block text-center">
+                            View all {proactiveAlerts.length} alerts →
+                          </a>
+                        )}
+                      </div>
+                    )}
                     <Button onClick={() => setStep("mood")} className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-xl h-12 text-sm font-semibold">
                       <Sparkles className="w-4 h-4 mr-2" />
                       Check In with Aero
@@ -263,7 +301,7 @@ export const AeroCompanion = () => {
                         <span className="text-lg">😌</span>
                         <p className="text-xs font-medium mt-1">Quick mood check</p>
                       </button>
-                      <button onClick={() => { setStep("mood"); }} className="p-3 rounded-xl bg-muted/50 hover:bg-muted transition-colors text-left">
+                      <button onClick={() => setStep("mood")} className="p-3 rounded-xl bg-muted/50 hover:bg-muted transition-colors text-left">
                         <span className="text-lg">🗺️</span>
                         <p className="text-xs font-medium mt-1">Adapt my plans</p>
                       </button>
