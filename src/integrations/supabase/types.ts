@@ -764,6 +764,66 @@ export type Database = {
         }
         Relationships: []
       }
+      energy_patterns: {
+        Row: {
+          created_at: string
+          id: string
+          pattern_data: Json
+          pattern_type: string
+          trip_context: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          pattern_data?: Json
+          pattern_type: string
+          trip_context?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          pattern_data?: Json
+          pattern_type?: string
+          trip_context?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mood_checkins: {
+        Row: {
+          context: Json | null
+          created_at: string
+          energy_level: number
+          id: string
+          mood: string
+          notes: string | null
+          user_id: string
+        }
+        Insert: {
+          context?: Json | null
+          created_at?: string
+          energy_level?: number
+          id?: string
+          mood: string
+          notes?: string | null
+          user_id: string
+        }
+        Update: {
+          context?: Json | null
+          created_at?: string
+          energy_level?: number
+          id?: string
+          mood?: string
+          notes?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
