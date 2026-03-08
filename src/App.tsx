@@ -44,6 +44,7 @@ import EventRadar from "./pages/dashboard/EventRadar";
 import BusinessMatchmaker from "./pages/dashboard/BusinessMatchmaker";
 import ReviewSummarizer from "./pages/dashboard/ReviewSummarizer";
 import SafetySignals from "./pages/dashboard/SafetySignals";
+import MoodEnergy from "./pages/dashboard/MoodEnergy";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
@@ -119,6 +120,7 @@ const App = () => (
               <Route path="matchmaker" element={<BusinessMatchmaker />} />
               <Route path="reviews" element={<ReviewSummarizer />} />
               <Route path="safety" element={<SafetySignals />} />
+              <Route path="mood-energy" element={<MoodEnergy />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />

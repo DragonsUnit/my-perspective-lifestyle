@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AeroCompanion } from "@/components/companion/AeroCompanion";
 import type { User } from "@supabase/supabase-js";
 
 export const DashboardLayout = () => {
@@ -58,6 +59,7 @@ export const DashboardLayout = () => {
           <Outlet context={{ user }} />
         </div>
       </main>
+      <AeroCompanion />
     </div>
   );
 };

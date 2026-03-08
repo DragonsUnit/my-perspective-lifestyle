@@ -41,3 +41,6 @@ verify_jwt = false
 
 [functions.smart-availability]
 verify_jwt = false
+
+[functions.ai-mood-companion]
+verify_jwt = false
