@@ -29,6 +29,7 @@ import {
   Handshake,
   MessageSquareText,
   Shield,
+  BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -60,6 +61,7 @@ const menuItems = [
   { icon: Shield, label: "Safety Signals", path: "/dashboard/safety", section: "main", hasBadge: false, isNew: true },
   { icon: Brain, label: "Mood & Energy", path: "/dashboard/mood-energy", section: "main", hasBadge: false, isNew: true },
   { icon: Bell, label: "Companion Alerts", path: "/dashboard/companion-alerts", section: "main", hasBadge: false, isNew: true },
+  { icon: BookOpen, label: "Memory Keeper", path: "/dashboard/memories", section: "main", hasBadge: false, isNew: true },
 ];
 
 const serviceItems = [

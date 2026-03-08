@@ -47,3 +47,6 @@ verify_jwt = false
 
 [functions.ai-companion-alerts]
 verify_jwt = false
+
+[functions.ai-memory-keeper]
+verify_jwt = false

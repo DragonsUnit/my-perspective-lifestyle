@@ -46,6 +46,7 @@ import ReviewSummarizer from "./pages/dashboard/ReviewSummarizer";
 import SafetySignals from "./pages/dashboard/SafetySignals";
 import MoodEnergy from "./pages/dashboard/MoodEnergy";
 import CompanionAlerts from "./pages/dashboard/CompanionAlerts";
+import MemoryKeeper from "./pages/dashboard/MemoryKeeper";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
@@ -123,6 +124,7 @@ const App = () => (
               <Route path="safety" element={<SafetySignals />} />
               <Route path="mood-energy" element={<MoodEnergy />} />
               <Route path="companion-alerts" element={<CompanionAlerts />} />
+              <Route path="memories" element={<MemoryKeeper />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
