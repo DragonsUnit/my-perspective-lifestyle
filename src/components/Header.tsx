@@ -34,15 +34,13 @@ const Header = () => {
     <header className="sticky top-0 z-50 py-2 sm:py-4">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16 pill-nav px-4 sm:px-6">
-          {/* Logo */}
-          <div className="flex items-center min-w-0">
-            <a href="/" className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-primary rounded-lg flex items-center justify-center flex-shrink-0">
-                <span className="text-primary-foreground font-bold text-base sm:text-lg">P</span>
-              </div>
-              <span className="text-base sm:text-xl font-bold font-serif truncate">Perspective</span>
-            </a>
-          </div>
+           {/* Logo */}
+           <div className="flex items-center min-w-0">
+             <a href="/" className="flex items-center gap-2">
+               <img src={import.meta.env.VITE_PUBLIC_URL ? `${import.meta.env.VITE_PUBLIC_URL}/assets/logo.png` : '/assets/logo.png'} alt="Aero" className="w-8 h-8 sm:w-10 sm:h-10" />
+               <span className="text-base sm:text-xl font-bold truncate">Aero</span>
+             </a>
+           </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-2">
