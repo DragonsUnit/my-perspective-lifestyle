@@ -891,6 +891,499 @@ export type Database = {
         }
         Relationships: []
       }
+      food_favorites: {
+        Row: {
+          created_at: string
+          id: string
+          menu_item_id: string | null
+          restaurant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          menu_item_id?: string | null
+          restaurant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          menu_item_id?: string | null
+          restaurant_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_favorites_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "food_menu_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "food_favorites_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "food_restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      food_menu_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          restaurant_id: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          restaurant_id: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          restaurant_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_menu_categories_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "food_restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      food_menu_items: {
+        Row: {
+          allergens: string[] | null
+          average_rating: number | null
+          calories: number | null
+          category_id: string | null
+          created_at: string
+          currency: string
+          description: string | null
+          dietary_tags: string[] | null
+          energy_level: string | null
+          id: string
+          image_url: string | null
+          is_available: boolean
+          is_popular: boolean
+          is_spicy: boolean
+          mood_tags: string[] | null
+          name: string
+          prep_time_minutes: number | null
+          price: number
+          restaurant_id: string
+          sort_order: number
+          spice_level: number | null
+          total_orders: number
+          updated_at: string
+        }
+        Insert: {
+          allergens?: string[] | null
+          average_rating?: number | null
+          calories?: number | null
+          category_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          dietary_tags?: string[] | null
+          energy_level?: string | null
+          id?: string
+          image_url?: string | null
+          is_available?: boolean
+          is_popular?: boolean
+          is_spicy?: boolean
+          mood_tags?: string[] | null
+          name: string
+          prep_time_minutes?: number | null
+          price: number
+          restaurant_id: string
+          sort_order?: number
+          spice_level?: number | null
+          total_orders?: number
+          updated_at?: string
+        }
+        Update: {
+          allergens?: string[] | null
+          average_rating?: number | null
+          calories?: number | null
+          category_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          dietary_tags?: string[] | null
+          energy_level?: string | null
+          id?: string
+          image_url?: string | null
+          is_available?: boolean
+          is_popular?: boolean
+          is_spicy?: boolean
+          mood_tags?: string[] | null
+          name?: string
+          prep_time_minutes?: number | null
+          price?: number
+          restaurant_id?: string
+          sort_order?: number
+          spice_level?: number | null
+          total_orders?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_menu_items_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "food_menu_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "food_menu_items_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "food_restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      food_order_items: {
+        Row: {
+          created_at: string
+          id: string
+          item_name: string
+          item_price: number
+          menu_item_id: string
+          order_id: string
+          quantity: number
+          special_instructions: string | null
+          subtotal: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_name: string
+          item_price: number
+          menu_item_id: string
+          order_id: string
+          quantity?: number
+          special_instructions?: string | null
+          subtotal: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_name?: string
+          item_price?: number
+          menu_item_id?: string
+          order_id?: string
+          quantity?: number
+          special_instructions?: string | null
+          subtotal?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_order_items_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "food_menu_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "food_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "food_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      food_orders: {
+        Row: {
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          delivered_at: string | null
+          delivery_address: string | null
+          delivery_fee: number
+          delivery_latitude: number | null
+          delivery_longitude: number | null
+          energy_at_order: number | null
+          estimated_ready_at: string | null
+          id: string
+          mood_at_order: string | null
+          order_number: string
+          order_type: string
+          payment_status: string
+          picked_up_at: string | null
+          preparing_at: string | null
+          ready_at: string | null
+          restaurant_id: string
+          special_instructions: string | null
+          status: string
+          subtotal: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          delivery_address?: string | null
+          delivery_fee?: number
+          delivery_latitude?: number | null
+          delivery_longitude?: number | null
+          energy_at_order?: number | null
+          estimated_ready_at?: string | null
+          id?: string
+          mood_at_order?: string | null
+          order_number?: string
+          order_type?: string
+          payment_status?: string
+          picked_up_at?: string | null
+          preparing_at?: string | null
+          ready_at?: string | null
+          restaurant_id: string
+          special_instructions?: string | null
+          status?: string
+          subtotal?: number
+          total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          delivery_address?: string | null
+          delivery_fee?: number
+          delivery_latitude?: number | null
+          delivery_longitude?: number | null
+          energy_at_order?: number | null
+          estimated_ready_at?: string | null
+          id?: string
+          mood_at_order?: string | null
+          order_number?: string
+          order_type?: string
+          payment_status?: string
+          picked_up_at?: string | null
+          preparing_at?: string | null
+          ready_at?: string | null
+          restaurant_id?: string
+          special_instructions?: string | null
+          status?: string
+          subtotal?: number
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_orders_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "food_restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      food_restaurants: {
+        Row: {
+          address: string | null
+          average_rating: number | null
+          avg_prep_time_minutes: number | null
+          business_id: string
+          city: string | null
+          country: string | null
+          cover_image: string | null
+          created_at: string
+          cuisine_type: string[]
+          delivery_available: boolean
+          delivery_fee: number
+          delivery_radius_km: number | null
+          description: string | null
+          id: string
+          is_featured: boolean
+          is_hidden_gem: boolean
+          latitude: number | null
+          logo_image: string | null
+          longitude: number | null
+          min_order_amount: number | null
+          name: string
+          opening_hours: Json | null
+          phone: string | null
+          pickup_available: boolean
+          status: string
+          tags: string[] | null
+          total_orders: number
+          total_reviews: number
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          average_rating?: number | null
+          avg_prep_time_minutes?: number | null
+          business_id: string
+          city?: string | null
+          country?: string | null
+          cover_image?: string | null
+          created_at?: string
+          cuisine_type?: string[]
+          delivery_available?: boolean
+          delivery_fee?: number
+          delivery_radius_km?: number | null
+          description?: string | null
+          id?: string
+          is_featured?: boolean
+          is_hidden_gem?: boolean
+          latitude?: number | null
+          logo_image?: string | null
+          longitude?: number | null
+          min_order_amount?: number | null
+          name: string
+          opening_hours?: Json | null
+          phone?: string | null
+          pickup_available?: boolean
+          status?: string
+          tags?: string[] | null
+          total_orders?: number
+          total_reviews?: number
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          average_rating?: number | null
+          avg_prep_time_minutes?: number | null
+          business_id?: string
+          city?: string | null
+          country?: string | null
+          cover_image?: string | null
+          created_at?: string
+          cuisine_type?: string[]
+          delivery_available?: boolean
+          delivery_fee?: number
+          delivery_radius_km?: number | null
+          description?: string | null
+          id?: string
+          is_featured?: boolean
+          is_hidden_gem?: boolean
+          latitude?: number | null
+          logo_image?: string | null
+          longitude?: number | null
+          min_order_amount?: number | null
+          name?: string
+          opening_hours?: Json | null
+          phone?: string | null
+          pickup_available?: boolean
+          status?: string
+          tags?: string[] | null
+          total_orders?: number
+          total_reviews?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_restaurants_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      food_reviews: {
+        Row: {
+          content: string | null
+          created_at: string
+          helpful_count: number
+          id: string
+          images: Json | null
+          is_verified: boolean
+          menu_item_id: string | null
+          order_id: string | null
+          owner_reply: string | null
+          rating: number
+          restaurant_id: string
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          helpful_count?: number
+          id?: string
+          images?: Json | null
+          is_verified?: boolean
+          menu_item_id?: string | null
+          order_id?: string | null
+          owner_reply?: string | null
+          rating: number
+          restaurant_id: string
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          helpful_count?: number
+          id?: string
+          images?: Json | null
+          is_verified?: boolean
+          menu_item_id?: string | null
+          order_id?: string | null
+          owner_reply?: string | null
+          rating?: number
+          restaurant_id?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_reviews_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "food_menu_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "food_reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "food_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "food_reviews_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "food_restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guest_feedback_loops: {
         Row: {
           booking_id: string | null
