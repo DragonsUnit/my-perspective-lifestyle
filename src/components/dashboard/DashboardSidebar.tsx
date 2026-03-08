@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -32,6 +32,8 @@ import {
   Shield,
   BookOpen,
   Zap,
+  Menu,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -40,6 +42,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface DashboardSidebarProps {
   onSignOut: () => void;
@@ -120,20 +124,24 @@ const accountItems: MenuItem[] = [
   { icon: Settings, label: "Settings", path: "/dashboard/settings" },
 ];
 
+/* ── Reusable link ── */
 const SidebarLink = ({
   item,
   collapsed,
   isActive,
   badgeCount,
+  onNavigate,
 }: {
   item: MenuItem;
   collapsed: boolean;
   isActive: boolean;
   badgeCount?: number;
+  onNavigate?: () => void;
 }) => {
   const content = (
     <Link
       to={item.path}
+      onClick={onNavigate}
       className={cn(
         "group flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-200 relative",
         isActive
@@ -184,16 +192,19 @@ const SidebarLink = ({
   return content;
 };
 
+/* ── Collapsible group ── */
 const CollapsibleGroup = ({
   group,
   collapsed,
   isActiveFn,
   getBadgeCount,
+  onNavigate,
 }: {
   group: MenuGroup;
   collapsed: boolean;
   isActiveFn: (path: string) => boolean;
   getBadgeCount: (path: string) => number;
+  onNavigate?: () => void;
 }) => {
   const hasActiveChild = group.items.some((item) => isActiveFn(item.path));
   const [open, setOpen] = useState(group.defaultOpen || hasActiveChild);
@@ -238,6 +249,7 @@ const CollapsibleGroup = ({
                   collapsed={collapsed}
                   isActive={isActiveFn(item.path)}
                   badgeCount={item.hasBadge ? getBadgeCount(item.path) : 0}
+                  onNavigate={onNavigate}
                 />
               </li>
             ))}
@@ -248,8 +260,190 @@ const CollapsibleGroup = ({
   );
 };
 
+/* ── Inner sidebar content (shared between desktop & mobile) ── */
+const SidebarInner = ({
+  collapsed,
+  userEmail,
+  avatarUrl,
+  fullName,
+  isActive,
+  getBadgeCount,
+  onSignOut,
+  onNavigate,
+}: {
+  collapsed: boolean;
+  userEmail?: string;
+  avatarUrl: string | null;
+  fullName: string | null;
+  isActive: (path: string) => boolean;
+  getBadgeCount: (path: string) => number;
+  onSignOut: () => void;
+  onNavigate?: () => void;
+}) => (
+  <>
+    {/* Logo */}
+    <div className="h-14 flex items-center px-4 border-b border-border/50 shrink-0">
+      <Link to="/" className="flex items-center gap-3" onClick={onNavigate}>
+        <img
+          src={import.meta.env.VITE_PUBLIC_URL ? `${import.meta.env.VITE_PUBLIC_URL}/assets/logo.png` : '/assets/logo.png'}
+          alt="Aero"
+          className="w-9 h-9 shrink-0"
+        />
+        {!collapsed && (
+          <span className="font-display font-bold text-lg text-foreground">Aero</span>
+        )}
+      </Link>
+    </div>
+
+    {/* User Info */}
+    {!collapsed && (
+      <div className="px-3 pt-3 pb-2 shrink-0">
+        <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted/50">
+          <Avatar className="w-9 h-9">
+            {avatarUrl && <AvatarImage src={avatarUrl} alt={fullName || "User"} />}
+            <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">
+              {fullName ? fullName.charAt(0).toUpperCase() : (userEmail ? userEmail.charAt(0).toUpperCase() : "U")}
+            </AvatarFallback>
+          </Avatar>
+          <div className="overflow-hidden flex-1">
+            <p className="text-sm font-semibold text-foreground truncate">
+              {fullName || userEmail || "Traveler"}
+            </p>
+            <div className="flex items-center gap-1.5">
+              <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
+              <p className="text-[11px] text-muted-foreground">Online</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {/* Scrollable Navigation */}
+    <ScrollArea className="flex-1 px-2">
+      <nav className="py-2 space-y-3">
+        {menuGroups.map((group) => (
+          <CollapsibleGroup
+            key={group.title}
+            group={group}
+            collapsed={collapsed}
+            isActiveFn={isActive}
+            getBadgeCount={getBadgeCount}
+            onNavigate={onNavigate}
+          />
+        ))}
+
+        {/* Services */}
+        <div>
+          {!collapsed ? (
+            <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest px-3 mb-1.5">
+              Services
+            </p>
+          ) : (
+            <div className="h-px bg-border/50 mx-3 my-2" />
+          )}
+          <ul className="space-y-0.5">
+            {serviceItems.map((item) => {
+              const active = isActive(item.path);
+              const link = (
+                <Link
+                  to={item.path}
+                  onClick={onNavigate}
+                  className={cn(
+                    "group flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-200",
+                    active
+                      ? `bg-gradient-to-r ${item.color} text-white shadow-md`
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  )}
+                >
+                  <div className={cn(
+                    "w-7 h-7 rounded-lg flex items-center justify-center shrink-0",
+                    active ? "bg-white/20" : `bg-gradient-to-br ${item.color}`
+                  )}>
+                    <item.icon className="w-3.5 h-3.5 text-white" />
+                  </div>
+                  {!collapsed && (
+                    <span className="text-[13px] font-medium">{item.label}</span>
+                  )}
+                </Link>
+              );
+
+              return (
+                <li key={item.path}>
+                  {collapsed ? (
+                    <Tooltip delayDuration={0}>
+                      <TooltipTrigger asChild>{link}</TooltipTrigger>
+                      <TooltipContent side="right" className="font-medium">{item.label}</TooltipContent>
+                    </Tooltip>
+                  ) : link}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        {/* Account */}
+        <div>
+          {!collapsed ? (
+            <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest px-3 mb-1.5">
+              Account
+            </p>
+          ) : (
+            <div className="h-px bg-border/50 mx-3 my-2" />
+          )}
+          <ul className="space-y-0.5">
+            {accountItems.map((item) => (
+              <li key={item.path}>
+                <SidebarLink
+                  item={item}
+                  collapsed={collapsed}
+                  isActive={isActive(item.path)}
+                  badgeCount={item.hasBadge ? getBadgeCount(item.path) : 0}
+                  onNavigate={onNavigate}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+    </ScrollArea>
+
+    {/* Bottom */}
+    <div className="p-2 border-t border-border/50 space-y-0.5 shrink-0">
+      {[
+        { icon: HelpCircle, label: "Help", onClick: () => {}, variant: "default" as const },
+        { icon: LogOut, label: "Sign Out", onClick: onSignOut, variant: "danger" as const },
+      ].map((btn) => {
+        const content = (
+          <button
+            key={btn.label}
+            onClick={btn.onClick}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2 rounded-xl w-full transition-all duration-200",
+              btn.variant === "danger"
+                ? "text-destructive hover:bg-destructive/10"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            )}
+          >
+            <btn.icon className="w-[18px] h-[18px] shrink-0" />
+            {!collapsed && <span className="text-[13px] font-medium">{btn.label}</span>}
+          </button>
+        );
+
+        return collapsed ? (
+          <Tooltip key={btn.label} delayDuration={0}>
+            <TooltipTrigger asChild>{content}</TooltipTrigger>
+            <TooltipContent side="right" className="font-medium">{btn.label}</TooltipContent>
+          </Tooltip>
+        ) : content;
+      })}
+    </div>
+  </>
+);
+
+/* ── Main exported component ── */
 export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps) => {
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [unreadNotifications] = useState(2);
   const [pendingBookings, setPendingBookings] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
@@ -257,6 +451,12 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
   const [fullName, setFullName] = useState<string | null>(null);
   const location = useLocation();
   const { user } = useAuth();
+  const isMobile = useIsMobile();
+
+  // Close mobile sheet on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -312,18 +512,62 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
     return () => { supabase.removeChannel(channel); };
   }, [user?.id]);
 
-  const isActive = (path: string) => {
+  const isActive = useCallback((path: string) => {
     if (path === "/dashboard") return location.pathname === "/dashboard";
     return location.pathname.startsWith(path);
-  };
+  }, [location.pathname]);
 
-  const getBadgeCount = (path: string) => {
+  const getBadgeCount = useCallback((path: string) => {
     if (path === "/dashboard/notifications") return unreadNotifications;
     if (path === "/dashboard/upcoming") return pendingBookings;
     if (path === "/dashboard/messages") return unreadMessages;
     return 0;
+  }, [unreadNotifications, pendingBookings, unreadMessages]);
+
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
+
+  const sharedProps = {
+    collapsed: isMobile ? false : collapsed,
+    userEmail,
+    avatarUrl,
+    fullName,
+    isActive,
+    getBadgeCount,
+    onSignOut,
+    onNavigate: isMobile ? closeMobile : undefined,
   };
 
+  /* ── Mobile: hamburger + sheet ── */
+  if (isMobile) {
+    return (
+      <>
+        {/* Floating hamburger button */}
+        <button
+          onClick={() => setMobileOpen(true)}
+          className="fixed top-3 left-3 z-50 w-10 h-10 rounded-xl bg-card border border-border shadow-lg flex items-center justify-center text-foreground hover:bg-muted transition-colors"
+          aria-label="Open menu"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent side="left" className="w-72 p-0 flex flex-col bg-card border-r border-border [&>button]:hidden">
+            {/* Close button */}
+            <button
+              onClick={closeMobile}
+              className="absolute top-3 right-3 z-10 w-8 h-8 rounded-lg bg-muted/50 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Close menu"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <SidebarInner {...sharedProps} />
+          </SheetContent>
+        </Sheet>
+      </>
+    );
+  }
+
+  /* ── Desktop: sticky aside ── */
   return (
     <TooltipProvider>
       <motion.aside
@@ -332,172 +576,7 @@ export const DashboardSidebar = ({ onSignOut, userEmail }: DashboardSidebarProps
         transition={{ duration: 0.25, ease: "easeInOut" }}
         className="h-screen sticky top-0 bg-card border-r border-border flex flex-col z-30"
       >
-        {/* Logo */}
-        <div className="h-16 flex items-center px-4 border-b border-border/50 shrink-0">
-          <Link to="/" className="flex items-center gap-3">
-            <img
-              src={import.meta.env.VITE_PUBLIC_URL ? `${import.meta.env.VITE_PUBLIC_URL}/assets/logo.png` : '/assets/logo.png'}
-              alt="Aero"
-              className="w-9 h-9 shrink-0"
-            />
-            {!collapsed && (
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="font-display font-bold text-lg text-foreground"
-              >
-                Aero
-              </motion.span>
-            )}
-          </Link>
-        </div>
-
-        {/* User Info */}
-        <AnimatePresence>
-          {!collapsed && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="px-3 pt-3 pb-2 shrink-0"
-            >
-              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted/50">
-                <Avatar className="w-9 h-9">
-                  {avatarUrl && <AvatarImage src={avatarUrl} alt={fullName || "User"} />}
-                  <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">
-                    {fullName ? fullName.charAt(0).toUpperCase() : (userEmail ? userEmail.charAt(0).toUpperCase() : "U")}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="overflow-hidden flex-1">
-                  <p className="text-sm font-semibold text-foreground truncate">
-                    {fullName || userEmail || "Traveler"}
-                  </p>
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                    <p className="text-[11px] text-muted-foreground">Online</p>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Scrollable Navigation */}
-        <ScrollArea className="flex-1 px-2">
-          <nav className="py-2 space-y-3">
-            {menuGroups.map((group) => (
-              <CollapsibleGroup
-                key={group.title}
-                group={group}
-                collapsed={collapsed}
-                isActiveFn={isActive}
-                getBadgeCount={getBadgeCount}
-              />
-            ))}
-
-            {/* Services */}
-            <div>
-              {!collapsed ? (
-                <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest px-3 mb-1.5">
-                  Services
-                </p>
-              ) : (
-                <div className="h-px bg-border/50 mx-3 my-2" />
-              )}
-              <ul className="space-y-0.5">
-                {serviceItems.map((item) => {
-                  const active = isActive(item.path);
-                  const link = (
-                    <Link
-                      to={item.path}
-                      className={cn(
-                        "group flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-200",
-                        active
-                          ? `bg-gradient-to-r ${item.color} text-white shadow-md`
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                      )}
-                    >
-                      <div className={cn(
-                        "w-7 h-7 rounded-lg flex items-center justify-center shrink-0",
-                        active ? "bg-white/20" : `bg-gradient-to-br ${item.color}`
-                      )}>
-                        <item.icon className="w-3.5 h-3.5 text-white" />
-                      </div>
-                      {!collapsed && (
-                        <span className="text-[13px] font-medium">{item.label}</span>
-                      )}
-                    </Link>
-                  );
-
-                  return (
-                    <li key={item.path}>
-                      {collapsed ? (
-                        <Tooltip delayDuration={0}>
-                          <TooltipTrigger asChild>{link}</TooltipTrigger>
-                          <TooltipContent side="right" className="font-medium">{item.label}</TooltipContent>
-                        </Tooltip>
-                      ) : link}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            {/* Account */}
-            <div>
-              {!collapsed ? (
-                <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest px-3 mb-1.5">
-                  Account
-                </p>
-              ) : (
-                <div className="h-px bg-border/50 mx-3 my-2" />
-              )}
-              <ul className="space-y-0.5">
-                {accountItems.map((item) => (
-                  <li key={item.path}>
-                    <SidebarLink
-                      item={item}
-                      collapsed={collapsed}
-                      isActive={isActive(item.path)}
-                      badgeCount={item.hasBadge ? getBadgeCount(item.path) : 0}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </nav>
-        </ScrollArea>
-
-        {/* Bottom */}
-        <div className="p-2 border-t border-border/50 space-y-0.5 shrink-0">
-          {[
-            { icon: HelpCircle, label: "Help", onClick: () => {}, variant: "default" as const },
-            { icon: LogOut, label: "Sign Out", onClick: onSignOut, variant: "danger" as const },
-          ].map((btn) => {
-            const content = (
-              <button
-                key={btn.label}
-                onClick={btn.onClick}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-xl w-full transition-all duration-200",
-                  btn.variant === "danger"
-                    ? "text-destructive hover:bg-destructive/10"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-              >
-                <btn.icon className="w-[18px] h-[18px] shrink-0" />
-                {!collapsed && <span className="text-[13px] font-medium">{btn.label}</span>}
-              </button>
-            );
-
-            return collapsed ? (
-              <Tooltip key={btn.label} delayDuration={0}>
-                <TooltipTrigger asChild>{content}</TooltipTrigger>
-                <TooltipContent side="right" className="font-medium">{btn.label}</TooltipContent>
-              </Tooltip>
-            ) : content;
-          })}
-        </div>
+        <SidebarInner {...sharedProps} />
 
         {/* Collapse Toggle */}
         <button
