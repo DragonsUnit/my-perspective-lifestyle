@@ -106,6 +106,7 @@ const menuGroups: MenuGroup[] = [
       { icon: Map, label: "Travel Map", path: "/dashboard/map", isNew: true },
       { icon: CalendarDays, label: "Event Radar", path: "/dashboard/events", isNew: true },
       { icon: BookOpen, label: "Memory Keeper", path: "/dashboard/memories", isNew: true },
+      { icon: Sparkles, label: "AR Experience", path: "/dashboard/ar", isNew: true },
     ],
   },
 ];

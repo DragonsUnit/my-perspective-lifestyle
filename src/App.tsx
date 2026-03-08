@@ -129,6 +129,7 @@ const App = () => (
               <Route path="companion-alerts" element={<CompanionAlerts />} />
               <Route path="memories" element={<MemoryKeeper />} />
               <Route path="privacy" element={<PrivacyDashboard />} />
+              <Route path="ar" element={<ARExperience />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
