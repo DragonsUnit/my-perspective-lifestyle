@@ -10,7 +10,8 @@ import {
 import { format, differenceInDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import { CompanionChatPanel } from "@/components/companion/CompanionChatPanel";
+import logo from "@/assets/logo.png";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { RecentBookings } from "@/components/dashboard/RecentBookings";
 import { QuickActions } from "@/components/dashboard/QuickActions";
