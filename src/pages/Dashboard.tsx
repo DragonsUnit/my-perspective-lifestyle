@@ -742,6 +742,20 @@ const Dashboard = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <CompanionChatPanel isOpen={companionOpen} onToggle={() => setCompanionOpen(false)} />
+
+      {/* Mobile FAB */}
+      {!companionOpen && (
+        <motion.button
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          onClick={() => setCompanionOpen(true)}
+          className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-xl shadow-primary/30"
+        >
+          <img src={logo} alt="Aero" className="w-8 h-8 rounded-full" />
+          <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-secondary animate-pulse" />
+        </motion.button>
+      )}
     </div>
   );
 };
