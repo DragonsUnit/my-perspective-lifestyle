@@ -420,7 +420,3 @@ export default function CompanionAlerts() {
     </div>
   );
 }
-
-function Settings2Icon(props: React.SVGProps<SVGSVGElement>) {
-  return <AlertTriangle {...props as any} />;
-}
