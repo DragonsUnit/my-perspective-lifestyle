@@ -71,3 +71,12 @@ verify_jwt = false
 
 [functions.ai-snap-discover]
 verify_jwt = false
+
+[functions.ai-currency-converter]
+verify_jwt = false
+
+[functions.ai-document-scanner]
+verify_jwt = false
+
+[functions.ai-packing-assistant]
+verify_jwt = false

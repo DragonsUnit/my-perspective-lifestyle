@@ -35,6 +35,10 @@ import {
   Menu,
   X,
   Music,
+  DollarSign,
+  FileText,
+  Share2,
+  Luggage,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -109,6 +113,16 @@ const menuGroups: MenuGroup[] = [
       { icon: BookOpen, label: "Memory Keeper", path: "/dashboard/memories", isNew: true },
       { icon: Sparkles, label: "AR Experience", path: "/dashboard/ar", isNew: true },
       { icon: Music, label: "Soundscapes", path: "/dashboard/soundscapes", isNew: true },
+    ],
+  },
+  {
+    title: "Travel Tools",
+    defaultOpen: false,
+    items: [
+      { icon: DollarSign, label: "Currency", path: "/dashboard/currency", isNew: true },
+      { icon: FileText, label: "Document Vault", path: "/dashboard/documents", isNew: true },
+      { icon: Share2, label: "Trip Sharing", path: "/dashboard/social", isNew: true },
+      { icon: Luggage, label: "Packing AI", path: "/dashboard/packing", isNew: true },
     ],
   },
 ];

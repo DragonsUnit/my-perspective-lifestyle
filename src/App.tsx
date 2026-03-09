@@ -53,6 +53,10 @@ import PrivacyDashboard from "./pages/dashboard/PrivacyDashboard";
 import ARExperience from "./pages/dashboard/ARExperience";
 import SnapDiscover from "./pages/dashboard/SnapDiscover";
 import Soundscapes from "./pages/dashboard/Soundscapes";
+import CurrencyConverter from "./pages/dashboard/CurrencyConverter";
+import DocumentVault from "./pages/dashboard/DocumentVault";
+import SocialTripSharing from "./pages/dashboard/SocialTripSharing";
+import PackingAssistant from "./pages/dashboard/PackingAssistant";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
@@ -190,6 +194,10 @@ const App = () => (
               <Route path="ar" element={<ARExperience />} />
               <Route path="snap-discover" element={<SnapDiscover />} />
               <Route path="soundscapes" element={<Soundscapes />} />
+              <Route path="currency" element={<CurrencyConverter />} />
+              <Route path="documents" element={<DocumentVault />} />
+              <Route path="social" element={<SocialTripSharing />} />
+              <Route path="packing" element={<PackingAssistant />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
