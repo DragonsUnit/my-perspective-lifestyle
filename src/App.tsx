@@ -194,6 +194,10 @@ const App = () => (
               <Route path="ar" element={<ARExperience />} />
               <Route path="snap-discover" element={<SnapDiscover />} />
               <Route path="soundscapes" element={<Soundscapes />} />
+              <Route path="currency" element={<CurrencyConverter />} />
+              <Route path="documents" element={<DocumentVault />} />
+              <Route path="social" element={<SocialTripSharing />} />
+              <Route path="packing" element={<PackingAssistant />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
