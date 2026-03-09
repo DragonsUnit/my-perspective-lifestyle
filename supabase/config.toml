@@ -68,3 +68,6 @@ verify_jwt = false
 
 [functions.ride-service]
 verify_jwt = false
+
+[functions.ai-snap-discover]
+verify_jwt = false

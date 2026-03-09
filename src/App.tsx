@@ -51,6 +51,7 @@ import CompanionAlerts from "./pages/dashboard/CompanionAlerts";
 import MemoryKeeper from "./pages/dashboard/MemoryKeeper";
 import PrivacyDashboard from "./pages/dashboard/PrivacyDashboard";
 import ARExperience from "./pages/dashboard/ARExperience";
+import SnapDiscover from "./pages/dashboard/SnapDiscover";
 import Soundscapes from "./pages/dashboard/Soundscapes";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
@@ -187,6 +188,7 @@ const App = () => (
               <Route path="memories" element={<MemoryKeeper />} />
               <Route path="privacy" element={<PrivacyDashboard />} />
               <Route path="ar" element={<ARExperience />} />
+              <Route path="snap-discover" element={<SnapDiscover />} />
               <Route path="soundscapes" element={<Soundscapes />} />
             </Route>
             {/* Business Portal Routes */}
