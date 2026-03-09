@@ -35,6 +35,10 @@ import {
   Menu,
   X,
   Music,
+  DollarSign,
+  FileText,
+  Share2,
+  Luggage,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
