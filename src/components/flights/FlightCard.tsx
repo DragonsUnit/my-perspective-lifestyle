@@ -136,9 +136,9 @@ export default function FlightCard({ flight, index, isSelected, onSelect, origin
 
               {/* Amenity icons */}
               <div className="flex gap-2 justify-end text-muted-foreground/60">
-                {flight.wifi && <Wifi className="w-3.5 h-3.5" title="Wi-Fi" />}
-                {flight.meal && <UtensilsCrossed className="w-3.5 h-3.5" title="Meal included" />}
-                {flight.legroom && <Armchair className="w-3.5 h-3.5" title={flight.legroom} />}
+                {flight.wifi && <Wifi className="w-3.5 h-3.5" />}
+                {flight.meal && <UtensilsCrossed className="w-3.5 h-3.5" />}
+                {flight.legroom && <Armchair className="w-3.5 h-3.5" />}
               </div>
 
               <div className="flex gap-1 justify-end flex-wrap">
