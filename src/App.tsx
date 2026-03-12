@@ -90,6 +90,8 @@ import DeliveryTracking from "./pages/food/DeliveryTracking";
 // Hotels
 import HotelsHub from "./pages/hotels/HotelsHub";
 import HotelDetail from "./pages/hotels/HotelDetail";
+import HotelBookingTracker from "./pages/hotels/HotelBookingTracker";
+import MyHotelBookings from "./pages/hotels/MyHotelBookings";
 // Rides
 import RidesPage from "./pages/rides/RidesPage";
 // Rider Portal
