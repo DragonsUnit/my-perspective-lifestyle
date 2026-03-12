@@ -90,6 +90,8 @@ import DeliveryTracking from "./pages/food/DeliveryTracking";
 // Hotels
 import HotelsHub from "./pages/hotels/HotelsHub";
 import HotelDetail from "./pages/hotels/HotelDetail";
+import HotelBookingTracker from "./pages/hotels/HotelBookingTracker";
+import MyHotelBookings from "./pages/hotels/MyHotelBookings";
 // Rides
 import RidesPage from "./pages/rides/RidesPage";
 // Rider Portal
@@ -149,6 +151,8 @@ const App = () => (
             {/* Hotels */}
             <Route path="/hotels" element={<HotelsHub />} />
             <Route path="/hotels/:id" element={<HotelDetail />} />
+            <Route path="/hotels/bookings" element={<MyHotelBookings />} />
+            <Route path="/hotels/booking/:bookingId" element={<HotelBookingTracker />} />
             {/* Rides */}
             <Route path="/rides" element={<RidesPage />} />
             {/* Food Platform */}
