@@ -113,7 +113,7 @@ export default function HotelDetail() {
     const pricePerNight = room.computed_price || room.base_price_per_night;
     const total = pricePerNight * nights;
 
-    const { error } = await supabase.from("hotel_bookings").insert({
+    const { data: bookingData, error } = await supabase.from("hotel_bookings").insert({
       hotel_id: id,
       room_id: selectedRoom,
       user_id: user.id,
@@ -130,13 +130,16 @@ export default function HotelDetail() {
       status: "confirmed",
       payment_status: "pending",
       booking_reference: "temp",
-    });
+    }).select().single();
 
     setBooking(false);
     if (error) {
       toast({ title: "Booking failed", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "🎉 Booking Confirmed!", description: `${nights} nights at ${hotel.name}` });
+      if (bookingData?.id) {
+        navigate(`/hotels/booking/${bookingData.id}`);
+      }
     }
   };
 
