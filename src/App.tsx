@@ -151,6 +151,8 @@ const App = () => (
             {/* Hotels */}
             <Route path="/hotels" element={<HotelsHub />} />
             <Route path="/hotels/:id" element={<HotelDetail />} />
+            <Route path="/hotels/bookings" element={<MyHotelBookings />} />
+            <Route path="/hotels/booking/:bookingId" element={<HotelBookingTracker />} />
             {/* Rides */}
             <Route path="/rides" element={<RidesPage />} />
             {/* Food Platform */}
