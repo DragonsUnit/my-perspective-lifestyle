@@ -203,6 +203,7 @@ const App = () => (
               <Route path="documents" element={<DocumentVault />} />
               <Route path="social" element={<SocialTripSharing />} />
               <Route path="packing" element={<PackingAssistant />} />
+              <Route path="command-center" element={<CommandCenter />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />

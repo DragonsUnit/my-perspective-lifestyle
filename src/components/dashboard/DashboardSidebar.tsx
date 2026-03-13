@@ -39,6 +39,7 @@ import {
   FileText,
   Share2,
   Luggage,
+  Terminal,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
