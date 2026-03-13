@@ -39,6 +39,7 @@ import {
   FileText,
   Share2,
   Luggage,
+  Terminal,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -75,6 +76,7 @@ const menuGroups: MenuGroup[] = [
     defaultOpen: true,
     items: [
       { icon: LayoutDashboard, label: "Overview", path: "/dashboard" },
+      { icon: Terminal, label: "Command Center", path: "/dashboard/command-center", isNew: true },
       { icon: Sparkles, label: "AI Trip Planner", path: "/dashboard/ai-planner", isNew: true },
       { icon: Plane, label: "My Trips", path: "/dashboard/trips" },
       { icon: Calendar, label: "Upcoming", path: "/dashboard/upcoming", hasBadge: true },

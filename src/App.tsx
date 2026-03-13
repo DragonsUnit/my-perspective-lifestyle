@@ -57,6 +57,7 @@ import CurrencyConverter from "./pages/dashboard/CurrencyConverter";
 import DocumentVault from "./pages/dashboard/DocumentVault";
 import SocialTripSharing from "./pages/dashboard/SocialTripSharing";
 import PackingAssistant from "./pages/dashboard/PackingAssistant";
+import CommandCenter from "./pages/dashboard/CommandCenter";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
@@ -202,6 +203,7 @@ const App = () => (
               <Route path="documents" element={<DocumentVault />} />
               <Route path="social" element={<SocialTripSharing />} />
               <Route path="packing" element={<PackingAssistant />} />
+              <Route path="command-center" element={<CommandCenter />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />

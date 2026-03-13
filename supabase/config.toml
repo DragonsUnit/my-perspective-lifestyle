@@ -80,3 +80,6 @@ verify_jwt = false
 
 [functions.ai-packing-assistant]
 verify_jwt = false
+
+[functions.ai-command-center]
+verify_jwt = false
