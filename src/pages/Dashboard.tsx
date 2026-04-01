@@ -354,38 +354,47 @@ const Dashboard = () => {
               initial={{ opacity: 0, y: 20 }} 
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="bg-gradient-to-br from-primary/10 via-accent/5 to-secondary/10 border border-border rounded-2xl p-6"
+              className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-accent/5 to-secondary/10 border border-border rounded-2xl p-6"
             >
-              <div className="flex items-center gap-2 mb-6">
-                <Sparkles className="w-5 h-5 text-primary" />
-                <h3 className="font-display font-bold text-lg text-foreground">Travel Insights</h3>
+              {/* Mini 3D Globe Background */}
+              <div className="absolute inset-0 opacity-30 pointer-events-none">
+                <Suspense fallback={null}>
+                  <AnimatedGlobe3D />
+                </Suspense>
               </div>
-              <div className="space-y-4">
-                <div className="flex items-center gap-4 p-3 bg-background/60 rounded-xl">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <Globe className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-foreground">{uniqueDestinations}</p>
-                    <p className="text-xs text-muted-foreground">Destinations Explored</p>
-                  </div>
+              
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-6">
+                  <Sparkles className="w-5 h-5 text-primary" />
+                  <h3 className="font-display font-bold text-lg text-foreground">Travel Insights</h3>
                 </div>
-                <div className="flex items-center gap-4 p-3 bg-background/60 rounded-xl">
-                  <div className="p-2 bg-accent/20 rounded-lg">
-                    <DollarSign className="w-5 h-5 text-accent-foreground" />
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4 p-3 bg-background/60 backdrop-blur-sm rounded-xl">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Globe className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold text-foreground">{uniqueDestinations}</p>
+                      <p className="text-xs text-muted-foreground">Destinations Explored</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-2xl font-bold text-foreground">${avgTripCost.toLocaleString()}</p>
-                    <p className="text-xs text-muted-foreground">Avg. Trip Cost</p>
+                  <div className="flex items-center gap-4 p-3 bg-background/60 backdrop-blur-sm rounded-xl">
+                    <div className="p-2 bg-accent/20 rounded-lg">
+                      <DollarSign className="w-5 h-5 text-accent-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold text-foreground">${avgTripCost.toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground">Avg. Trip Cost</p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-4 p-3 bg-background/60 rounded-xl">
-                  <div className="p-2 bg-secondary/20 rounded-lg">
-                    <Award className="w-5 h-5 text-secondary-foreground" />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-foreground">Explorer</p>
-                    <p className="text-xs text-muted-foreground">Traveler Level</p>
+                  <div className="flex items-center gap-4 p-3 bg-background/60 backdrop-blur-sm rounded-xl">
+                    <div className="p-2 bg-secondary/20 rounded-lg">
+                      <Award className="w-5 h-5 text-secondary-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold text-foreground">Explorer</p>
+                      <p className="text-xs text-muted-foreground">Traveler Level</p>
+                    </div>
                   </div>
                 </div>
               </div>
