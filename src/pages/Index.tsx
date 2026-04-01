@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import HeroScene3D from "@/components/3d/HeroScene3D";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },

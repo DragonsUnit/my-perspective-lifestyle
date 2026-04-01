@@ -21,6 +21,8 @@ import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { cn } from "@/lib/utils";
+import { Suspense, lazy } from "react";
+const AnimatedGlobe3D = lazy(() => import("@/components/3d/AnimatedGlobe3D"));
 import {
   AlertDialog,
   AlertDialogAction,
