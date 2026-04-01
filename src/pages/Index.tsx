@@ -575,6 +575,9 @@ const Index = () => {
 
       {/* ═══════════════ HERO SECTION ═══════════════ */}
       <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* 3D Animated Background */}
+        <HeroScene3D variant="hero" />
+        
         {/* Rotating Background Images */}
         <AnimatePresence mode="wait">
           <motion.div
@@ -588,7 +591,7 @@ const Index = () => {
             <img
               src={heroScenes[currentScene].image}
               alt={heroScenes[currentScene].label}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover opacity-60"
               loading="eager"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/30" />
