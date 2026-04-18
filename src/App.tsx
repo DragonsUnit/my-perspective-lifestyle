@@ -58,6 +58,7 @@ import DocumentVault from "./pages/dashboard/DocumentVault";
 import SocialTripSharing from "./pages/dashboard/SocialTripSharing";
 import PackingAssistant from "./pages/dashboard/PackingAssistant";
 import CommandCenter from "./pages/dashboard/CommandCenter";
+import FlightTracker from "./pages/dashboard/FlightTracker";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
@@ -204,6 +205,7 @@ const App = () => (
               <Route path="social" element={<SocialTripSharing />} />
               <Route path="packing" element={<PackingAssistant />} />
               <Route path="command-center" element={<CommandCenter />} />
+              <Route path="flight-tracker" element={<FlightTracker />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
