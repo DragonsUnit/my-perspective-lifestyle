@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { useMapboxToken } from "@/hooks/useMapbox";
 
 interface FlightState {
   icao24: string;
@@ -28,21 +28,12 @@ export default function FlightTracker() {
   const [loading, setLoading] = useState(false);
   const [flights, setFlights] = useState<FlightState[]>([]);
   const [selected, setSelected] = useState<FlightState | null>(null);
-  const [mapboxToken, setMapboxToken] = useState<string>("");
+  const { token: mapboxToken } = useMapboxToken();
   const [autoRefresh, setAutoRefresh] = useState(true);
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const markers = useRef<any[]>([]);
   const { toast } = useToast();
-
-  // Fetch mapbox token
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase.functions.invoke("get-weather", { body: { _config: "mapbox" } }).catch(() => ({ data: null }));
-      // Fallback: try direct env-based public token via edge or skip map
-      if (data?.mapboxToken) setMapboxToken(data.mapboxToken);
-    })();
-  }, []);
 
   const fetchFlights = async (query?: string) => {
     setLoading(true);
