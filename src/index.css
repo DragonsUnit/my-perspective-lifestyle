@@ -14,34 +14,41 @@
     --popover: 40 30% 98%;
     --popover-foreground: 195 40% 12%;
 
-    /* Primary: Deep Teal */
-    --primary: 185 70% 30%;
+    /* Primary: Vibrant Violet */
+    --primary: 270 85% 55%;
     --primary-foreground: 40 30% 98%;
 
-    /* Secondary: Sunset Orange */
-    --secondary: 24 92% 58%;
+    /* Secondary: Electric Pink */
+    --secondary: 330 90% 60%;
     --secondary-foreground: 40 30% 98%;
 
     --muted: 40 20% 92%;
     --muted-foreground: 195 15% 42%;
 
-    /* Accent: Warm Coral */
-    --accent: 16 80% 52%;
-    --accent-foreground: 40 30% 98%;
+    /* Accent: Cyan Burst */
+    --accent: 190 95% 50%;
+    --accent-foreground: 200 35% 6%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 40 30% 98%;
 
     --border: 40 20% 88%;
     --input: 40 20% 88%;
-    --ring: 185 70% 30%;
+    --ring: 270 85% 55%;
 
     --radius: 1rem;
 
-    /* Custom Tokens */
-    --glow-primary: 185 70% 30%;
-    --glow-secondary: 24 92% 58%;
+    /* Custom Tokens - rainbow */
+    --glow-primary: 270 85% 55%;
+    --glow-secondary: 330 90% 60%;
     --surface-glass: 40 30% 100%;
+    --rainbow-1: 0 90% 60%;
+    --rainbow-2: 35 95% 55%;
+    --rainbow-3: 50 95% 55%;
+    --rainbow-4: 140 75% 45%;
+    --rainbow-5: 190 95% 50%;
+    --rainbow-6: 270 85% 55%;
+    --rainbow-7: 330 90% 60%;
   }
 
   .dark {
@@ -55,19 +62,19 @@
     --popover: 200 35% 6%;
     --popover-foreground: 40 30% 95%;
 
-    /* Primary: Vibrant Teal */
-    --primary: 185 65% 45%;
+    /* Primary: Neon Violet */
+    --primary: 275 95% 65%;
     --primary-foreground: 200 35% 6%;
 
-    /* Secondary: Bright Sunset */
-    --secondary: 24 90% 60%;
+    /* Secondary: Hot Pink */
+    --secondary: 330 95% 65%;
     --secondary-foreground: 200 35% 6%;
 
     --muted: 200 20% 15%;
     --muted-foreground: 40 15% 60%;
 
-    /* Accent: Warm Coral */
-    --accent: 16 75% 58%;
+    /* Accent: Electric Cyan */
+    --accent: 190 100% 55%;
     --accent-foreground: 200 35% 6%;
 
     --destructive: 0 62% 50%;
@@ -75,11 +82,18 @@
 
     --border: 200 20% 18%;
     --input: 200 20% 18%;
-    --ring: 185 65% 45%;
+    --ring: 275 95% 65%;
 
-    --glow-primary: 185 65% 45%;
-    --glow-secondary: 24 90% 60%;
+    --glow-primary: 275 95% 65%;
+    --glow-secondary: 330 95% 65%;
     --surface-glass: 200 25% 12%;
+    --rainbow-1: 0 95% 65%;
+    --rainbow-2: 35 100% 60%;
+    --rainbow-3: 50 100% 60%;
+    --rainbow-4: 140 80% 55%;
+    --rainbow-5: 190 100% 55%;
+    --rainbow-6: 275 95% 65%;
+    --rainbow-7: 330 95% 65%;
   }
 }
 
@@ -114,7 +128,42 @@
 
   /* Gradients */
   .gradient-hero {
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 50%, hsl(var(--secondary)) 100%);
+    background: linear-gradient(
+      135deg,
+      hsl(var(--rainbow-1)) 0%,
+      hsl(var(--rainbow-2)) 18%,
+      hsl(var(--rainbow-3)) 32%,
+      hsl(var(--rainbow-4)) 48%,
+      hsl(var(--rainbow-5)) 65%,
+      hsl(var(--rainbow-6)) 82%,
+      hsl(var(--rainbow-7)) 100%
+    );
+  }
+
+  .gradient-rainbow {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--rainbow-1)),
+      hsl(var(--rainbow-2)),
+      hsl(var(--rainbow-3)),
+      hsl(var(--rainbow-4)),
+      hsl(var(--rainbow-5)),
+      hsl(var(--rainbow-6)),
+      hsl(var(--rainbow-7))
+    );
+  }
+
+  .text-rainbow {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--rainbow-1)),
+      hsl(var(--rainbow-3)),
+      hsl(var(--rainbow-4)),
+      hsl(var(--rainbow-5)),
+      hsl(var(--rainbow-6)),
+      hsl(var(--rainbow-7))
+    );
   }
 
   .gradient-primary {
@@ -137,7 +186,13 @@
   /* Text Gradient */
   .text-gradient {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 40%, hsl(var(--secondary)) 100%);
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--rainbow-6)) 0%,
+      hsl(var(--rainbow-5)) 35%,
+      hsl(var(--rainbow-4)) 60%,
+      hsl(var(--rainbow-2)) 100%
+    );
   }
 
   .text-gradient-warm {

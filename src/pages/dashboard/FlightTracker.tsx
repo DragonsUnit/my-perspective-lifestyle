@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useMapboxToken } from "@/hooks/useMapbox";
+import { supabase } from "@/integrations/supabase/client";
 
 interface FlightState {
   icao24: string;
@@ -38,12 +39,11 @@ export default function FlightTracker() {
   const fetchFlights = async (query?: string) => {
     setLoading(true);
     try {
-      // OpenSky Network public API - no auth required
-      const url = "https://opensky-network.org/api/states/all";
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("Failed to fetch live flights");
-      const json = await res.json();
-      const states: any[] = json.states || [];
+      // Call our edge function (uses authenticated OpenSky OAuth2, avoids CORS)
+      const { data: json, error } = await supabase.functions.invoke("opensky-flights");
+      if (error) throw error;
+      if (json?.error) throw new Error(json.error);
+      const states: any[] = json?.states || [];
       let parsed: FlightState[] = states.slice(0, 500).map((s) => ({
         icao24: s[0],
         callsign: (s[1] || "").trim(),
