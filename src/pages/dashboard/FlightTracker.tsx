@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useMapboxToken } from "@/hooks/useMapbox";
 import { supabase } from "@/integrations/supabase/client";
+import TravelPlaylists from "@/components/spotify/TravelPlaylists";
 
 interface FlightState {
   icao24: string;
@@ -254,6 +255,10 @@ export default function FlightTracker() {
             </div>
           )}
         </Card>
+      </div>
+
+      <div className="mt-6">
+        <TravelPlaylists />
       </div>
     </div>
   );
