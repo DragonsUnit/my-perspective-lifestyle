@@ -41,6 +41,7 @@ import {
   Luggage,
   Terminal,
   Navigation,
+  Wifi,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -127,6 +128,7 @@ const menuGroups: MenuGroup[] = [
       { icon: FileText, label: "Document Vault", path: "/dashboard/documents", isNew: true },
       { icon: Share2, label: "Trip Sharing", path: "/dashboard/social", isNew: true },
       { icon: Luggage, label: "Packing AI", path: "/dashboard/packing", isNew: true },
+      { icon: Wifi, label: "eSIM & VPN", path: "/dashboard/connectivity", isNew: true },
     ],
   },
 ];
