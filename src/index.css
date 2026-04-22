@@ -489,3 +489,14 @@
     transition: opacity 0.3s ease-in, transform 0.3s ease-in;
   }
 }
+
+/* Slim native scrollbar — Three.js scrollbar is the visual layer */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+  }
+  html {
+    scrollbar-width: none;
+  }
+}

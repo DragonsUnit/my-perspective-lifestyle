@@ -120,6 +120,7 @@ import AdminSafety from "./pages/admin/AdminSafety";
 import AdminFeatures from "./pages/admin/AdminFeatures";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminLocationTracker from "./pages/admin/AdminLocationTracker";
+import { ThreeScrollbar } from "./components/ThreeScrollbar";
 
 const queryClient = new QueryClient();
 
@@ -129,6 +130,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <ThreeScrollbar />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
