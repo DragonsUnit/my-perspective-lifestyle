@@ -31,15 +31,15 @@ const ScrollOrb = ({ progress }: { progress: number }) => {
       {/* Outer glow */}
       <mesh ref={glowRef}>
         <sphereGeometry args={[0.35, 32, 32]} />
-        <meshBasicMaterial color="#a78bfa" transparent opacity={0.15} />
+        <meshBasicMaterial color="#f97316" transparent opacity={0.18} />
       </mesh>
       {/* Core orb */}
       <mesh ref={meshRef}>
         <icosahedronGeometry args={[0.3, 1]} />
         <meshStandardMaterial
-          color="#8b5cf6"
-          emissive="#8b5cf6"
-          emissiveIntensity={1.5}
+          color="#14b8a6"
+          emissive="#f97316"
+          emissiveIntensity={1.2}
           roughness={0.2}
           metalness={0.8}
         />
@@ -90,7 +90,7 @@ const ParticleTrail = ({ progress }: { progress: number }) => {
       </bufferGeometry>
       <pointsMaterial
         size={0.06}
-        color="#c4b5fd"
+        color="#5eead4"
         transparent
         opacity={0.7}
         sizeAttenuation
@@ -111,7 +111,7 @@ const TrackLine = ({ progress }: { progress: number }) => {
   return (
     <mesh ref={ref}>
       <cylinderGeometry args={[0.02, 0.02, 9, 8]} />
-      <meshBasicMaterial color="#8b5cf6" transparent opacity={0.2} />
+      <meshBasicMaterial color="#14b8a6" transparent opacity={0.2} />
     </mesh>
   );
 };
@@ -164,7 +164,7 @@ export const ThreeScrollbar = () => {
         style={{ background: "transparent" }}
       >
         <ambientLight intensity={0.4} />
-        <pointLight position={[2, 0, 3]} intensity={1.5} color="#a78bfa" />
+        <pointLight position={[2, 0, 3]} intensity={1.5} color="#f97316" />
         <TrackLine progress={progress} />
         <ParticleTrail progress={progress} />
         <ScrollOrb progress={progress} />
