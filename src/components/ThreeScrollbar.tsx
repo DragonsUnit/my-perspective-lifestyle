@@ -120,7 +120,7 @@ const TrackLine = ({ progress }: { progress: number }) => {
 export const ThreeScrollbar = () => {
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
-  const hideTimeout = useRef<NodeJS.Timeout>();
+  const hideTimeout = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
     const onScroll = () => {
