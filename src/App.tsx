@@ -213,7 +213,6 @@ const App = () => (
               <Route path="connectivity" element={<Connectivity />} />
             </Route>
             <Route path="/wanderfeed" element={<TravelFeed />} />
-            </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
             <Route path="/business" element={<BusinessLayout />}>
