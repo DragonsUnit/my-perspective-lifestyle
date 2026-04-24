@@ -79,7 +79,7 @@ const menuGroups: MenuGroup[] = [
     defaultOpen: true,
     items: [
       { icon: LayoutDashboard, label: "Overview", path: "/dashboard" },
-      { icon: Camera, label: "Wanderfeed", path: "/dashboard/feed", isNew: true },
+      { icon: Camera, label: "Wanderfeed", path: "/wanderfeed", isNew: true },
       { icon: Terminal, label: "Command Center", path: "/dashboard/command-center", isNew: true },
       { icon: Sparkles, label: "AI Trip Planner", path: "/dashboard/ai-planner", isNew: true },
       { icon: Plane, label: "My Trips", path: "/dashboard/trips" },
