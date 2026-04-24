@@ -60,6 +60,7 @@ import PackingAssistant from "./pages/dashboard/PackingAssistant";
 import CommandCenter from "./pages/dashboard/CommandCenter";
 import FlightTracker from "./pages/dashboard/FlightTracker";
 import Connectivity from "./pages/dashboard/Connectivity";
+import TravelFeed from "./pages/dashboard/TravelFeed";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
@@ -210,6 +211,7 @@ const App = () => (
               <Route path="command-center" element={<CommandCenter />} />
               <Route path="flight-tracker" element={<FlightTracker />} />
               <Route path="connectivity" element={<Connectivity />} />
+              <Route path="feed" element={<TravelFeed />} />
             </Route>
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
