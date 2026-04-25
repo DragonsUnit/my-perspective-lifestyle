@@ -67,15 +67,26 @@ const Wanderfeed = () => {
           </div>
 
           <nav className="hidden md:flex items-center gap-1">
-            <Button variant="ghost" size="sm" className="rounded-full text-xs">
-              <Globe2 className="w-3.5 h-3.5 mr-1.5" /> Explore
-            </Button>
-            <Button variant="ghost" size="sm" className="rounded-full text-xs">
-              Following
-            </Button>
-            <Button variant="ghost" size="sm" className="rounded-full text-xs">
-              Saved
-            </Button>
+            {FILTERS.map((f) => {
+              const Icon = f.icon;
+              const active = filter === f.id;
+              return (
+                <Button
+                  key={f.id}
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setFilter(f.id)}
+                  className={cn(
+                    "rounded-full text-xs transition-all",
+                    active
+                      ? "bg-gradient-to-r from-primary/15 to-accent/15 text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Icon className="w-3.5 h-3.5 mr-1.5" /> {f.label}
+                </Button>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2">
