@@ -61,6 +61,7 @@ import CommandCenter from "./pages/dashboard/CommandCenter";
 import FlightTracker from "./pages/dashboard/FlightTracker";
 import Connectivity from "./pages/dashboard/Connectivity";
 import TravelFeed from "./pages/dashboard/TravelFeed";
+import Wanderfeed from "./pages/Wanderfeed";
 // Business Portal
 import BusinessAuth from "./pages/business/BusinessAuth";
 import BusinessLayout from "./pages/business/BusinessLayout";
@@ -212,7 +213,7 @@ const App = () => (
               <Route path="flight-tracker" element={<FlightTracker />} />
               <Route path="connectivity" element={<Connectivity />} />
             </Route>
-            <Route path="/wanderfeed" element={<TravelFeed />} />
+            <Route path="/wanderfeed" element={<Wanderfeed />} />
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
             <Route path="/business" element={<BusinessLayout />}>

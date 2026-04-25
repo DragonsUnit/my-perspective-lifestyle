@@ -339,7 +339,7 @@ const TravelFeed = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-2 md:px-0">
+    <div className="w-full">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
