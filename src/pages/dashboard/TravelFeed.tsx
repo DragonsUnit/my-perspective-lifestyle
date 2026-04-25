@@ -104,7 +104,13 @@ const timeAgo = (iso: string) => {
   return `${Math.floor(diff / 86400)}d`;
 };
 
-const TravelFeed = () => {
+export type FeedFilter = "trending" | "following" | "saved";
+
+interface TravelFeedProps {
+  filter?: FeedFilter;
+}
+
+const TravelFeed = ({ filter }: TravelFeedProps = {}) => {
   const { user, loading: authLoading } = useAuth();
   const [profile, setProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const [userPosts, setUserPosts] = useState<Post[]>([]);
