@@ -1,10 +1,20 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft, Compass, Sparkles, Bell, Globe2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, Compass, Sparkles, Bell, Globe2, TrendingUp, Users, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import TravelFeed from "./dashboard/TravelFeed";
+import { cn } from "@/lib/utils";
+import TravelFeed, { type FeedFilter } from "./dashboard/TravelFeed";
+
+const FILTERS: { id: FeedFilter; label: string; icon: typeof TrendingUp; hint: string }[] = [
+  { id: "trending", label: "Trending", icon: TrendingUp, hint: "Most loved moments right now" },
+  { id: "following", label: "Following", icon: Users, hint: "Posts from your travel circle" },
+  { id: "saved", label: "Saved", icon: Bookmark, hint: "Moments you bookmarked" },
+];
 
 const Wanderfeed = () => {
+  const [filter, setFilter] = useState<FeedFilter>("trending");
+  const activeHint = FILTERS.find((f) => f.id === filter)?.hint ?? "";
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       {/* Ambient background */}
@@ -57,15 +67,26 @@ const Wanderfeed = () => {
           </div>
 
           <nav className="hidden md:flex items-center gap-1">
-            <Button variant="ghost" size="sm" className="rounded-full text-xs">
-              <Globe2 className="w-3.5 h-3.5 mr-1.5" /> Explore
-            </Button>
-            <Button variant="ghost" size="sm" className="rounded-full text-xs">
-              Following
-            </Button>
-            <Button variant="ghost" size="sm" className="rounded-full text-xs">
-              Saved
-            </Button>
+            {FILTERS.map((f) => {
+              const Icon = f.icon;
+              const active = filter === f.id;
+              return (
+                <Button
+                  key={f.id}
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setFilter(f.id)}
+                  className={cn(
+                    "rounded-full text-xs transition-all",
+                    active
+                      ? "bg-gradient-to-r from-primary/15 to-accent/15 text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Icon className="w-3.5 h-3.5 mr-1.5" /> {f.label}
+                </Button>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2">
@@ -84,14 +105,70 @@ const Wanderfeed = () => {
 
       {/* Centered full-height feed */}
       <main className="relative">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-10">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 pt-4 md:pt-6">
+          {/* Explore filters bar */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.35 }}
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5"
           >
-            <TravelFeed />
+            <div className="flex items-center gap-2 overflow-x-auto -mx-1 px-1 pb-1 scrollbar-none">
+              {FILTERS.map((f) => {
+                const Icon = f.icon;
+                const active = filter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setFilter(f.id)}
+                    aria-pressed={active}
+                    className={cn(
+                      "group relative inline-flex items-center gap-2 rounded-full px-4 h-10 text-sm font-medium whitespace-nowrap transition-all border",
+                      active
+                        ? "bg-gradient-to-r from-primary to-accent text-primary-foreground border-transparent shadow-lg shadow-primary/25"
+                        : "bg-background/60 backdrop-blur-sm text-foreground border-border/60 hover:border-primary/40 hover:bg-background"
+                    )}
+                  >
+                    <Icon className={cn("w-4 h-4", active ? "text-primary-foreground" : "text-primary")} />
+                    {f.label}
+                    {active && (
+                      <motion.span
+                        layoutId="filter-glow"
+                        className="absolute inset-0 -z-10 rounded-full bg-primary/20 blur-xl"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={filter}
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4 }}
+                transition={{ duration: 0.2 }}
+                className="text-xs text-muted-foreground flex items-center gap-1.5 sm:justify-end"
+              >
+                <Sparkles className="w-3 h-3 text-primary" /> {activeHint}
+              </motion.p>
+            </AnimatePresence>
           </motion.div>
+        </div>
+
+        <div className="max-w-6xl mx-auto px-4 md:px-6 pb-6 md:pb-10">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={filter}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3 }}
+            >
+              <TravelFeed filter={filter} />
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         <footer className="max-w-6xl mx-auto px-4 md:px-6 pb-10 pt-4 text-center text-xs text-muted-foreground">

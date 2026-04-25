@@ -104,7 +104,13 @@ const timeAgo = (iso: string) => {
   return `${Math.floor(diff / 86400)}d`;
 };
 
-const TravelFeed = () => {
+export type FeedFilter = "trending" | "following" | "saved";
+
+interface TravelFeedProps {
+  filter?: FeedFilter;
+}
+
+const TravelFeed = ({ filter }: TravelFeedProps = {}) => {
   const { user, loading: authLoading } = useAuth();
   const [profile, setProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const [userPosts, setUserPosts] = useState<Post[]>([]);
@@ -212,7 +218,25 @@ const TravelFeed = () => {
     })();
   }, [user]);
 
-  const allPosts = useMemo(() => [...userPosts, ...seedPosts], [userPosts]);
+  const allPosts = useMemo(() => {
+    const combined = [...userPosts, ...seedPosts];
+    if (!filter || filter === "trending") {
+      // Trending: sort by live like count desc
+      return [...combined].sort((a, b) => {
+        const la = (a.baseLikes || 0) + (likeCounts[a.id] || 0);
+        const lb = (b.baseLikes || 0) + (likeCounts[b.id] || 0);
+        return lb - la;
+      });
+    }
+    if (filter === "following") {
+      // Following: own posts + posts the user has liked (proxy for "people you follow")
+      return combined.filter((p) => p.isOwn || likedIds.has(p.id));
+    }
+    if (filter === "saved") {
+      return combined.filter((p) => savedIds.has(p.id));
+    }
+    return combined;
+  }, [userPosts, filter, likeCounts, likedIds, savedIds]);
 
   const requireAuth = (action: string): boolean => {
     if (!user) {
