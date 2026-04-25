@@ -1,10 +1,20 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft, Compass, Sparkles, Bell, Globe2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, Compass, Sparkles, Bell, Globe2, TrendingUp, Users, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import TravelFeed from "./dashboard/TravelFeed";
+import { cn } from "@/lib/utils";
+import TravelFeed, { type FeedFilter } from "./dashboard/TravelFeed";
+
+const FILTERS: { id: FeedFilter; label: string; icon: typeof TrendingUp; hint: string }[] = [
+  { id: "trending", label: "Trending", icon: TrendingUp, hint: "Most loved moments right now" },
+  { id: "following", label: "Following", icon: Users, hint: "Posts from your travel circle" },
+  { id: "saved", label: "Saved", icon: Bookmark, hint: "Moments you bookmarked" },
+];
 
 const Wanderfeed = () => {
+  const [filter, setFilter] = useState<FeedFilter>("trending");
+  const activeHint = FILTERS.find((f) => f.id === filter)?.hint ?? "";
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       {/* Ambient background */}
