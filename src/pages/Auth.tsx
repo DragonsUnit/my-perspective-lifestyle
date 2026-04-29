@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
-import { Compass, Mail, Lock, User, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { Compass, Mail, Lock, User, ArrowRight, Eye, EyeOff, MailCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 
 const emailSchema = z.string().email("Please enter a valid email address");
-const passwordSchema = z.string().min(6, "Password must be at least 6 characters");
+const passwordSchema = z.string().min(8, "Password must be at least 8 characters");
 const nameSchema = z.string().min(2, "Name must be at least 2 characters");
 
 const Auth = () => {
@@ -20,8 +20,13 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ email?: string; password?: string; name?: string }>({});
+  const [pendingVerification, setPendingVerification] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const showVerifyBanner = searchParams.get("verify") === "1";
   const { toast } = useToast();
+  const redirectTo = (location.state as { from?: string } | null)?.from || "/dashboard";
 
   const handleOAuthSignIn = async (provider: "google" | "apple") => {
     setOauthLoading(provider);
@@ -42,20 +47,20 @@ const Auth = () => {
   };
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        navigate("/");
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user?.email_confirmed_at) {
+        navigate(redirectTo, { replace: true });
       }
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        navigate("/");
+      if (session?.user?.email_confirmed_at) {
+        navigate(redirectTo, { replace: true });
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, redirectTo]);
 
   const validateForm = () => {
     const newErrors: { email?: string; password?: string; name?: string } = {};
@@ -90,21 +95,33 @@ const Auth = () => {
 
     try {
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
-        
+
         if (error) throw error;
-        
+
+        // Strict: require verified email before granting access
+        if (!data.user?.email_confirmed_at) {
+          await supabase.auth.signOut();
+          setPendingVerification(true);
+          toast({
+            title: "Verify your email",
+            description: "Please confirm your email address before signing in.",
+            variant: "destructive",
+          });
+          return;
+        }
+
         toast({
           title: "Welcome back!",
           description: "You have successfully logged in.",
         });
       } else {
         const redirectUrl = `${window.location.origin}/`;
-        
-        const { error } = await supabase.auth.signUp({
+
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -114,13 +131,22 @@ const Auth = () => {
             },
           },
         });
-        
+
         if (error) throw error;
-        
-        toast({
-          title: "Account created!",
-          description: "Welcome to Aero. Start exploring!",
-        });
+
+        // Email verification required — do not log them straight in
+        if (!data.session) {
+          setPendingVerification(true);
+          toast({
+            title: "Check your inbox",
+            description: "We sent a confirmation link to " + email + ". Verify to start using Aero.",
+          });
+        } else {
+          toast({
+            title: "Account created!",
+            description: "Welcome to Aero.",
+          });
+        }
       }
     } catch (error: any) {
       let errorMessage = error.message;
@@ -163,6 +189,22 @@ const Auth = () => {
             <img src="/assets/logo.png" alt="Aero" className="w-12 h-12" />
             <span className="font-display font-bold text-2xl text-foreground">Aero</span>
           </motion.div>
+
+          {(showVerifyBanner || pendingVerification) && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 flex items-start gap-3 p-4 rounded-2xl border border-primary/30 bg-primary/5 text-left"
+            >
+              <MailCheck className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <div className="text-sm">
+                <p className="font-semibold text-foreground">Verify your email to continue</p>
+                <p className="text-muted-foreground mt-1">
+                  We sent you a confirmation link. Click it, then come back here and sign in.
+                </p>
+              </div>
+            </motion.div>
+          )}
 
           {/* Toggle */}
           <div className="flex gap-2 p-1 bg-muted rounded-full mb-8">
