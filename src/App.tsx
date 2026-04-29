@@ -99,6 +99,8 @@ import HotelBookingTracker from "./pages/hotels/HotelBookingTracker";
 import MyHotelBookings from "./pages/hotels/MyHotelBookings";
 // Rides
 import RidesPage from "./pages/rides/RidesPage";
+import RidesHistory from "./pages/rides/RidesHistory";
+import RideActive from "./pages/rides/RideActive";
 // Rider Portal
 import RiderAuth from "./pages/rider/RiderAuth";
 import RiderLayout from "./pages/rider/RiderLayout";
@@ -165,6 +167,8 @@ const App = () => (
             <Route path="/hotels/booking/:bookingId" element={<RequireAuth><HotelBookingTracker /></RequireAuth>} />
             {/* Rides (auth required) */}
             <Route path="/rides" element={<RequireAuth><RidesPage /></RequireAuth>} />
+            <Route path="/rides/history" element={<RequireAuth><RidesHistory /></RequireAuth>} />
+            <Route path="/rides/active/:rideId" element={<RequireAuth><RideActive /></RequireAuth>} />
             {/* Food Platform (auth required) */}
             <Route path="/food" element={<RequireAuth><FoodHub /></RequireAuth>} />
             <Route path="/food/restaurant/:id" element={<RequireAuth><RestaurantDetail /></RequireAuth>} />
