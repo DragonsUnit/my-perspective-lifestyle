@@ -95,21 +95,33 @@ const Auth = () => {
 
     try {
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
-        
+
         if (error) throw error;
-        
+
+        // Strict: require verified email before granting access
+        if (!data.user?.email_confirmed_at) {
+          await supabase.auth.signOut();
+          setPendingVerification(true);
+          toast({
+            title: "Verify your email",
+            description: "Please confirm your email address before signing in.",
+            variant: "destructive",
+          });
+          return;
+        }
+
         toast({
           title: "Welcome back!",
           description: "You have successfully logged in.",
         });
       } else {
         const redirectUrl = `${window.location.origin}/`;
-        
-        const { error } = await supabase.auth.signUp({
+
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -119,13 +131,22 @@ const Auth = () => {
             },
           },
         });
-        
+
         if (error) throw error;
-        
-        toast({
-          title: "Account created!",
-          description: "Welcome to Aero. Start exploring!",
-        });
+
+        // Email verification required — do not log them straight in
+        if (!data.session) {
+          setPendingVerification(true);
+          toast({
+            title: "Check your inbox",
+            description: "We sent a confirmation link to " + email + ". Verify to start using Aero.",
+          });
+        } else {
+          toast({
+            title: "Account created!",
+            description: "Welcome to Aero.",
+          });
+        }
       }
     } catch (error: any) {
       let errorMessage = error.message;
