@@ -216,7 +216,7 @@ const App = () => (
               <Route path="flight-tracker" element={<FlightTracker />} />
               <Route path="connectivity" element={<Connectivity />} />
             </Route>
-            <Route path="/wanderfeed" element={<Wanderfeed />} />
+            <Route path="/wanderfeed" element={<RequireAuth><Wanderfeed /></RequireAuth>} />
             {/* Business Portal Routes */}
             <Route path="/business/auth" element={<BusinessAuth />} />
             <Route path="/business" element={<BusinessLayout />}>
