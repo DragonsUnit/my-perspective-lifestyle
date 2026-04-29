@@ -158,30 +158,30 @@ const App = () => (
             <Route path="/services/:id" element={<ServiceDetail />} />
             <Route path="/search" element={<SmartSearch />} />
             <Route path="/flights" element={<FlightSearch />} />
-            {/* Hotels */}
-            <Route path="/hotels" element={<HotelsHub />} />
-            <Route path="/hotels/:id" element={<HotelDetail />} />
-            <Route path="/hotels/bookings" element={<MyHotelBookings />} />
-            <Route path="/hotels/booking/:bookingId" element={<HotelBookingTracker />} />
-            {/* Rides */}
-            <Route path="/rides" element={<RidesPage />} />
-            {/* Food Platform */}
-            <Route path="/food" element={<FoodHub />} />
-            <Route path="/food/restaurant/:id" element={<RestaurantDetail />} />
-            <Route path="/food/orders" element={<FoodOrders />} />
-            <Route path="/food/checkout" element={<FoodCheckout />} />
-            <Route path="/food/tracking/:orderId" element={<DeliveryTracking />} />
+            {/* Hotels (auth required) */}
+            <Route path="/hotels" element={<RequireAuth><HotelsHub /></RequireAuth>} />
+            <Route path="/hotels/:id" element={<RequireAuth><HotelDetail /></RequireAuth>} />
+            <Route path="/hotels/bookings" element={<RequireAuth><MyHotelBookings /></RequireAuth>} />
+            <Route path="/hotels/booking/:bookingId" element={<RequireAuth><HotelBookingTracker /></RequireAuth>} />
+            {/* Rides (auth required) */}
+            <Route path="/rides" element={<RequireAuth><RidesPage /></RequireAuth>} />
+            {/* Food Platform (auth required) */}
+            <Route path="/food" element={<RequireAuth><FoodHub /></RequireAuth>} />
+            <Route path="/food/restaurant/:id" element={<RequireAuth><RestaurantDetail /></RequireAuth>} />
+            <Route path="/food/orders" element={<RequireAuth><FoodOrders /></RequireAuth>} />
+            <Route path="/food/checkout" element={<RequireAuth><FoodCheckout /></RequireAuth>} />
+            <Route path="/food/tracking/:orderId" element={<RequireAuth><DeliveryTracking /></RequireAuth>} />
             {/* Rider Portal */}
             <Route path="/rider/auth" element={<RiderAuth />} />
-            <Route path="/rider" element={<RiderLayout />}>
+            <Route path="/rider" element={<RequireAuth requireVerified={false}><RiderLayout /></RequireAuth>}>
               <Route index element={<RiderDashboard />} />
               <Route path="active" element={<RiderActiveDelivery />} />
               <Route path="analytics" element={<RiderAnalytics />} />
               <Route path="history" element={<RiderHistory />} />
               <Route path="profile" element={<RiderProfile />} />
             </Route>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+            <Route path="/dashboard" element={<RequireAuth><DashboardLayout /></RequireAuth>}>
               <Route path="ai-planner" element={<TripPlanner />} />
               <Route path="trips" element={<MyTrips />} />
               <Route path="upcoming" element={<Upcoming />} />
