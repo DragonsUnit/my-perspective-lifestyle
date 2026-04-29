@@ -20,8 +20,13 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ email?: string; password?: string; name?: string }>({});
+  const [pendingVerification, setPendingVerification] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const showVerifyBanner = searchParams.get("verify") === "1";
   const { toast } = useToast();
+  const redirectTo = (location.state as { from?: string } | null)?.from || "/dashboard";
 
   const handleOAuthSignIn = async (provider: "google" | "apple") => {
     setOauthLoading(provider);
