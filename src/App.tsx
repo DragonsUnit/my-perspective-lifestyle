@@ -123,6 +123,8 @@ import AdminFeatures from "./pages/admin/AdminFeatures";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminLocationTracker from "./pages/admin/AdminLocationTracker";
 import { ThreeScrollbar } from "./components/ThreeScrollbar";
+import { ServicesDock } from "./components/ServicesDock";
+import { RequireAuth } from "./components/auth/RequireAuth";
 
 const queryClient = new QueryClient();
 
@@ -134,6 +136,7 @@ const App = () => (
         <Sonner />
         <ThreeScrollbar />
         <BrowserRouter>
+          <ServicesDock />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/article/:id" element={<Article />} />
