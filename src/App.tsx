@@ -101,6 +101,7 @@ import MyHotelBookings from "./pages/hotels/MyHotelBookings";
 import RidesPage from "./pages/rides/RidesPage";
 import RidesHistory from "./pages/rides/RidesHistory";
 import RideActive from "./pages/rides/RideActive";
+import RideBook from "./pages/rides/RideBook";
 // Rider Portal
 import RiderAuth from "./pages/rider/RiderAuth";
 import RiderLayout from "./pages/rider/RiderLayout";
