@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, MapPin, Car, Clock, Receipt, User } from "lucide-react";
+import { ArrowLeft, MapPin, Car, Clock, Receipt, User, Plus } from "lucide-react";
 import { format } from "date-fns";
 
 export default function RideActive() {
@@ -132,8 +132,14 @@ export default function RideActive() {
           </div>
         </Card>
 
+        <Button asChild className="w-full rounded-full gap-2 bg-gradient-to-r from-primary to-accent">
+          <Link to="/rides">
+            <Plus className="w-4 h-4" />
+            Book another ride
+          </Link>
+        </Button>
         <Button asChild variant="outline" className="w-full rounded-full">
-          <Link to="/rides">Book another ride</Link>
+          <Link to="/rides/history">View all rides</Link>
         </Button>
       </main>
     </div>
