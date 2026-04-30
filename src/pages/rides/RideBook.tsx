@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import RideBookMiniMap from "@/components/rides/RideBookMiniMap";
 
 const RIDE_TYPES = [
   { id: "standard", label: "Standard", icon: Car, color: "from-blue-500 to-blue-600" },
