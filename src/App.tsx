@@ -168,6 +168,7 @@ const App = () => (
             <Route path="/hotels/booking/:bookingId" element={<RequireAuth><HotelBookingTracker /></RequireAuth>} />
             {/* Rides (auth required) */}
             <Route path="/rides" element={<RequireAuth><RidesPage /></RequireAuth>} />
+            <Route path="/rides/book" element={<RequireAuth><RideBook /></RequireAuth>} />
             <Route path="/rides/history" element={<RequireAuth><RidesHistory /></RequireAuth>} />
             <Route path="/rides/active/:rideId" element={<RequireAuth><RideActive /></RequireAuth>} />
             {/* Food Platform (auth required) */}
