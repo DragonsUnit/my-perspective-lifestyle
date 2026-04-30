@@ -62,7 +62,7 @@ export default function RidesHistory() {
           <Car className="w-5 h-5 text-primary" />
           <h1 className="font-display text-lg font-bold">Ride history</h1>
           <Button asChild size="sm" className="ml-auto rounded-full gap-1.5">
-            <Link to="/rides">
+            <Link to="/rides/book">
               <Plus className="w-4 h-4" />
               <span className="hidden sm:inline">Book a ride</span>
               <span className="sm:hidden">Book</span>
@@ -79,7 +79,7 @@ export default function RidesHistory() {
             <p className="font-medium">No rides yet</p>
             <p className="text-sm text-muted-foreground mb-4">Your first trip will appear here.</p>
             <Button asChild className="rounded-full">
-              <Link to="/rides">Book a ride</Link>
+              <Link to="/rides/book">Book a ride</Link>
             </Button>
           </Card>
         )}

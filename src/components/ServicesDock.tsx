@@ -57,7 +57,7 @@ export const ServicesDock = () => {
               );
             })}
             <Link
-              to="/rides"
+              to="/rides/book"
               aria-label="Book a ride"
               className="relative shrink-0 ml-0.5 sm:ml-1 flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold text-primary-foreground bg-gradient-to-r from-secondary to-accent shadow-glow hover:opacity-90 transition-opacity"
             >
