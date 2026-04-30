@@ -79,7 +79,7 @@ export default function RidesHistory() {
             <p className="font-medium">No rides yet</p>
             <p className="text-sm text-muted-foreground mb-4">Your first trip will appear here.</p>
             <Button asChild className="rounded-full">
-              <Link to="/rides">Book a ride</Link>
+              <Link to="/rides/book">Book a ride</Link>
             </Button>
           </Card>
         )}
