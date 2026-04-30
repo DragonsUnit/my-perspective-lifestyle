@@ -158,6 +158,8 @@ const RideBook = () => {
             </div>
           </div>
 
+          <RideBookMiniMap pickup={pickup} dropoff={dropoff} />
+
           <div className="space-y-2">
             <Label>Ride type</Label>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
