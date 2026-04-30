@@ -1,6 +1,6 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Hotel, UtensilsCrossed, Car, LayoutDashboard, Compass } from "lucide-react";
+import { Hotel, UtensilsCrossed, Car, LayoutDashboard, Compass, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -26,9 +26,10 @@ export const ServicesDock = () => {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: "spring", stiffness: 260, damping: 24 }}
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-auto"
+          className="fixed left-1/2 -translate-x-1/2 z-50 pointer-events-auto w-[min(100%-1rem,640px)] px-2"
+          style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
-          <div className="flex items-center gap-1 px-2 py-2 rounded-full border border-border/60 bg-background/70 backdrop-blur-xl shadow-2xl shadow-primary/10">
+          <div className="flex items-center gap-1 p-1.5 sm:p-2 rounded-full border border-border/60 bg-background/80 backdrop-blur-xl shadow-2xl shadow-primary/10 overflow-x-auto no-scrollbar">
             {items.map((item) => {
               const Icon = item.icon;
               const active = item.match(pathname);
@@ -37,7 +38,7 @@ export const ServicesDock = () => {
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    "relative flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors",
+                    "relative flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-medium transition-colors shrink-0",
                     active
                       ? "text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -50,11 +51,19 @@ export const ServicesDock = () => {
                       transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     />
                   )}
-                  <Icon className="w-4 h-4 relative z-10" />
-                  <span className="relative z-10 hidden sm:inline">{item.label}</span>
+                  <Icon className="w-4 h-4 relative z-10 shrink-0" />
+                  <span className="relative z-10 hidden xs:inline sm:inline">{item.label}</span>
                 </NavLink>
               );
             })}
+            <Link
+              to="/rides"
+              aria-label="Book a ride"
+              className="relative shrink-0 ml-0.5 sm:ml-1 flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold text-primary-foreground bg-gradient-to-r from-secondary to-accent shadow-glow hover:opacity-90 transition-opacity"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">Book</span>
+            </Link>
           </div>
         </motion.nav>
       )}
