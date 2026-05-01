@@ -139,7 +139,6 @@ const App = () => (
         <Sonner />
         <ThreeScrollbar />
         <BrowserRouter>
-          <ServicesDock />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/article/:id" element={<Article />} />
