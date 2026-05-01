@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Moon, Sun, UtensilsCrossed, Plane, ShoppingBag, Users, Info, Sparkles, LogIn } from "lucide-react";
+import { Menu, X, Moon, Sun, UtensilsCrossed, Plane, ShoppingBag, Users, Info, Sparkles, LogIn, Car } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -111,6 +111,16 @@ const Header = () => {
 
           {/* Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <Link
+              to="/rides/book"
+              aria-label="Book a ride"
+              className="relative flex items-center gap-1.5 px-2.5 sm:px-3 h-8 sm:h-9 rounded-xl text-xs sm:text-sm font-semibold text-primary-foreground bg-gradient-to-r from-secondary to-accent shadow-md shadow-accent/20 hover:opacity-90 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <Car className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="hidden sm:inline">Book a ride</span>
+              <span className="sm:hidden">Ride</span>
+            </Link>
+
             <button
               onClick={toggleTheme}
               className={cn(
