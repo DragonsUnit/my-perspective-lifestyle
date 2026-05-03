@@ -87,6 +87,9 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     transition: background-color 0.3s ease, color 0.3s ease;
+    background-image:
+      radial-gradient(at 12% 8%, hsl(var(--accent) / 0.08) 0px, transparent 45%),
+      radial-gradient(at 88% 92%, hsl(var(--secondary) / 0.08) 0px, transparent 45%);
   }
 
   html {
