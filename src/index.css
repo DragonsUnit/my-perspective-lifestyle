@@ -4,82 +4,78 @@
 
 @layer base {
   :root {
-    /* Premium Travel Theme - Deep Teal & Sunset Orange */
-    --background: 40 30% 98%;
-    --foreground: 195 40% 12%;
+    /* Earthy & Organic — warm sand, terracotta, sage, clay */
+    --background: 38 35% 96%;
+    --foreground: 25 25% 15%;
 
-    --card: 40 25% 96%;
-    --card-foreground: 195 40% 12%;
+    --card: 36 30% 93%;
+    --card-foreground: 25 25% 15%;
 
-    --popover: 40 30% 98%;
-    --popover-foreground: 195 40% 12%;
+    --popover: 38 35% 97%;
+    --popover-foreground: 25 25% 15%;
 
-    /* Primary: Deep Teal */
-    --primary: 185 70% 30%;
-    --primary-foreground: 40 30% 98%;
+    /* Primary: Terracotta */
+    --primary: 16 45% 42%;
+    --primary-foreground: 38 35% 97%;
 
-    /* Secondary: Sunset Orange */
-    --secondary: 24 92% 58%;
-    --secondary-foreground: 40 30% 98%;
+    /* Secondary: Sage / Olive */
+    --secondary: 90 18% 45%;
+    --secondary-foreground: 38 35% 97%;
 
-    --muted: 40 20% 92%;
-    --muted-foreground: 195 15% 42%;
+    --muted: 36 22% 88%;
+    --muted-foreground: 25 12% 38%;
 
-    /* Accent: Warm Coral */
-    --accent: 16 80% 52%;
-    --accent-foreground: 40 30% 98%;
+    /* Accent: Mustard / Ochre */
+    --accent: 38 55% 52%;
+    --accent-foreground: 25 30% 15%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 40 30% 98%;
+    --destructive: 8 60% 48%;
+    --destructive-foreground: 38 35% 97%;
 
-    --border: 40 20% 88%;
-    --input: 40 20% 88%;
-    --ring: 185 70% 30%;
+    --border: 32 18% 82%;
+    --input: 32 18% 82%;
+    --ring: 16 45% 42%;
 
-    --radius: 1rem;
+    --radius: 0.625rem;
 
-    /* Custom Tokens */
-    --glow-primary: 185 70% 30%;
-    --glow-secondary: 24 92% 58%;
-    --surface-glass: 40 30% 100%;
+    --glow-primary: 16 45% 42%;
+    --glow-secondary: 90 18% 45%;
+    --surface-glass: 38 35% 99%;
   }
 
   .dark {
-    /* Rich Dark Theme - Deep Teal & Sunset */
-    --background: 200 35% 6%;
-    --foreground: 40 30% 95%;
+    /* Dusk earth — deep clay, moss, ember */
+    --background: 24 18% 9%;
+    --foreground: 38 25% 92%;
 
-    --card: 200 30% 10%;
-    --card-foreground: 40 30% 95%;
+    --card: 24 16% 13%;
+    --card-foreground: 38 25% 92%;
 
-    --popover: 200 35% 6%;
-    --popover-foreground: 40 30% 95%;
+    --popover: 24 18% 9%;
+    --popover-foreground: 38 25% 92%;
 
-    /* Primary: Vibrant Teal */
-    --primary: 185 65% 45%;
-    --primary-foreground: 200 35% 6%;
+    --primary: 18 55% 55%;
+    --primary-foreground: 24 18% 9%;
 
-    /* Secondary: Bright Sunset */
-    --secondary: 24 90% 60%;
-    --secondary-foreground: 200 35% 6%;
+    --secondary: 90 22% 55%;
+    --secondary-foreground: 24 18% 9%;
 
-    --muted: 200 20% 15%;
-    --muted-foreground: 40 15% 60%;
+    --muted: 24 12% 18%;
+    --muted-foreground: 38 15% 65%;
 
-    /* Accent: Warm Coral */
-    --accent: 16 75% 58%;
-    --accent-foreground: 200 35% 6%;
+    --accent: 38 60% 60%;
+    --accent-foreground: 24 18% 9%;
 
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 40 30% 95%;
+    --destructive: 8 55% 50%;
+    --destructive-foreground: 38 25% 92%;
 
-    --border: 200 20% 18%;
-    --input: 200 20% 18%;
-    --ring: 185 65% 45%;
+    --border: 24 12% 22%;
+    --input: 24 12% 22%;
+    --ring: 18 55% 55%;
 
-    --glow-primary: 185 65% 45%;
-    --glow-secondary: 24 90% 60%;
-    --surface-glass: 200 25% 12%;
+    --glow-primary: 18 55% 55%;
+    --glow-secondary: 90 22% 55%;
+    --surface-glass: 24 16% 14%;
   }
 }
 
@@ -91,6 +87,9 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     transition: background-color 0.3s ease, color 0.3s ease;
+    background-image:
+      radial-gradient(at 12% 8%, hsl(var(--accent) / 0.08) 0px, transparent 45%),
+      radial-gradient(at 88% 92%, hsl(var(--secondary) / 0.08) 0px, transparent 45%);
   }
 
   html {
@@ -114,7 +113,7 @@
 
   /* Gradients */
   .gradient-hero {
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 50%, hsl(var(--secondary)) 100%);
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 60%, hsl(var(--secondary)) 100%);
   }
 
   .gradient-rainbow {
