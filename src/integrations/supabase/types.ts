@@ -3681,13 +3681,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_business_contact: {
-        Args: { _business_id: string }
-        Returns: {
-          email: string
-          phone: string
-        }[]
-      }
       get_or_create_direct_conversation: {
         Args: { _other_user: string }
         Returns: string
