@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import HeroScene3D from "@/components/3d/HeroScene3D";
+import { WhyAeroSection } from "@/components/aero/WhyAeroSection";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -1189,6 +1190,8 @@ const Index = () => {
           </Link>
         </motion.div>
       </section>
+
+      <WhyAeroSection />
 
       {/* ═══════════════ FOOTER ═══════════════ */}
       <footer className="border-t border-border py-16 px-6">
