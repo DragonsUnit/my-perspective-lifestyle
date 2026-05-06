@@ -764,6 +764,68 @@ export type Database = {
         }
         Relationships: []
       }
+      companion_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          last_message_at: string
+          title: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          title?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      companion_messages: {
+        Row: {
+          cards: Json
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          cards?: Json
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          cards?: Json
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "companion_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "companion_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_collaborations: {
         Row: {
           business_id: string
@@ -2543,6 +2605,33 @@ export type Database = {
           },
         ]
       }
+      listing_confidence: {
+        Row: {
+          computed_at: string
+          id: string
+          listing_id: string
+          listing_type: string
+          score: number
+          signals: Json
+        }
+        Insert: {
+          computed_at?: string
+          id?: string
+          listing_id: string
+          listing_type: string
+          score?: number
+          signals?: Json
+        }
+        Update: {
+          computed_at?: string
+          id?: string
+          listing_id?: string
+          listing_type?: string
+          score?: number
+          signals?: Json
+        }
+        Relationships: []
+      }
       memory_entries: {
         Row: {
           ai_caption: string | null
@@ -3303,6 +3392,51 @@ export type Database = {
           },
         ]
       }
+      smart_alerts: {
+        Row: {
+          action_label: string | null
+          action_url: string | null
+          body: string | null
+          created_at: string
+          id: string
+          is_dismissed: boolean
+          is_read: boolean
+          kind: string
+          metadata: Json
+          priority: number
+          title: string
+          user_id: string
+        }
+        Insert: {
+          action_label?: string | null
+          action_url?: string | null
+          body?: string | null
+          created_at?: string
+          id?: string
+          is_dismissed?: boolean
+          is_read?: boolean
+          kind: string
+          metadata?: Json
+          priority?: number
+          title: string
+          user_id: string
+        }
+        Update: {
+          action_label?: string | null
+          action_url?: string | null
+          body?: string | null
+          created_at?: string
+          id?: string
+          is_dismissed?: boolean
+          is_read?: boolean
+          kind?: string
+          metadata?: Json
+          priority?: number
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       studio_media: {
         Row: {
           business_id: string
@@ -3490,6 +3624,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_memory: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          kind: string
+          updated_at: string
+          user_id: string
+          value: Json
+          weight: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          kind: string
+          updated_at?: string
+          user_id: string
+          value: Json
+          weight?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          kind?: string
+          updated_at?: string
+          user_id?: string
+          value?: Json
+          weight?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -3507,6 +3674,42 @@ export type Database = {
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_trip_state: {
+        Row: {
+          context: Json
+          current_destination: string | null
+          current_lat: number | null
+          current_lng: number | null
+          phase: Database["public"]["Enums"]["trip_phase"]
+          trip_end_date: string | null
+          trip_start_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          context?: Json
+          current_destination?: string | null
+          current_lat?: number | null
+          current_lng?: number | null
+          phase?: Database["public"]["Enums"]["trip_phase"]
+          trip_end_date?: string | null
+          trip_start_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          context?: Json
+          current_destination?: string | null
+          current_lat?: number | null
+          current_lng?: number | null
+          phase?: Database["public"]["Enums"]["trip_phase"]
+          trip_end_date?: string | null
+          trip_start_date?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -3709,6 +3912,7 @@ export type Database = {
         | "agency"
         | "merchant"
       service_status: "draft" | "active" | "paused" | "archived"
+      trip_phase: "planning" | "booked" | "traveling" | "completed"
       verification_status: "pending" | "basic" | "verified" | "premium"
     }
     CompositeTypes: {
@@ -3848,6 +4052,7 @@ export const Constants = {
       ],
       business_type: ["hotel", "tour_guide", "transport", "agency", "merchant"],
       service_status: ["draft", "active", "paused", "archived"],
+      trip_phase: ["planning", "booked", "traveling", "completed"],
       verification_status: ["pending", "basic", "verified", "premium"],
     },
   },
