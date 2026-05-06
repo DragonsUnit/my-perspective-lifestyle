@@ -128,6 +128,12 @@ import AdminLocationTracker from "./pages/admin/AdminLocationTracker";
 import { ThreeScrollbar } from "./components/ThreeScrollbar";
 import { ServicesDock } from "./components/ServicesDock";
 import { RequireAuth } from "./components/auth/RequireAuth";
+import { AeroShell } from "./components/aero/AeroShell";
+import CompanionHome from "./pages/aero/CompanionHome";
+import AeroStay from "./pages/aero/AeroStay";
+import AeroMove from "./pages/aero/AeroMove";
+import AeroEat from "./pages/aero/AeroEat";
+import AeroTrips from "./pages/aero/AeroTrips";
 
 const queryClient = new QueryClient();
 
@@ -160,6 +166,14 @@ const App = () => (
             <Route path="/services/:id" element={<ServiceDetail />} />
             <Route path="/search" element={<SmartSearch />} />
             <Route path="/flights" element={<FlightSearch />} />
+            {/* AeroTravels mobile shell */}
+            <Route path="/aero" element={<RequireAuth><AeroShell /></RequireAuth>}>
+              <Route index element={<CompanionHome />} />
+              <Route path="stay" element={<AeroStay />} />
+              <Route path="move" element={<AeroMove />} />
+              <Route path="eat" element={<AeroEat />} />
+              <Route path="trips" element={<AeroTrips />} />
+            </Route>
             {/* Hotels (auth required) */}
             <Route path="/hotels" element={<RequireAuth><HotelsHub /></RequireAuth>} />
             <Route path="/hotels/:id" element={<RequireAuth><HotelDetail /></RequireAuth>} />
