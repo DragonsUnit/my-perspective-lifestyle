@@ -134,6 +134,9 @@ import AeroStay from "./pages/aero/AeroStay";
 import AeroMove from "./pages/aero/AeroMove";
 import AeroEat from "./pages/aero/AeroEat";
 import AeroTrips from "./pages/aero/AeroTrips";
+import AeroOneFlow from "./pages/aero/AeroOneFlow";
+import AeroDNA from "./pages/aero/AeroDNA";
+import AeroGuardian from "./pages/aero/AeroGuardian";
 
 const queryClient = new QueryClient();
 
