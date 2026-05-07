@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 
 const tabs = [
   { to: "/aero", label: "Home", icon: Home, end: true },
-  { to: "/aero/stay", label: "Stay", icon: BedDouble },
-  { to: "/aero/move", label: "Move", icon: Car },
-  { to: "/aero/eat", label: "Eat", icon: UtensilsCrossed },
+  { to: "/aero/plan", label: "Plan", icon: Wand2 },
+  { to: "/aero/guardian", label: "Guardian", icon: Shield },
+  { to: "/aero/dna", label: "DNA", icon: Brain },
   { to: "/aero/trips", label: "Trips", icon: Map },
 ];
 
