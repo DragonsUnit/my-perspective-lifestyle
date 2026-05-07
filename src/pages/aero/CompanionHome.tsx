@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Mic, Sparkles, BedDouble, Car, UtensilsCrossed, MapPin, ShieldCheck, Bell, Wifi, WifiOff } from "lucide-react";
+import { Send, Mic, Sparkles, Wand2, Shield, Brain, Map, MapPin, ShieldCheck, Bell, Wifi, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -9,14 +9,22 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
+const SHORTCUTS = [
+  { to: "/aero/plan", icon: Wand2, label: "Plan a trip", desc: "One-flow itinerary" },
+  { to: "/aero/guardian", icon: Shield, label: "Trip Guardian", desc: "Live care" },
+  { to: "/aero/dna", icon: Brain, label: "Travel DNA", desc: "Personalize" },
+  { to: "/aero/trips", icon: Map, label: "My trips", desc: "History" },
+];
+
 const QUICK_PROMPTS = [
   { icon: Sparkles, text: "Plan a 2-day relaxing trip to Ella" },
-  { icon: BedDouble, text: "Find a budget hotel near me" },
-  { icon: UtensilsCrossed, text: "What should I eat nearby?" },
-  { icon: Car, text: "Book me a ride to the airport" },
+  { icon: Wand2, text: "Build me a full Paris weekend with timing" },
+  { icon: Shield, text: "What should I worry about on my upcoming trip?" },
+  { icon: Brain, text: "Update my travel DNA: I prefer quiet rooms" },
 ];
 
 const CompanionHome = () => {
