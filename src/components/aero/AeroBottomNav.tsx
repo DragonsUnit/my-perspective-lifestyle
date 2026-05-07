@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Home, BedDouble, Car, UtensilsCrossed, Map } from "lucide-react";
+import { Home, Shield, Wand2, Brain, Map } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
