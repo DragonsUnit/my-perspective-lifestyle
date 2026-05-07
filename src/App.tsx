@@ -172,6 +172,9 @@ const App = () => (
             {/* AeroTravels mobile shell */}
             <Route path="/aero" element={<RequireAuth><AeroShell /></RequireAuth>}>
               <Route index element={<CompanionHome />} />
+              <Route path="plan" element={<AeroOneFlow />} />
+              <Route path="guardian" element={<AeroGuardian />} />
+              <Route path="dna" element={<AeroDNA />} />
               <Route path="stay" element={<AeroStay />} />
               <Route path="move" element={<AeroMove />} />
               <Route path="eat" element={<AeroEat />} />
