@@ -134,6 +134,9 @@ import AeroStay from "./pages/aero/AeroStay";
 import AeroMove from "./pages/aero/AeroMove";
 import AeroEat from "./pages/aero/AeroEat";
 import AeroTrips from "./pages/aero/AeroTrips";
+import AeroOneFlow from "./pages/aero/AeroOneFlow";
+import AeroDNA from "./pages/aero/AeroDNA";
+import AeroGuardian from "./pages/aero/AeroGuardian";
 
 const queryClient = new QueryClient();
 
@@ -169,6 +172,9 @@ const App = () => (
             {/* AeroTravels mobile shell */}
             <Route path="/aero" element={<RequireAuth><AeroShell /></RequireAuth>}>
               <Route index element={<CompanionHome />} />
+              <Route path="plan" element={<AeroOneFlow />} />
+              <Route path="guardian" element={<AeroGuardian />} />
+              <Route path="dna" element={<AeroDNA />} />
               <Route path="stay" element={<AeroStay />} />
               <Route path="move" element={<AeroMove />} />
               <Route path="eat" element={<AeroEat />} />

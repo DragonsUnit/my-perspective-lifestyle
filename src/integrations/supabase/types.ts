@@ -728,6 +728,57 @@ export type Database = {
           },
         ]
       }
+      cancellation_requests: {
+        Row: {
+          alternatives: Json
+          booking_id: string | null
+          booking_reference: string | null
+          booking_type: string
+          currency: string | null
+          id: string
+          penalty_amount: number
+          reason: string | null
+          refund_amount: number
+          requested_at: string
+          resolution_notes: string | null
+          resolved_at: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          alternatives?: Json
+          booking_id?: string | null
+          booking_reference?: string | null
+          booking_type: string
+          currency?: string | null
+          id?: string
+          penalty_amount?: number
+          reason?: string | null
+          refund_amount?: number
+          requested_at?: string
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          alternatives?: Json
+          booking_id?: string | null
+          booking_reference?: string | null
+          booking_type?: string
+          currency?: string | null
+          id?: string
+          penalty_amount?: number
+          reason?: string | null
+          refund_amount?: number
+          requested_at?: string
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       community_posts: {
         Row: {
           comments_count: number
@@ -1947,6 +1998,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      guardian_events: {
+        Row: {
+          action_taken: string | null
+          body: string | null
+          created_at: string
+          event_kind: string
+          id: string
+          is_resolved: boolean
+          metadata: Json
+          related_booking_id: string | null
+          related_booking_type: string | null
+          resolved_at: string | null
+          severity: string
+          suggested_action: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          action_taken?: string | null
+          body?: string | null
+          created_at?: string
+          event_kind: string
+          id?: string
+          is_resolved?: boolean
+          metadata?: Json
+          related_booking_id?: string | null
+          related_booking_type?: string | null
+          resolved_at?: string | null
+          severity?: string
+          suggested_action?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          action_taken?: string | null
+          body?: string | null
+          created_at?: string
+          event_kind?: string
+          id?: string
+          is_resolved?: boolean
+          metadata?: Json
+          related_booking_id?: string | null
+          related_booking_type?: string | null
+          resolved_at?: string | null
+          severity?: string
+          suggested_action?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       guest_feedback_loops: {
         Row: {
@@ -3537,6 +3639,66 @@ export type Database = {
           },
         ]
       }
+      travel_dna: {
+        Row: {
+          bed_pref: string | null
+          budget_band: string | null
+          created_at: string
+          default_mood: string | null
+          disliked: Json
+          driver_pref: Json
+          food_pref: Json
+          loved_stays: Json
+          music_pref: Json
+          noise_sensitivity: number
+          notes: string | null
+          pace: string | null
+          pillow_pref: string | null
+          room_pref: Json
+          temp_pref: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bed_pref?: string | null
+          budget_band?: string | null
+          created_at?: string
+          default_mood?: string | null
+          disliked?: Json
+          driver_pref?: Json
+          food_pref?: Json
+          loved_stays?: Json
+          music_pref?: Json
+          noise_sensitivity?: number
+          notes?: string | null
+          pace?: string | null
+          pillow_pref?: string | null
+          room_pref?: Json
+          temp_pref?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bed_pref?: string | null
+          budget_band?: string | null
+          created_at?: string
+          default_mood?: string | null
+          disliked?: Json
+          driver_pref?: Json
+          food_pref?: Json
+          loved_stays?: Json
+          music_pref?: Json
+          noise_sensitivity?: number
+          notes?: string | null
+          pace?: string | null
+          pillow_pref?: string | null
+          room_pref?: Json
+          temp_pref?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       trip_memories: {
         Row: {
           ai_highlights: Json | null
@@ -3583,6 +3745,110 @@ export type Database = {
           start_date?: string | null
           tags?: string[] | null
           title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trip_plan_items: {
+        Row: {
+          created_at: string
+          currency: string | null
+          description: string | null
+          duration_minutes: number | null
+          id: string
+          kind: string
+          metadata: Json
+          plan_id: string
+          price: number | null
+          scheduled_at: string | null
+          sort_order: number
+          status: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          kind: string
+          metadata?: Json
+          plan_id: string
+          price?: number | null
+          scheduled_at?: string | null
+          sort_order?: number
+          status?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          kind?: string
+          metadata?: Json
+          plan_id?: string
+          price?: number | null
+          scheduled_at?: string | null
+          sort_order?: number
+          status?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_plan_items_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "trip_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_plans: {
+        Row: {
+          budget: number | null
+          created_at: string
+          destination: string
+          end_date: string | null
+          id: string
+          start_date: string | null
+          status: string
+          summary: string | null
+          total_estimate: number | null
+          travelers: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          budget?: number | null
+          created_at?: string
+          destination: string
+          end_date?: string | null
+          id?: string
+          start_date?: string | null
+          status?: string
+          summary?: string | null
+          total_estimate?: number | null
+          travelers?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          budget?: number | null
+          created_at?: string
+          destination?: string
+          end_date?: string | null
+          id?: string
+          start_date?: string | null
+          status?: string
+          summary?: string | null
+          total_estimate?: number | null
+          travelers?: number
           updated_at?: string
           user_id?: string
         }
