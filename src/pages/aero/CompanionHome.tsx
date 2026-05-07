@@ -173,6 +173,19 @@ const CompanionHome = () => {
         </div>
       )}
 
+      {/* Killer-feature shortcuts */}
+      <div className="grid grid-cols-4 gap-2 mb-4">
+        {SHORTCUTS.map((s) => (
+          <Link key={s.to} to={s.to} className="group">
+            <motion.div whileTap={{ scale: 0.95 }} className="flex flex-col items-center text-center p-2 rounded-2xl bg-card border border-border/60 hover:border-primary/40 hover:bg-primary/5 transition-all">
+              <s.icon className="w-4 h-4 text-primary mb-1" />
+              <p className="text-[10px] font-semibold leading-tight">{s.label}</p>
+              <p className="text-[9px] text-muted-foreground leading-tight">{s.desc}</p>
+            </motion.div>
+          </Link>
+        ))}
+      </div>
+
       {/* Empty state hero */}
       {empty && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-center my-8">
