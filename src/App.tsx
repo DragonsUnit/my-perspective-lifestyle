@@ -137,6 +137,7 @@ import AeroTrips from "./pages/aero/AeroTrips";
 import AeroOneFlow from "./pages/aero/AeroOneFlow";
 import AeroDNA from "./pages/aero/AeroDNA";
 import AeroGuardian from "./pages/aero/AeroGuardian";
+import AeroAgent from "./pages/aero/AeroAgent";
 
 const queryClient = new QueryClient();
 
@@ -173,6 +174,7 @@ const App = () => (
             <Route path="/aero" element={<RequireAuth><AeroShell /></RequireAuth>}>
               <Route index element={<CompanionHome />} />
               <Route path="plan" element={<AeroOneFlow />} />
+              <Route path="agent" element={<AeroAgent />} />
               <Route path="guardian" element={<AeroGuardian />} />
               <Route path="dna" element={<AeroDNA />} />
               <Route path="stay" element={<AeroStay />} />
