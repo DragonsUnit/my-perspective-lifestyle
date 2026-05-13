@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import HeroScene3D from "@/components/3d/HeroScene3D";
 import { WhyAeroSection } from "@/components/aero/WhyAeroSection";
+import { CinematicHero } from "@/components/aero/CinematicHero";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
