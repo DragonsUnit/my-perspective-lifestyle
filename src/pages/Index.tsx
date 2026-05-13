@@ -575,6 +575,9 @@ const Index = () => {
         )}
       </AnimatePresence>
 
+      {/* ═══════════════ CINEMATIC HERO (Aero × RIVR fusion) ═══════════════ */}
+      <CinematicHero />
+
       {/* ═══════════════ HERO SECTION ═══════════════ */}
       <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
         {/* 3D Animated Background */}
