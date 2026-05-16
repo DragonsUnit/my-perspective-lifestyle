@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Send, Sparkles, Plane, Hotel, Mail, Calendar, Database, Wrench } from "lucide-react";
+import { Loader2, Send, Sparkles, Plane, Hotel, Mail, Calendar, Database, Wrench, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 
 type ToolCall = { tool: string; args: any; result: any };
@@ -13,6 +13,7 @@ type Msg = {
   role: "user" | "assistant";
   content: string;
   toolCalls?: ToolCall[];
+  pendingConfirmation?: boolean;
 };
 
 const TOOL_META: Record<string, { icon: any; label: string; color: string }> = {
