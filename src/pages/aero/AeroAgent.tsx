@@ -41,21 +41,37 @@ export default function AeroAgent() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
-  async function send(text: string) {
-    if (!text.trim() || loading) return;
-    const next: Msg[] = [...messages, { role: "user", content: text }];
-    setMessages(next);
-    setInput("");
+  async function send(text: string, opts: { approve?: boolean; asUser?: boolean } = {}) {
+    const { approve = false, asUser = true } = opts;
+    if ((!text.trim() && !approve) || loading) return;
+    const next: Msg[] = asUser
+      ? [...messages, { role: "user", content: text }]
+      : [...messages];
+    if (asUser) {
+      setMessages(next);
+      setInput("");
+    }
     setLoading(true);
 
     try {
+      const payloadMessages = asUser
+        ? next.map(({ role, content }) => ({ role, content }))
+        : [
+            ...next.map(({ role, content }) => ({ role, content })),
+            { role: "user" as const, content: text || "Approved. Proceed with the exact selection above." },
+          ];
       const { data, error } = await supabase.functions.invoke("aero-agent", {
-        body: { messages: next.map(({ role, content }) => ({ role, content })) },
+        body: { messages: payloadMessages, approve },
       });
       if (error) throw error;
       setMessages([
         ...next,
-        { role: "assistant", content: data.message ?? "(no reply)", toolCalls: data.toolCalls ?? [] },
+        {
+          role: "assistant",
+          content: data.message ?? "(no reply)",
+          toolCalls: data.toolCalls ?? [],
+          pendingConfirmation: !!data.pendingConfirmation,
+        },
       ]);
     } catch (e: any) {
       toast.error(e.message ?? "Agent failed");
@@ -63,6 +79,17 @@ export default function AeroAgent() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function approveLast() {
+    send("Approved — execute the exact selection above (email + calendar).", {
+      approve: true,
+      asUser: false,
+    });
+  }
+
+  function rejectLast() {
+    send("Cancel that. Don't send the email or add to calendar.");
   }
 
   return (
