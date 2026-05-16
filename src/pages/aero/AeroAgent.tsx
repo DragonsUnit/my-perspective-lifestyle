@@ -159,7 +159,8 @@ export default function AeroAgent() {
                         {m.toolCalls.map((tc, idx) => {
                           const meta = TOOL_META[tc.tool] ?? { icon: Wrench, label: tc.tool, color: "bg-muted" };
                           const Icon = meta.icon;
-                          const ok = !tc.result?.error;
+                          const pending = !!tc.result?.requires_confirmation;
+                          const ok = !tc.result?.error && !pending;
                           return (
                             <motion.div
                               key={idx}
@@ -171,7 +172,7 @@ export default function AeroAgent() {
                               <Icon className="w-3.5 h-3.5" />
                               <span className="font-medium">{meta.label}</span>
                               <span className="ml-auto opacity-70">
-                                {ok ? "✓" : "⚠"}
+                                {pending ? "awaiting approval" : ok ? "✓" : "⚠"}
                               </span>
                             </motion.div>
                           );
@@ -179,6 +180,34 @@ export default function AeroAgent() {
                       </div>
                     )}
                     <div className="text-sm whitespace-pre-wrap leading-relaxed">{m.content}</div>
+                    {m.role === "assistant" &&
+                      m.pendingConfirmation &&
+                      i === messages.length - 1 && (
+                        <div className="mt-3 p-3 rounded-xl border border-primary/30 bg-primary/5">
+                          <div className="flex items-center gap-2 text-xs font-medium text-primary mb-2">
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            Confirmation required before sending email / updating calendar
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={approveLast}
+                              disabled={loading}
+                              className="flex-1"
+                            >
+                              <ShieldCheck className="w-3.5 h-3.5" /> Approve & execute
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={rejectLast}
+                              disabled={loading}
+                            >
+                              <X className="w-3.5 h-3.5" /> Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                   </div>
                 </motion.div>
               ))}
