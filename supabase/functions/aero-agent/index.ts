@@ -152,13 +152,30 @@ const tools = [
   },
 ];
 
+// Tools that have real-world side effects and REQUIRE explicit user approval
+const DESTRUCTIVE_TOOLS = new Set([
+  "send_confirmation_email",
+  "add_calendar_event",
+  "save_trip_plan",
+]);
+
 // ---------- Tool implementations ----------
 async function executeTool(
   name: string,
   args: any,
   userId: string | null,
   supabase: any,
+  approved: boolean,
 ): Promise<any> {
+  if (DESTRUCTIVE_TOOLS.has(name) && !approved) {
+    return {
+      requires_confirmation: true,
+      tool: name,
+      preview: args,
+      message:
+        "Awaiting explicit user approval before executing this side-effecting action.",
+    };
+  }
   try {
     switch (name) {
       case "search_flights_duffel": {
