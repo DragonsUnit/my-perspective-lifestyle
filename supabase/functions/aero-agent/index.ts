@@ -441,7 +441,11 @@ Other principles:
 
       if (!msg.tool_calls || msg.tool_calls.length === 0) {
         return new Response(
-          JSON.stringify({ message: msg.content, toolCalls: allToolCalls }),
+          JSON.stringify({
+            message: msg.content,
+            toolCalls: allToolCalls,
+            pendingConfirmation,
+          }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
       }
@@ -450,7 +454,8 @@ Other principles:
       for (const tc of msg.tool_calls) {
         const args = typeof tc.function.arguments === "string"
           ? JSON.parse(tc.function.arguments) : tc.function.arguments;
-        const result = await executeTool(tc.function.name, args, userId, supabase);
+        const result = await executeTool(tc.function.name, args, userId, supabase, approved);
+        if (result?.requires_confirmation) pendingConfirmation = true;
         allToolCalls.push({ tool: tc.function.name, args, result });
         convo.push({
           role: "tool",
@@ -461,7 +466,11 @@ Other principles:
     }
 
     return new Response(
-      JSON.stringify({ message: "I've completed the steps I could.", toolCalls: allToolCalls }),
+      JSON.stringify({
+        message: "I've completed the steps I could.",
+        toolCalls: allToolCalls,
+        pendingConfirmation,
+      }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
