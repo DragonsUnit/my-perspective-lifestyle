@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Send, Sparkles, Plane, Hotel, Mail, Calendar, Database, Wrench } from "lucide-react";
+import { Loader2, Send, Sparkles, Plane, Hotel, Mail, Calendar, Database, Wrench, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 
 type ToolCall = { tool: string; args: any; result: any };
@@ -13,6 +13,7 @@ type Msg = {
   role: "user" | "assistant";
   content: string;
   toolCalls?: ToolCall[];
+  pendingConfirmation?: boolean;
 };
 
 const TOOL_META: Record<string, { icon: any; label: string; color: string }> = {
@@ -40,21 +41,37 @@ export default function AeroAgent() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
-  async function send(text: string) {
-    if (!text.trim() || loading) return;
-    const next: Msg[] = [...messages, { role: "user", content: text }];
-    setMessages(next);
-    setInput("");
+  async function send(text: string, opts: { approve?: boolean; asUser?: boolean } = {}) {
+    const { approve = false, asUser = true } = opts;
+    if ((!text.trim() && !approve) || loading) return;
+    const next: Msg[] = asUser
+      ? [...messages, { role: "user", content: text }]
+      : [...messages];
+    if (asUser) {
+      setMessages(next);
+      setInput("");
+    }
     setLoading(true);
 
     try {
+      const payloadMessages = asUser
+        ? next.map(({ role, content }) => ({ role, content }))
+        : [
+            ...next.map(({ role, content }) => ({ role, content })),
+            { role: "user" as const, content: text || "Approved. Proceed with the exact selection above." },
+          ];
       const { data, error } = await supabase.functions.invoke("aero-agent", {
-        body: { messages: next.map(({ role, content }) => ({ role, content })) },
+        body: { messages: payloadMessages, approve },
       });
       if (error) throw error;
       setMessages([
         ...next,
-        { role: "assistant", content: data.message ?? "(no reply)", toolCalls: data.toolCalls ?? [] },
+        {
+          role: "assistant",
+          content: data.message ?? "(no reply)",
+          toolCalls: data.toolCalls ?? [],
+          pendingConfirmation: !!data.pendingConfirmation,
+        },
       ]);
     } catch (e: any) {
       toast.error(e.message ?? "Agent failed");
@@ -62,6 +79,17 @@ export default function AeroAgent() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function approveLast() {
+    send("Approved — execute the exact selection above (email + calendar).", {
+      approve: true,
+      asUser: false,
+    });
+  }
+
+  function rejectLast() {
+    send("Cancel that. Don't send the email or add to calendar.");
   }
 
   return (
@@ -131,7 +159,8 @@ export default function AeroAgent() {
                         {m.toolCalls.map((tc, idx) => {
                           const meta = TOOL_META[tc.tool] ?? { icon: Wrench, label: tc.tool, color: "bg-muted" };
                           const Icon = meta.icon;
-                          const ok = !tc.result?.error;
+                          const pending = !!tc.result?.requires_confirmation;
+                          const ok = !tc.result?.error && !pending;
                           return (
                             <motion.div
                               key={idx}
@@ -143,7 +172,7 @@ export default function AeroAgent() {
                               <Icon className="w-3.5 h-3.5" />
                               <span className="font-medium">{meta.label}</span>
                               <span className="ml-auto opacity-70">
-                                {ok ? "✓" : "⚠"}
+                                {pending ? "awaiting approval" : ok ? "✓" : "⚠"}
                               </span>
                             </motion.div>
                           );
@@ -151,6 +180,34 @@ export default function AeroAgent() {
                       </div>
                     )}
                     <div className="text-sm whitespace-pre-wrap leading-relaxed">{m.content}</div>
+                    {m.role === "assistant" &&
+                      m.pendingConfirmation &&
+                      i === messages.length - 1 && (
+                        <div className="mt-3 p-3 rounded-xl border border-primary/30 bg-primary/5">
+                          <div className="flex items-center gap-2 text-xs font-medium text-primary mb-2">
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            Confirmation required before sending email / updating calendar
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={approveLast}
+                              disabled={loading}
+                              className="flex-1"
+                            >
+                              <ShieldCheck className="w-3.5 h-3.5" /> Approve & execute
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={rejectLast}
+                              disabled={loading}
+                            >
+                              <X className="w-3.5 h-3.5" /> Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                   </div>
                 </motion.div>
               ))}
