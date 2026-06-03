@@ -43,6 +43,7 @@ import {
   Navigation,
   Wifi,
   Camera,
+  Gift,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
