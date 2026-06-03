@@ -61,6 +61,7 @@ import PackingAssistant from "./pages/dashboard/PackingAssistant";
 import CommandCenter from "./pages/dashboard/CommandCenter";
 import FlightTracker from "./pages/dashboard/FlightTracker";
 import Connectivity from "./pages/dashboard/Connectivity";
+import Rewards from "./pages/dashboard/Rewards";
 import TravelFeed from "./pages/dashboard/TravelFeed";
 import Wanderfeed from "./pages/Wanderfeed";
 // Business Portal
@@ -244,6 +245,7 @@ const App = () => (
               <Route path="command-center" element={<CommandCenter />} />
               <Route path="flight-tracker" element={<FlightTracker />} />
               <Route path="connectivity" element={<Connectivity />} />
+              <Route path="rewards" element={<Rewards />} />
             </Route>
             <Route path="/wanderfeed" element={<RequireAuth><Wanderfeed /></RequireAuth>} />
             {/* Business Portal Routes */}

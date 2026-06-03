@@ -164,6 +164,18 @@ export default function Ecosystem() {
               Pick the mode that matches your moment. The whole app rearranges
               itself around what matters to you.
             </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/dashboard/rewards">
+                <Button size="lg" className="rounded-full gap-2">
+                  <Star className="w-4 h-4" /> Open Rewards
+                </Button>
+              </Link>
+              <Link to="/dashboard">
+                <Button size="lg" variant="outline" className="rounded-full gap-2 backdrop-blur-md bg-background/40">
+                  Go to Dashboard <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </div>
           </motion.div>
         </div>
       </section>
