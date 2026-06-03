@@ -61,6 +61,7 @@ import PackingAssistant from "./pages/dashboard/PackingAssistant";
 import CommandCenter from "./pages/dashboard/CommandCenter";
 import FlightTracker from "./pages/dashboard/FlightTracker";
 import Connectivity from "./pages/dashboard/Connectivity";
+import Rewards from "./pages/dashboard/Rewards";
 import TravelFeed from "./pages/dashboard/TravelFeed";
 import Wanderfeed from "./pages/Wanderfeed";
 // Business Portal
