@@ -245,6 +245,7 @@ const App = () => (
               <Route path="command-center" element={<CommandCenter />} />
               <Route path="flight-tracker" element={<FlightTracker />} />
               <Route path="connectivity" element={<Connectivity />} />
+              <Route path="rewards" element={<Rewards />} />
             </Route>
             <Route path="/wanderfeed" element={<RequireAuth><Wanderfeed /></RequireAuth>} />
             {/* Business Portal Routes */}
