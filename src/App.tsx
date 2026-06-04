@@ -27,6 +27,7 @@ import ServiceDetail from "./pages/ServiceDetail";
 import SmartSearch from "./pages/SmartSearch";
 import FlightSearch from "./pages/FlightSearch";
 import Ecosystem from "./pages/Ecosystem";
+import AgenticPlatform from "./pages/AgenticPlatform";
 import DashboardLayout from "./pages/dashboard/DashboardLayout";
 import MyTrips from "./pages/dashboard/MyTrips";
 import Upcoming from "./pages/dashboard/Upcoming";
