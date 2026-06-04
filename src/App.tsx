@@ -174,6 +174,7 @@ const App = () => (
             <Route path="/search" element={<SmartSearch />} />
             <Route path="/flights" element={<FlightSearch />} />
             <Route path="/ecosystem" element={<Ecosystem />} />
+            <Route path="/agents" element={<AgenticPlatform />} />
             {/* AeroTravels mobile shell */}
             <Route path="/aero" element={<RequireAuth><AeroShell /></RequireAuth>}>
               <Route index element={<CompanionHome />} />
