@@ -4,6 +4,7 @@ import { Menu, X, Moon, Sun, UtensilsCrossed, Plane, ShoppingBag, Users, Info, S
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import aeroLogo from "@/assets/aero-logo.png.asset.json";
 
 const navLinks = [
   { href: "/", label: "Home", icon: null },
@@ -66,18 +67,15 @@ const Header = () => {
       >
         <div className="flex items-center justify-between h-14 sm:h-16 px-4 sm:px-6">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
+          <Link to="/" className="flex items-center gap-2 group">
             <div className="relative">
               <img
-                src="/assets/logo.png"
-                alt="Aero"
-                className="w-8 h-8 sm:w-9 sm:h-9 transition-transform group-hover:scale-110 group-hover:rotate-6"
+                src={aeroLogo.url}
+                alt="Aero logo"
+                className="h-9 sm:h-10 w-auto object-contain transition-transform group-hover:scale-105"
               />
-              <div className="absolute inset-0 rounded-full bg-primary/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute inset-0 rounded-full bg-primary/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
-            <span className="text-lg sm:text-xl font-display font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-              Aero
-            </span>
           </Link>
 
           {/* Desktop Navigation */}
