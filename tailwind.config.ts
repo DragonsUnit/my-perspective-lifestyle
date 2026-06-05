@@ -14,8 +14,14 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['Sora', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Sora', 'Inter', 'system-ui', 'sans-serif'],
+      },
+      colors: {
+        brand: {
+          green: '#00D396',
+          blue: '#006FFF',
+        },
       },
       colors: {
         border: "hsl(var(--border))",
