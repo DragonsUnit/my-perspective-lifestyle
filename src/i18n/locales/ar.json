@@ -1,0 +1,39 @@
+{
+  "common": {
+    "search": "بحث",
+    "book": "احجز الآن",
+    "loading": "جارٍ التحميل...",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "continue": "متابعة",
+    "back": "رجوع",
+    "from": "من",
+    "perNight": "في الليلة",
+    "guests": "الضيوف",
+    "checkIn": "تسجيل الوصول",
+    "checkOut": "تسجيل المغادرة",
+    "freeCancellation": "إلغاء مجاني",
+    "verifiedStay": "إقامة موثقة",
+    "priceMatch": "ضمان أفضل سعر",
+    "lowestIn30Days": "أدنى سعر خلال 30 يومًا",
+    "language": "اللغة",
+    "currency": "العملة"
+  },
+  "hotels": {
+    "title": "الفنادق",
+    "findStay": "ابحث عن إقامتك",
+    "popular": "وجهات مشهورة",
+    "reviews": "تقييم",
+    "amenities": "وسائل الراحة",
+    "policy": "سياسة الإلغاء",
+    "policyFree": "إلغاء مجاني حتى {{date}}",
+    "policyPartial": "استرداد {{percent}}% حتى {{date}}",
+    "policyNone": "غير قابل للاسترداد بعد {{date}}"
+  },
+  "reviews": {
+    "writeReview": "اكتب تقييماً",
+    "verifiedBadge": "ضيف موثق",
+    "mustBook": "يمكن للضيوف الذين أكملوا الإقامة فقط كتابة التقييمات.",
+    "submitted": "تم إرسال التقييم. شكرًا لك!"
+  }
+}

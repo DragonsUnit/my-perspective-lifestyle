@@ -1,0 +1,39 @@
+{
+  "common": {
+    "search": "Search",
+    "book": "Book now",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "back": "Back",
+    "from": "From",
+    "perNight": "per night",
+    "guests": "Guests",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "freeCancellation": "Free cancellation",
+    "verifiedStay": "Verified stay",
+    "priceMatch": "Price match guarantee",
+    "lowestIn30Days": "Lowest price in 30 days",
+    "language": "Language",
+    "currency": "Currency"
+  },
+  "hotels": {
+    "title": "Hotels",
+    "findStay": "Find your stay",
+    "popular": "Popular destinations",
+    "reviews": "reviews",
+    "amenities": "Amenities",
+    "policy": "Cancellation policy",
+    "policyFree": "Free cancellation until {{date}}",
+    "policyPartial": "{{percent}}% refund until {{date}}",
+    "policyNone": "Non-refundable after {{date}}"
+  },
+  "reviews": {
+    "writeReview": "Write a review",
+    "verifiedBadge": "Verified guest",
+    "mustBook": "Only guests who completed a stay can review.",
+    "submitted": "Review submitted. Thank you!"
+  }
+}

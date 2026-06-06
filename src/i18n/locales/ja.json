@@ -1,0 +1,39 @@
+{
+  "common": {
+    "search": "検索",
+    "book": "予約する",
+    "loading": "読み込み中...",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "continue": "続ける",
+    "back": "戻る",
+    "from": "から",
+    "perNight": "1泊あたり",
+    "guests": "ゲスト",
+    "checkIn": "チェックイン",
+    "checkOut": "チェックアウト",
+    "freeCancellation": "無料キャンセル",
+    "verifiedStay": "認証済み滞在",
+    "priceMatch": "最低価格保証",
+    "lowestIn30Days": "30日間で最安値",
+    "language": "言語",
+    "currency": "通貨"
+  },
+  "hotels": {
+    "title": "ホテル",
+    "findStay": "宿泊先を探す",
+    "popular": "人気の目的地",
+    "reviews": "レビュー",
+    "amenities": "アメニティ",
+    "policy": "キャンセルポリシー",
+    "policyFree": "{{date}}まで無料キャンセル",
+    "policyPartial": "{{date}}まで{{percent}}%返金",
+    "policyNone": "{{date}}以降は返金不可"
+  },
+  "reviews": {
+    "writeReview": "レビューを書く",
+    "verifiedBadge": "認証済みゲスト",
+    "mustBook": "滞在を完了したゲストのみレビューできます。",
+    "submitted": "レビューを送信しました。ありがとうございます！"
+  }
+}

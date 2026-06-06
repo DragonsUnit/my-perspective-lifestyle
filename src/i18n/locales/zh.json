@@ -1,0 +1,39 @@
+{
+  "common": {
+    "search": "搜索",
+    "book": "立即预订",
+    "loading": "加载中...",
+    "save": "保存",
+    "cancel": "取消",
+    "continue": "继续",
+    "back": "返回",
+    "from": "起",
+    "perNight": "每晚",
+    "guests": "宾客",
+    "checkIn": "入住",
+    "checkOut": "退房",
+    "freeCancellation": "免费取消",
+    "verifiedStay": "已验证入住",
+    "priceMatch": "价格保证",
+    "lowestIn30Days": "30天内最低价",
+    "language": "语言",
+    "currency": "货币"
+  },
+  "hotels": {
+    "title": "酒店",
+    "findStay": "寻找住宿",
+    "popular": "热门目的地",
+    "reviews": "评价",
+    "amenities": "设施",
+    "policy": "取消政策",
+    "policyFree": "{{date}}前免费取消",
+    "policyPartial": "{{date}}前可退{{percent}}%",
+    "policyNone": "{{date}}后不可退款"
+  },
+  "reviews": {
+    "writeReview": "写评价",
+    "verifiedBadge": "已验证宾客",
+    "mustBook": "仅完成入住的宾客可以评价。",
+    "submitted": "评价已提交，谢谢！"
+  }
+}
