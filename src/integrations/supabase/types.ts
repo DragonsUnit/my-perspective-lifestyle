@@ -2334,6 +2334,51 @@ export type Database = {
           },
         ]
       }
+      hotel_price_history: {
+        Row: {
+          created_at: string
+          currency: string
+          hotel_id: string
+          id: string
+          price: number
+          room_id: string | null
+          snapshot_date: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          hotel_id: string
+          id?: string
+          price: number
+          room_id?: string | null
+          snapshot_date?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          hotel_id?: string
+          id?: string
+          price?: number
+          room_id?: string | null
+          snapshot_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hotel_price_history_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hotel_price_history_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hotel_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hotel_reviews: {
         Row: {
           booking_id: string | null
@@ -2490,6 +2535,7 @@ export type Database = {
           base_price_per_night: number
           bed_count: number | null
           bed_type: string | null
+          cancellation_policy: Json | null
           created_at: string
           currency: string | null
           description: string | null
@@ -2516,6 +2562,7 @@ export type Database = {
           base_price_per_night?: number
           bed_count?: number | null
           bed_type?: string | null
+          cancellation_policy?: Json | null
           created_at?: string
           currency?: string | null
           description?: string | null
@@ -2542,6 +2589,7 @@ export type Database = {
           base_price_per_night?: number
           bed_count?: number | null
           bed_type?: string | null
+          cancellation_policy?: Json | null
           created_at?: string
           currency?: string | null
           description?: string | null
@@ -3027,6 +3075,8 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          preferred_currency: string
+          preferred_locale: string
           updated_at: string
           user_id: string
         }
@@ -3036,6 +3086,8 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          preferred_currency?: string
+          preferred_locale?: string
           updated_at?: string
           user_id: string
         }
@@ -3045,6 +3097,8 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          preferred_currency?: string
+          preferred_locale?: string
           updated_at?: string
           user_id?: string
         }
@@ -4309,6 +4363,8 @@ export type Database = {
         Returns: boolean
       }
       redeem_reward: { Args: { _reward_id: string }; Returns: string }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "business"
