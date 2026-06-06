@@ -1,0 +1,39 @@
+{
+  "common": {
+    "search": "Suchen",
+    "book": "Buchen",
+    "loading": "Lädt...",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "continue": "Weiter",
+    "back": "Zurück",
+    "from": "Ab",
+    "perNight": "pro Nacht",
+    "guests": "Gäste",
+    "checkIn": "Anreise",
+    "checkOut": "Abreise",
+    "freeCancellation": "Kostenlose Stornierung",
+    "verifiedStay": "Verifizierter Aufenthalt",
+    "priceMatch": "Bestpreis-Garantie",
+    "lowestIn30Days": "Niedrigster Preis in 30 Tagen",
+    "language": "Sprache",
+    "currency": "Währung"
+  },
+  "hotels": {
+    "title": "Hotels",
+    "findStay": "Finden Sie Ihre Unterkunft",
+    "popular": "Beliebte Reiseziele",
+    "reviews": "Bewertungen",
+    "amenities": "Ausstattung",
+    "policy": "Stornierungsbedingungen",
+    "policyFree": "Kostenlose Stornierung bis {{date}}",
+    "policyPartial": "{{percent}}% Erstattung bis {{date}}",
+    "policyNone": "Nicht erstattbar nach {{date}}"
+  },
+  "reviews": {
+    "writeReview": "Bewertung schreiben",
+    "verifiedBadge": "Verifizierter Gast",
+    "mustBook": "Nur Gäste mit abgeschlossenem Aufenthalt können bewerten.",
+    "submitted": "Bewertung gesendet. Vielen Dank!"
+  }
+}
