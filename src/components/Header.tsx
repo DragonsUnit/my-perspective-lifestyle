@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import aeroLogo from "@/assets/aero-logo.png.asset.json";
+import { LanguageCurrencyMenu } from "@/components/LanguageCurrencyMenu";
 
 const navLinks = [
   { href: "/", label: "Home", icon: null },
@@ -118,6 +119,9 @@ const Header = () => {
               <span className="hidden sm:inline">Book a ride</span>
               <span className="sm:hidden">Ride</span>
             </Link>
+
+            <LanguageCurrencyMenu />
+
 
             <button
               onClick={toggleTheme}
