@@ -141,12 +141,14 @@ import AeroOneFlow from "./pages/aero/AeroOneFlow";
 import AeroDNA from "./pages/aero/AeroDNA";
 import AeroGuardian from "./pages/aero/AeroGuardian";
 import AeroAgent from "./pages/aero/AeroAgent";
+import { CurrencyProvider } from "./contexts/CurrencyContext";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+      <CurrencyProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -295,6 +297,7 @@ const App = () => (
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
+      </CurrencyProvider>
     </ThemeProvider>
   </QueryClientProvider>
 );
