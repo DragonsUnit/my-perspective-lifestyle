@@ -59,16 +59,24 @@ Deno.serve(async (req) => {
       value_rating:       clamp(body.value_rating),
     };
 
+    // Pull guest name from profile
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
     const { data: inserted, error } = await supabase
       .from("hotel_reviews")
       .insert({
         hotel_id,
+        booking_id: booking.id,
         user_id: user.id,
+        guest_name: profile?.full_name || user.email?.split("@")[0] || "Guest",
         overall_rating: overall,
         title,
-        content,
+        positive_comment: content,
         is_verified: true,
-        stay_date: booking.check_out_date,
         ...ratings,
       })
       .select()
