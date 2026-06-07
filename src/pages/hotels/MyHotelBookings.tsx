@@ -13,6 +13,7 @@ import {
   Hotel, CalendarDays, MapPin, ArrowRight, Clock,
   CheckCircle2, X, Loader2, Luggage, Star
 } from "lucide-react";
+import { Money } from "@/components/Money";
 
 const statusConfig: Record<string, { color: string; icon: typeof Hotel; label: string }> = {
   pending: { color: "bg-secondary/10 text-secondary border-secondary/20", icon: Clock, label: "Pending" },
@@ -199,7 +200,7 @@ export default function MyHotelBookings() {
                               <span>{booking.nights} nights</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-foreground">${booking.total_amount}</span>
+                              <Money amount={Number(booking.total_amount) || 0} from={booking.currency || "USD"} className="font-bold text-foreground" />
                               <ArrowRight className="w-4 h-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
                             </div>
                           </div>

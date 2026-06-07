@@ -20,8 +20,20 @@ import {
   CalendarDays, Users, Wifi, Car, UtensilsCrossed, Wind,
   Waves, Dumbbell, Coffee, Shield, Clock, Check, X, Sparkles,
   MessageSquare, ArrowLeft, Maximize2, Bed, Ruler, Eye,
-  Loader2, CreditCard, Gem
+  Loader2, CreditCard, Gem, PencilLine
 } from "lucide-react";
+import { Money } from "@/components/Money";
+import { CancellationPolicy, type CancellationPolicyT } from "@/components/CancellationPolicy";
+import { VerifiedReviewBadge } from "@/components/VerifiedReviewBadge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+
+const DEFAULT_CANCELLATION: CancellationPolicyT = {
+  free_until_hours: 48,
+  partial_refund_until_hours: 24,
+  partial_refund_percent: 50,
+  non_refundable_after_hours: 0,
+};
 
 const amenityIcons: Record<string, typeof Wifi> = {
   "WiFi": Wifi, "Free WiFi": Wifi, "Parking": Car, "Free Parking": Car,
@@ -69,35 +81,34 @@ export default function HotelDetail() {
     }
   }, [user]);
 
-  useEffect(() => {
+  const loadHotel = async () => {
     if (!id) return;
-    const fetchHotel = async () => {
-      setLoading(true);
-      try {
-        const { data, error } = await supabase.functions.invoke("hotel-search", {
-          body: {
-            action: "detail",
-            hotelId: id,
-            checkIn: checkIn ? format(checkIn, "yyyy-MM-dd") : undefined,
-            checkOut: checkOut ? format(checkOut, "yyyy-MM-dd") : undefined,
-          },
-        });
-        if (error) throw error;
-        setHotel(data.hotel);
-        setRooms(data.rooms || []);
-        setReviews(data.reviews || []);
-        setReviewBreakdown(data.reviewBreakdown || {});
-        if (data.rooms?.length > 0 && !selectedRoom) {
-          setSelectedRoom(data.rooms[0].id);
-        }
-      } catch {
-        toast({ title: "Hotel not found", variant: "destructive" });
-        navigate("/hotels");
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("hotel-search", {
+        body: {
+          action: "detail",
+          hotelId: id,
+          checkIn: checkIn ? format(checkIn, "yyyy-MM-dd") : undefined,
+          checkOut: checkOut ? format(checkOut, "yyyy-MM-dd") : undefined,
+        },
+      });
+      if (error) throw error;
+      setHotel(data.hotel);
+      setRooms(data.rooms || []);
+      setReviews(data.reviews || []);
+      setReviewBreakdown(data.reviewBreakdown || {});
+      if (data.rooms?.length > 0 && !selectedRoom) {
+        setSelectedRoom(data.rooms[0].id);
       }
-      setLoading(false);
-    };
-    fetchHotel();
-  }, [id, checkIn, checkOut]);
+    } catch {
+      toast({ title: "Hotel not found", variant: "destructive" });
+      navigate("/hotels");
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { loadHotel(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [id, checkIn, checkOut]);
 
   const handleBooking = async () => {
     if (!user) { toast({ title: "Please log in to book", variant: "destructive" }); navigate("/auth"); return; }
@@ -301,9 +312,15 @@ export default function HotelDetail() {
                   <p className="text-sm font-medium text-foreground mb-1">Check-out</p>
                   <p className="text-muted-foreground text-sm">{hotel.check_out_time || "11:00"}</p>
                 </div>
-                {hotel.cancellation_policy && (
+                <div className="md:col-span-2">
+                  <CancellationPolicy
+                    policy={(activeRoom?.cancellation_policy as CancellationPolicyT) || DEFAULT_CANCELLATION}
+                    checkInDate={checkIn}
+                  />
+                </div>
+                {hotel.cancellation_policy && typeof hotel.cancellation_policy === "string" && (
                   <div className="p-4 bg-muted/50 rounded-xl border border-border md:col-span-2">
-                    <p className="text-sm font-medium text-foreground mb-1 flex items-center gap-2"><Shield className="w-4 h-4 text-primary" /> Cancellation Policy</p>
+                    <p className="text-sm font-medium text-foreground mb-1 flex items-center gap-2"><Shield className="w-4 h-4 text-primary" /> Property notes</p>
                     <p className="text-muted-foreground text-sm">{hotel.cancellation_policy}</p>
                   </div>
                 )}
@@ -339,7 +356,7 @@ export default function HotelDetail() {
                                   <p className="text-sm text-muted-foreground capitalize">{room.room_type}</p>
                                 </div>
                                 <div className="text-right">
-                                  <span className="text-2xl font-bold text-foreground">${price}</span>
+                                  <Money amount={price} from={room.currency || "USD"} className="text-2xl font-bold text-foreground" />
                                   <span className="text-sm text-muted-foreground"> / night</span>
                                 </div>
                               </div>
@@ -373,9 +390,12 @@ export default function HotelDetail() {
 
               {/* REVIEWS */}
               <div>
-                <h2 className="font-display text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5" /> Guest Reviews ({reviews.length})
-                </h2>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="font-display text-xl font-semibold text-foreground flex items-center gap-2">
+                    <MessageSquare className="w-5 h-5" /> Guest Reviews ({reviews.length})
+                  </h2>
+                  <WriteReviewButton hotelId={hotel.id} onSubmitted={loadHotel} />
+                </div>
 
                 {reviews.length > 0 ? (
                   <>
@@ -407,17 +427,20 @@ export default function HotelDetail() {
                               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
                                 {rev.guest_name?.[0] || "?"}
                               </div>
-                              <div>
-                                <p className="font-medium text-foreground text-sm">{rev.guest_name}</p>
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                  <span>{format(new Date(rev.created_at), "MMM d, yyyy")}</span>
-                                  {rev.trip_type && <Badge variant="outline" className="text-xs py-0">{rev.trip_type}</Badge>}
-                                </div>
+                            <div>
+                              <p className="font-medium text-foreground text-sm flex items-center gap-2">
+                                {rev.guest_name}
+                                {rev.is_verified && <VerifiedReviewBadge stayDate={rev.created_at} />}
+                              </p>
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <span>{format(new Date(rev.created_at), "MMM d, yyyy")}</span>
+                                {rev.trip_type && <Badge variant="outline" className="text-xs py-0">{rev.trip_type}</Badge>}
                               </div>
                             </div>
-                            <div className="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-sm font-bold">{Number(rev.overall_rating).toFixed(1)}</div>
                           </div>
-                          {rev.title && <p className="font-medium text-foreground mb-2">{rev.title}</p>}
+                          <div className="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-sm font-bold">{Number(rev.overall_rating).toFixed(1)}</div>
+                        </div>
+                        {rev.title && <p className="font-medium text-foreground mb-2">{rev.title}</p>}
                           {rev.positive_comment && (
                             <div className="flex gap-2 mb-2"><span className="text-primary font-bold">+</span><p className="text-sm text-muted-foreground">{rev.positive_comment}</p></div>
                           )}
@@ -447,7 +470,7 @@ export default function HotelDetail() {
             <div className="lg:col-span-1">
               <div className="sticky top-28 bg-card rounded-2xl border border-border p-6 shadow-lg space-y-5">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-foreground">${pricePerNight}</span>
+                  <Money amount={pricePerNight} from={activeRoom?.currency || "USD"} className="text-3xl font-bold text-foreground" />
                   <span className="text-muted-foreground">/ night</span>
                 </div>
 
@@ -490,13 +513,13 @@ export default function HotelDetail() {
                 {nights > 0 && (
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between text-muted-foreground">
-                      <span>${pricePerNight} × {nights} nights</span>
-                      <span>${totalPrice}</span>
+                      <span><Money amount={pricePerNight} from={activeRoom?.currency || "USD"} /> × {nights} nights</span>
+                      <Money amount={totalPrice} from={activeRoom?.currency || "USD"} />
                     </div>
                     <Separator />
                     <div className="flex justify-between font-semibold text-foreground text-base">
                       <span>Total</span>
-                      <span>${totalPrice}</span>
+                      <Money amount={totalPrice} from={activeRoom?.currency || "USD"} />
                     </div>
                   </div>
                 )}
@@ -505,7 +528,7 @@ export default function HotelDetail() {
                   disabled={!checkIn || !checkOut || nights <= 0 || booking || !guestName || !guestEmail}
                   onClick={handleBooking}>
                   {booking ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
-                  {nights > 0 ? `Reserve · $${totalPrice}` : "Select dates to book"}
+                  {nights > 0 ? <>Reserve · <Money amount={totalPrice} from={activeRoom?.currency || "USD"} /></> : "Select dates to book"}
                 </Button>
 
                 <p className="text-xs text-muted-foreground text-center">Free cancellation • Instant confirmation</p>
@@ -530,5 +553,75 @@ export default function HotelDetail() {
         </div>
       </div>
     </PageTransition>
+  );
+}
+
+// -- Inline write-verified-review dialog ---------------------------------
+function WriteReviewButton({ hotelId, onSubmitted }: { hotelId: string; onSubmitted: () => void }) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [overall, setOverall] = useState(8);
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  if (!user) return null;
+
+  const submit = async () => {
+    if (!title.trim() || !content.trim()) {
+      toast({ title: "Add a title and your thoughts", variant: "destructive" });
+      return;
+    }
+    setSubmitting(true);
+    const { data, error } = await supabase.functions.invoke("submit-verified-review", {
+      body: { hotel_id: hotelId, overall_rating: overall, title, content },
+    });
+    setSubmitting(false);
+    if (error || (data as any)?.error) {
+      toast({
+        title: "Couldn't submit review",
+        description: (data as any)?.error || error?.message || "Only verified guests can review.",
+        variant: "destructive",
+      });
+      return;
+    }
+    toast({ title: "✓ Verified review posted" });
+    setOpen(false);
+    setTitle(""); setContent("");
+    onSubmitted();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" className="gap-2"><PencilLine className="w-4 h-4" /> Write a review</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Verified guest review</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 py-2">
+          <div>
+            <Label className="text-xs text-muted-foreground">Overall rating: <span className="font-semibold text-foreground">{overall} / 10</span></Label>
+            <input type="range" min={1} max={10} value={overall} onChange={e => setOverall(Number(e.target.value))} className="w-full accent-primary" />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Title</Label>
+            <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="A great stay" maxLength={120} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Your review</Label>
+            <Textarea value={content} onChange={e => setContent(e.target.value)} rows={4} placeholder="What stood out?" maxLength={4000} />
+          </div>
+          <p className="text-xs text-muted-foreground">Only travelers with a completed booking at this property can post a verified review.</p>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={submit} disabled={submitting}>
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Post review"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
