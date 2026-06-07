@@ -428,17 +428,20 @@ export default function HotelDetail() {
                               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
                                 {rev.guest_name?.[0] || "?"}
                               </div>
-                              <div>
-                                <p className="font-medium text-foreground text-sm">{rev.guest_name}</p>
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                  <span>{format(new Date(rev.created_at), "MMM d, yyyy")}</span>
-                                  {rev.trip_type && <Badge variant="outline" className="text-xs py-0">{rev.trip_type}</Badge>}
-                                </div>
+                            <div>
+                              <p className="font-medium text-foreground text-sm flex items-center gap-2">
+                                {rev.guest_name}
+                                {rev.is_verified && <VerifiedReviewBadge stayDate={rev.created_at} />}
+                              </p>
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <span>{format(new Date(rev.created_at), "MMM d, yyyy")}</span>
+                                {rev.trip_type && <Badge variant="outline" className="text-xs py-0">{rev.trip_type}</Badge>}
                               </div>
                             </div>
-                            <div className="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-sm font-bold">{Number(rev.overall_rating).toFixed(1)}</div>
                           </div>
-                          {rev.title && <p className="font-medium text-foreground mb-2">{rev.title}</p>}
+                          <div className="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-sm font-bold">{Number(rev.overall_rating).toFixed(1)}</div>
+                        </div>
+                        {rev.title && <p className="font-medium text-foreground mb-2">{rev.title}</p>}
                           {rev.positive_comment && (
                             <div className="flex gap-2 mb-2"><span className="text-primary font-bold">+</span><p className="text-sm text-muted-foreground">{rev.positive_comment}</p></div>
                           )}
