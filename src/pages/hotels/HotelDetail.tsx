@@ -391,9 +391,12 @@ export default function HotelDetail() {
 
               {/* REVIEWS */}
               <div>
-                <h2 className="font-display text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5" /> Guest Reviews ({reviews.length})
-                </h2>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="font-display text-xl font-semibold text-foreground flex items-center gap-2">
+                    <MessageSquare className="w-5 h-5" /> Guest Reviews ({reviews.length})
+                  </h2>
+                  <WriteReviewButton hotelId={hotel.id} onSubmitted={loadHotel} />
+                </div>
 
                 {reviews.length > 0 ? (
                   <>
