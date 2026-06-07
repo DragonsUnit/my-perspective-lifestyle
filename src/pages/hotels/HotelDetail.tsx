@@ -20,8 +20,20 @@ import {
   CalendarDays, Users, Wifi, Car, UtensilsCrossed, Wind,
   Waves, Dumbbell, Coffee, Shield, Clock, Check, X, Sparkles,
   MessageSquare, ArrowLeft, Maximize2, Bed, Ruler, Eye,
-  Loader2, CreditCard, Gem
+  Loader2, CreditCard, Gem, PencilLine
 } from "lucide-react";
+import { Money } from "@/components/Money";
+import { CancellationPolicy, type CancellationPolicyT } from "@/components/CancellationPolicy";
+import { VerifiedReviewBadge } from "@/components/VerifiedReviewBadge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+
+const DEFAULT_CANCELLATION: CancellationPolicyT = {
+  free_until_hours: 48,
+  partial_refund_until_hours: 24,
+  partial_refund_percent: 50,
+  non_refundable_after_hours: 0,
+};
 
 const amenityIcons: Record<string, typeof Wifi> = {
   "WiFi": Wifi, "Free WiFi": Wifi, "Parking": Car, "Free Parking": Car,
