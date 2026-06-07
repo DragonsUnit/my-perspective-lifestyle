@@ -555,3 +555,73 @@ export default function HotelDetail() {
     </PageTransition>
   );
 }
+
+// -- Inline write-verified-review dialog ---------------------------------
+function WriteReviewButton({ hotelId, onSubmitted }: { hotelId: string; onSubmitted: () => void }) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [overall, setOverall] = useState(8);
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  if (!user) return null;
+
+  const submit = async () => {
+    if (!title.trim() || !content.trim()) {
+      toast({ title: "Add a title and your thoughts", variant: "destructive" });
+      return;
+    }
+    setSubmitting(true);
+    const { data, error } = await supabase.functions.invoke("submit-verified-review", {
+      body: { hotel_id: hotelId, overall_rating: overall, title, content },
+    });
+    setSubmitting(false);
+    if (error || (data as any)?.error) {
+      toast({
+        title: "Couldn't submit review",
+        description: (data as any)?.error || error?.message || "Only verified guests can review.",
+        variant: "destructive",
+      });
+      return;
+    }
+    toast({ title: "✓ Verified review posted" });
+    setOpen(false);
+    setTitle(""); setContent("");
+    onSubmitted();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" className="gap-2"><PencilLine className="w-4 h-4" /> Write a review</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Verified guest review</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 py-2">
+          <div>
+            <Label className="text-xs text-muted-foreground">Overall rating: <span className="font-semibold text-foreground">{overall} / 10</span></Label>
+            <input type="range" min={1} max={10} value={overall} onChange={e => setOverall(Number(e.target.value))} className="w-full accent-primary" />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Title</Label>
+            <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="A great stay" maxLength={120} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Your review</Label>
+            <Textarea value={content} onChange={e => setContent(e.target.value)} rows={4} placeholder="What stood out?" maxLength={4000} />
+          </div>
+          <p className="text-xs text-muted-foreground">Only travelers with a completed booking at this property can post a verified review.</p>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={submit} disabled={submitting}>
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Post review"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
