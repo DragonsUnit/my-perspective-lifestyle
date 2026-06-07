@@ -357,7 +357,7 @@ export default function HotelDetail() {
                                   <p className="text-sm text-muted-foreground capitalize">{room.room_type}</p>
                                 </div>
                                 <div className="text-right">
-                                  <span className="text-2xl font-bold text-foreground">${price}</span>
+                                  <Money amount={price} from={room.currency || "USD"} className="text-2xl font-bold text-foreground" />
                                   <span className="text-sm text-muted-foreground"> / night</span>
                                 </div>
                               </div>
