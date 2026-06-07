@@ -81,35 +81,34 @@ export default function HotelDetail() {
     }
   }, [user]);
 
-  useEffect(() => {
+  const loadHotel = async () => {
     if (!id) return;
-    const fetchHotel = async () => {
-      setLoading(true);
-      try {
-        const { data, error } = await supabase.functions.invoke("hotel-search", {
-          body: {
-            action: "detail",
-            hotelId: id,
-            checkIn: checkIn ? format(checkIn, "yyyy-MM-dd") : undefined,
-            checkOut: checkOut ? format(checkOut, "yyyy-MM-dd") : undefined,
-          },
-        });
-        if (error) throw error;
-        setHotel(data.hotel);
-        setRooms(data.rooms || []);
-        setReviews(data.reviews || []);
-        setReviewBreakdown(data.reviewBreakdown || {});
-        if (data.rooms?.length > 0 && !selectedRoom) {
-          setSelectedRoom(data.rooms[0].id);
-        }
-      } catch {
-        toast({ title: "Hotel not found", variant: "destructive" });
-        navigate("/hotels");
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("hotel-search", {
+        body: {
+          action: "detail",
+          hotelId: id,
+          checkIn: checkIn ? format(checkIn, "yyyy-MM-dd") : undefined,
+          checkOut: checkOut ? format(checkOut, "yyyy-MM-dd") : undefined,
+        },
+      });
+      if (error) throw error;
+      setHotel(data.hotel);
+      setRooms(data.rooms || []);
+      setReviews(data.reviews || []);
+      setReviewBreakdown(data.reviewBreakdown || {});
+      if (data.rooms?.length > 0 && !selectedRoom) {
+        setSelectedRoom(data.rooms[0].id);
       }
-      setLoading(false);
-    };
-    fetchHotel();
-  }, [id, checkIn, checkOut]);
+    } catch {
+      toast({ title: "Hotel not found", variant: "destructive" });
+      navigate("/hotels");
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { loadHotel(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [id, checkIn, checkOut]);
 
   const handleBooking = async () => {
     if (!user) { toast({ title: "Please log in to book", variant: "destructive" }); navigate("/auth"); return; }
