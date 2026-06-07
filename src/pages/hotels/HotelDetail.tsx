@@ -528,7 +528,7 @@ export default function HotelDetail() {
                   disabled={!checkIn || !checkOut || nights <= 0 || booking || !guestName || !guestEmail}
                   onClick={handleBooking}>
                   {booking ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
-                  {nights > 0 ? `Reserve · $${totalPrice}` : "Select dates to book"}
+                  {nights > 0 ? <>Reserve · <Money amount={totalPrice} from={activeRoom?.currency || "USD"} /></> : "Select dates to book"}
                 </Button>
 
                 <p className="text-xs text-muted-foreground text-center">Free cancellation • Instant confirmation</p>
