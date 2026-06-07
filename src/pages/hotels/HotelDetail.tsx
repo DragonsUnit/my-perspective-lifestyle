@@ -470,7 +470,7 @@ export default function HotelDetail() {
             <div className="lg:col-span-1">
               <div className="sticky top-28 bg-card rounded-2xl border border-border p-6 shadow-lg space-y-5">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-foreground">${pricePerNight}</span>
+                  <Money amount={pricePerNight} from={activeRoom?.currency || "USD"} className="text-3xl font-bold text-foreground" />
                   <span className="text-muted-foreground">/ night</span>
                 </div>
 
