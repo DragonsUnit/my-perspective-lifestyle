@@ -513,13 +513,13 @@ export default function HotelDetail() {
                 {nights > 0 && (
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between text-muted-foreground">
-                      <span>${pricePerNight} × {nights} nights</span>
-                      <span>${totalPrice}</span>
+                      <span><Money amount={pricePerNight} from={activeRoom?.currency || "USD"} /> × {nights} nights</span>
+                      <Money amount={totalPrice} from={activeRoom?.currency || "USD"} />
                     </div>
                     <Separator />
                     <div className="flex justify-between font-semibold text-foreground text-base">
                       <span>Total</span>
-                      <span>${totalPrice}</span>
+                      <Money amount={totalPrice} from={activeRoom?.currency || "USD"} />
                     </div>
                   </div>
                 )}
