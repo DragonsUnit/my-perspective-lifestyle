@@ -313,9 +313,15 @@ export default function HotelDetail() {
                   <p className="text-sm font-medium text-foreground mb-1">Check-out</p>
                   <p className="text-muted-foreground text-sm">{hotel.check_out_time || "11:00"}</p>
                 </div>
-                {hotel.cancellation_policy && (
+                <div className="md:col-span-2">
+                  <CancellationPolicy
+                    policy={(activeRoom?.cancellation_policy as CancellationPolicyT) || DEFAULT_CANCELLATION}
+                    checkInDate={checkIn}
+                  />
+                </div>
+                {hotel.cancellation_policy && typeof hotel.cancellation_policy === "string" && (
                   <div className="p-4 bg-muted/50 rounded-xl border border-border md:col-span-2">
-                    <p className="text-sm font-medium text-foreground mb-1 flex items-center gap-2"><Shield className="w-4 h-4 text-primary" /> Cancellation Policy</p>
+                    <p className="text-sm font-medium text-foreground mb-1 flex items-center gap-2"><Shield className="w-4 h-4 text-primary" /> Property notes</p>
                     <p className="text-muted-foreground text-sm">{hotel.cancellation_policy}</p>
                   </div>
                 )}
