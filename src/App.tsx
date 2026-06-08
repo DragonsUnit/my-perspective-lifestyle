@@ -26,6 +26,7 @@ import Services from "./pages/Services";
 import ServiceDetail from "./pages/ServiceDetail";
 import SmartSearch from "./pages/SmartSearch";
 import FlightSearch from "./pages/FlightSearch";
+import ExternalInventory from "./pages/ExternalInventory";
 import Ecosystem from "./pages/Ecosystem";
 import AgenticPlatform from "./pages/AgenticPlatform";
 import DashboardLayout from "./pages/dashboard/DashboardLayout";
@@ -176,6 +177,7 @@ const App = () => (
             <Route path="/search" element={<SmartSearch />} />
             <Route path="/flights" element={<FlightSearch />} />
             <Route path="/ecosystem" element={<Ecosystem />} />
+            <Route path="/inventory" element={<ExternalInventory />} />
             <Route path="/agents" element={<AgenticPlatform />} />
             {/* AeroTravels mobile shell */}
             <Route path="/aero" element={<RequireAuth><AeroShell /></RequireAuth>}>
