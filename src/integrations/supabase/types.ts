@@ -1404,6 +1404,72 @@ export type Database = {
         }
         Relationships: []
       }
+      external_bookings: {
+        Row: {
+          booking_type: string
+          cancellation_policy: Json | null
+          cancelled_at: string | null
+          check_in: string | null
+          check_out: string | null
+          created_at: string
+          currency: string
+          guest_email: string | null
+          guest_name: string | null
+          id: string
+          payload: Json
+          provider: string
+          provider_booking_id: string | null
+          provider_reference: string | null
+          status: string
+          total_amount: number
+          travel_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          booking_type: string
+          cancellation_policy?: Json | null
+          cancelled_at?: string | null
+          check_in?: string | null
+          check_out?: string | null
+          created_at?: string
+          currency?: string
+          guest_email?: string | null
+          guest_name?: string | null
+          id?: string
+          payload?: Json
+          provider: string
+          provider_booking_id?: string | null
+          provider_reference?: string | null
+          status?: string
+          total_amount?: number
+          travel_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          booking_type?: string
+          cancellation_policy?: Json | null
+          cancelled_at?: string | null
+          check_in?: string | null
+          check_out?: string | null
+          created_at?: string
+          currency?: string
+          guest_email?: string | null
+          guest_name?: string | null
+          id?: string
+          payload?: Json
+          provider?: string
+          provider_booking_id?: string | null
+          provider_reference?: string | null
+          status?: string
+          total_amount?: number
+          travel_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       feed_comments: {
         Row: {
           content: string
