@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { 
   Bell, Globe, Lock, Moon, Shield, Smartphone, 
-  Mail, Eye, EyeOff, Trash2, ChevronRight 
+  Mail, Eye, EyeOff, Trash2, ChevronRight, Sparkles
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { getScrollbarStyle, setScrollbarStyle, type ScrollbarStyle } from "@/lib/scrollbarStyle";
 
 const Settings = () => {
   const [settings, setSettings] = useState({
@@ -17,9 +18,16 @@ const Settings = () => {
     darkMode: false,
   });
 
+  const [scrollbar, setScrollbar] = useState<ScrollbarStyle>(getScrollbarStyle());
+
+  useEffect(() => {
+    setScrollbarStyle(scrollbar);
+  }, [scrollbar]);
+
   const toggleSetting = (key: keyof typeof settings) => {
     setSettings({ ...settings, [key]: !settings[key] });
   };
+
 
   return (
     <div className="space-y-6 max-w-2xl">
