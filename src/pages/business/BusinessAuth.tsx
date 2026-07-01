@@ -78,7 +78,7 @@ export default function BusinessAuth() {
           .from("business_profiles")
           .select("id")
           .eq("user_id", data.user.id)
-          .single();
+          .maybeSingle();
 
         if (!profile) {
           toast({ title: "No business profile found", description: "Please sign up as a business user first.", variant: "destructive" });
