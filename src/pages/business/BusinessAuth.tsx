@@ -27,6 +27,9 @@ export default function BusinessAuth() {
   const [businessType, setBusinessType] = useState<BusinessType | "">("");
   const [phone, setPhone] = useState("");
 
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetSending, setResetSending] = useState(false);
+
   useEffect(() => {
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
@@ -35,12 +38,32 @@ export default function BusinessAuth() {
           .from("business_profiles")
           .select("id")
           .eq("user_id", session.user.id)
-          .single();
+          .maybeSingle();
         if (profile) navigate("/business");
       }
     };
     checkSession();
   }, [navigate]);
+
+  const handleForgotPassword = async () => {
+    if (!email) {
+      toast({ title: "Enter your email", description: "Type your email above, then click Forgot password.", variant: "destructive" });
+      return;
+    }
+    setResetSending(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw error;
+      toast({ title: "Reset email sent", description: "Check your inbox for a password reset link." });
+      setForgotMode(false);
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setResetSending(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
