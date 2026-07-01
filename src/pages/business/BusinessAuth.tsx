@@ -268,7 +268,20 @@ export default function BusinessAuth() {
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
+              </div>
+
+              {isLogin && (
+                <div className="flex justify-end -mt-2">
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    disabled={resetSending}
+                    className="text-sm text-primary hover:underline font-medium disabled:opacity-50"
+                  >
+                    {resetSending ? "Sending..." : "Forgot password?"}
+                  </button>
                 </div>
+              )}
               </div>
 
               <motion.button
