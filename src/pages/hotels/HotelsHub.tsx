@@ -19,6 +19,9 @@ import {
   Users, Moon, Sunset, Flower2, ArrowRight,
   Shield, Eye, Loader2
 } from "lucide-react";
+import { Money } from "@/components/Money";
+import { LowestPriceBadge } from "@/components/LowestPriceBadge";
+import { CancellationPolicy } from "@/components/CancellationPolicy";
 
 import heroImg from "@/assets/hotel-cliffside.jpg";
 import resortImg from "@/assets/hotel-resort.jpg";
@@ -420,11 +423,16 @@ export default function HotelsHub() {
                             {amenities.length > 3 && <span className="text-xs px-3 py-1.5 bg-primary/10 rounded-full text-primary font-medium">+{amenities.length - 3}</span>}
                           </div>
 
+                          <div className="flex items-center gap-2 mt-3">
+                            <CancellationPolicy compact policy={{ free_until_hours: 48, partial_refund_percent: 50, partial_refund_until_hours: 24 }} />
+                            {!isDemo && <LowestPriceBadge hotelId={stay.id} currentPrice={price} />}
+                          </div>
+
                           <div className="flex items-end justify-between pt-3 mt-3 border-t border-border">
                             <div>
                               <span className="text-xs text-muted-foreground">from</span>
                               <div className="flex items-baseline gap-1">
-                                <span className="text-2xl font-bold text-foreground">${price}</span>
+                                <Money amount={price} className="text-2xl font-bold text-foreground" />
                                 <span className="text-sm text-muted-foreground">/ night</span>
                               </div>
                             </div>
