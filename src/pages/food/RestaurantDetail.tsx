@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
+import { Money } from "@/components/Money";
 
 interface MenuItem {
   id: string;
@@ -309,7 +310,7 @@ export default function RestaurantDetail() {
                     <div className="flex items-center gap-2 text-sm"><Phone className="w-4 h-4 text-primary" /> {restaurant.phone}</div>
                   )}
                   {restaurant.min_order_amount > 0 && (
-                    <p className="text-sm text-muted-foreground">Minimum order: ${restaurant.min_order_amount}</p>
+                    <p className="text-sm text-muted-foreground">Minimum order: <Money amount={restaurant.min_order_amount} /></p>
                   )}
                 </Card>
               </TabsContent>
@@ -334,7 +335,7 @@ export default function RestaurantDetail() {
                       <div key={c.menuItem.id} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{c.menuItem.name}</p>
-                          <p className="text-xs text-muted-foreground">${c.menuItem.price.toFixed(2)} × {c.quantity}</p>
+                          <p className="text-xs text-muted-foreground"><Money amount={c.menuItem.price} /> × {c.quantity}</p>
                         </div>
                         <div className="flex items-center gap-1.5 ml-3">
                           <Button size="icon" variant="outline" className="h-6 w-6 rounded-full"
@@ -347,17 +348,17 @@ export default function RestaurantDetail() {
                             <Plus className="w-3 h-3" />
                           </Button>
                         </div>
-                        <span className="font-semibold text-sm ml-3">${(c.menuItem.price * c.quantity).toFixed(2)}</span>
+                        <Money amount={c.menuItem.price * c.quantity} className="font-semibold text-sm ml-3" />
                       </div>
                     ))}
                     <div className="pt-3 border-t border-border space-y-2">
-                      <div className="flex justify-between text-sm"><span>Subtotal</span><span>${cartTotal.toFixed(2)}</span></div>
+                      <div className="flex justify-between text-sm"><span>Subtotal</span><Money amount={cartTotal} /></div>
                       {restaurant.delivery_available && restaurant.delivery_fee > 0 && (
-                        <div className="flex justify-between text-sm"><span>Delivery Fee</span><span>${restaurant.delivery_fee.toFixed(2)}</span></div>
+                        <div className="flex justify-between text-sm"><span>Delivery Fee</span><Money amount={restaurant.delivery_fee} /></div>
                       )}
                       <div className="flex justify-between font-bold text-lg pt-2 border-t border-border">
                         <span>Total</span>
-                        <span className="text-primary">${(cartTotal + (restaurant.delivery_fee || 0)).toFixed(2)}</span>
+                        <Money amount={cartTotal + (restaurant.delivery_fee || 0)} className="text-primary" />
                       </div>
                     </div>
                     <div className="grid gap-2 pt-2">
