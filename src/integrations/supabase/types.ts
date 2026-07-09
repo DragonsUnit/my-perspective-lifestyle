@@ -61,9 +61,12 @@ export type Database = {
       bookings: {
         Row: {
           adults: number
+          cancellation_policy: Json | null
           children: number
           created_at: string
+          currency: string
           customer_name: string | null
+          customer_phone: string | null
           destination_image: string | null
           destination_name: string
           email: string
@@ -78,9 +81,12 @@ export type Database = {
         }
         Insert: {
           adults?: number
+          cancellation_policy?: Json | null
           children?: number
           created_at?: string
+          currency?: string
           customer_name?: string | null
+          customer_phone?: string | null
           destination_image?: string | null
           destination_name: string
           email: string
@@ -95,9 +101,12 @@ export type Database = {
         }
         Update: {
           adults?: number
+          cancellation_policy?: Json | null
           children?: number
           created_at?: string
+          currency?: string
           customer_name?: string | null
+          customer_phone?: string | null
           destination_image?: string | null
           destination_name?: string
           email?: string
