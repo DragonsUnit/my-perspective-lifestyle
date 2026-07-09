@@ -288,6 +288,7 @@ const Index = () => {
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingEmail, setBookingEmail] = useState("");
   const [bookingName, setBookingName] = useState("");
+  const [bookingPhone, setBookingPhone] = useState("");
   const [travelDate, setTravelDate] = useState<Date>();
   const [returnDate, setReturnDate] = useState<Date>();
   const [travelers, setTravelers] = useState({ adults: 2, children: 0 });
