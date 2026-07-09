@@ -260,6 +260,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
+  const { currency, convert } = useCurrency();
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"]
