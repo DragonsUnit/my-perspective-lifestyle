@@ -1408,6 +1408,11 @@ const Index = () => {
                         </div>
                       </div>
 
+                      <div>
+                        <label className="text-sm font-medium mb-1.5 block">Phone (optional, for SMS updates)</label>
+                        <input type="tel" value={bookingPhone} onChange={e => setBookingPhone(e.target.value)} placeholder="+1 555 000 0000" className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm" />
+                      </div>
+
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <label className="text-sm font-medium mb-1.5 block">Travel Date *</label>
