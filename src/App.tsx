@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import Index from "./pages/Index";
+import BookingConfirmation from "./pages/BookingConfirmation";
 import Article from "./pages/Article";
 import Wellness from "./pages/Wellness";
 import Travel from "./pages/Travel";
@@ -157,6 +158,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/booking/:bookingId" element={<BookingConfirmation />} />
             <Route path="/article/:id" element={<Article />} />
             <Route path="/wellness" element={<Wellness />} />
             <Route path="/travel" element={<Travel />} />

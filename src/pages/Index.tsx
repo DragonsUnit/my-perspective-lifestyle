@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import HeroScene3D from "@/components/3d/HeroScene3D";
 import { WhyAeroSection } from "@/components/aero/WhyAeroSection";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -259,6 +260,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
+  const { currency, convert } = useCurrency();
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"]
@@ -288,6 +290,7 @@ const Index = () => {
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingEmail, setBookingEmail] = useState("");
   const [bookingName, setBookingName] = useState("");
+  const [bookingPhone, setBookingPhone] = useState("");
   const [travelDate, setTravelDate] = useState<Date>();
   const [returnDate, setReturnDate] = useState<Date>();
   const [travelers, setTravelers] = useState({ adults: 2, children: 0 });
@@ -328,8 +331,11 @@ const Index = () => {
     }
     setBookingLoading(true);
     try {
-      const totalPrice = calculateTotal();
+      const totalPrice = calculateTotal(); // in USD (destination.price is USD)
       const extraLabels = extras.map(id => extraOptions.find(e => e.id === id)?.label || id);
+      const displayCurrency = currency || "USD";
+      const displayTotal = Math.round(convert(totalPrice, "USD") * 100) / 100;
+      const cancellationPolicy = { free_until_hours: 48, partial_refund_until_hours: 24, partial_refund_percent: 50, non_refundable_after_hours: 0 };
       const { data: booking, error: bookingError } = await supabase
         .from("bookings")
         .insert({
@@ -341,25 +347,29 @@ const Index = () => {
           adults: travelers.adults,
           children: travelers.children,
           extras: extraLabels,
-          total_price: totalPrice,
+          total_price: displayTotal,
+          currency: displayCurrency,
           email: bookingEmail,
           customer_name: bookingName || null,
-          status: "pending",
+          customer_phone: bookingPhone || null,
+          cancellation_policy: cancellationPolicy,
+          status: "confirmed",
         })
         .select()
         .single();
       if (bookingError) throw bookingError;
-      await supabase.functions.invoke("send-booking-confirmation", {
+      supabase.functions.invoke("send-booking-confirmation", {
         body: {
-          email: bookingEmail, customerName: bookingName,
+          email: bookingEmail, phone: bookingPhone || null, customerName: bookingName,
           destinationName: selectedDestination.name,
           travelDate: format(travelDate, "MMM d, yyyy"),
           returnDate: format(returnDate, "MMM d, yyyy"),
           adults: travelers.adults, children: travelers.children,
-          extras: extraLabels, totalPrice, bookingId: booking.id,
+          extras: extraLabels,
+          totalPrice: displayTotal, currency: displayCurrency,
+          bookingId: booking.id, cancellationPolicy,
         },
-      });
-      toast({ title: "Booking Confirmed!", description: "Check your email for confirmation details." });
+      }).catch((e) => console.error("email send failed", e));
       setSelectedDestination(null);
       setShowBookingForm(false);
       setTravelDate(undefined);
@@ -368,13 +378,15 @@ const Index = () => {
       setExtras([]);
       setBookingEmail("");
       setBookingName("");
-      if (user) navigate("/dashboard");
+      setBookingPhone("");
+      navigate(`/booking/${booking.id}`);
     } catch (error: any) {
       toast({ title: "Booking Failed", description: error.message || "Something went wrong.", variant: "destructive" });
     } finally {
       setBookingLoading(false);
     }
   };
+
 
   const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
@@ -1394,6 +1406,11 @@ const Index = () => {
                           <label className="text-sm font-medium mb-1.5 block">Email *</label>
                           <input type="email" value={bookingEmail} onChange={e => setBookingEmail(e.target.value)} placeholder="your@email.com" className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm" />
                         </div>
+                      </div>
+
+                      <div>
+                        <label className="text-sm font-medium mb-1.5 block">Phone (optional, for SMS updates)</label>
+                        <input type="tel" value={bookingPhone} onChange={e => setBookingPhone(e.target.value)} placeholder="+1 555 000 0000" className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm" />
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
