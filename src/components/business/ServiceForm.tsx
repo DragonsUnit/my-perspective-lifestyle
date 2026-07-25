@@ -28,6 +28,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/use-toast";
 import { Loader2, Upload, X, Plus } from "lucide-react";
+import AIImageGenerator from "@/components/business/AIImageGenerator";
 
 const serviceSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").max(100),
