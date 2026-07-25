@@ -7,13 +7,24 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Sparkles, Loader2, Image as ImageIcon, LayoutTemplate } from "lucide-react";
+import { Sparkles, Loader2, Image as ImageIcon, LayoutTemplate, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Props {
   businessId: string;
   serviceTitle?: string;
   onImageGenerated: (url: string) => void;
 }
+
+const VARIATION_COUNT = 4;
+
+const STYLE_VARIANTS = [
+  "cinematic golden hour lighting, aspirational tourism photography, ultra-detailed",
+  "bright airy daylight, editorial magazine composition, crisp and clean",
+  "moody dramatic lighting, rich saturated colors, premium lifestyle framing",
+  "wide-angle vibrant scene, natural candid feel, travel documentary style",
+  "soft pastel tones, dreamy atmospheric haze, boutique luxury vibe",
+];
 
 export default function AIImageGenerator({ businessId, serviceTitle, onImageGenerated }: Props) {
   const [open, setOpen] = useState(false);
@@ -22,51 +33,74 @@ export default function AIImageGenerator({ businessId, serviceTitle, onImageGene
   const [headline, setHeadline] = useState(serviceTitle || "");
   const [subtitle, setSubtitle] = useState("");
   const [loading, setLoading] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [variations, setVariations] = useState<(string | null)[]>([]);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
-  const buildPrompt = () => {
+  const buildPrompt = (styleHint: string) => {
     if (mode === "poster") {
       return `Design a stunning promotional travel poster. Scene: ${prompt || serviceTitle || "premium travel experience"}. ` +
         `Render the poster title text "${headline}" as large bold typography integrated into the composition. ` +
         (subtitle ? `Add smaller elegant subtitle text "${subtitle}" beneath the title. ` : "") +
-        `Style: vibrant, cinematic, high-end tourism marketing poster, magazine-quality, clean typographic layout with balanced negative space.`;
+        `Style: ${styleHint}, magazine-quality poster, clean typographic layout with balanced negative space.`;
     }
-    return prompt;
+    return `${prompt}. Style: ${styleHint}.`;
   };
 
-  const handleGenerate = async () => {
-    const finalPrompt = buildPrompt().trim();
-    if (!finalPrompt) {
-      toast({ title: "Add a description", variant: "destructive" });
-      return;
-    }
-    setLoading(true);
-    setPreview(null);
+  const generateOne = async (styleHint: string, idx: number) => {
     try {
       const { data, error } = await supabase.functions.invoke("ai-media-studio", {
-        body: { prompt: finalPrompt, businessId, action: "generate-image" },
+        body: { prompt: buildPrompt(styleHint), businessId, action: "generate-image" },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       const url = data?.media?.media_url;
       if (!url) throw new Error("No image returned");
-      setPreview(url);
-      toast({ title: mode === "poster" ? "Poster generated" : "Image generated" });
+      setVariations((prev) => {
+        const next = [...prev];
+        next[idx] = url;
+        return next;
+      });
     } catch (e: any) {
-      toast({ title: "Generation failed", description: e.message, variant: "destructive" });
-    } finally {
-      setLoading(false);
+      setVariations((prev) => {
+        const next = [...prev];
+        next[idx] = null;
+        return next;
+      });
+      console.error(`Variation ${idx} failed:`, e.message);
+    }
+  };
+
+  const handleGenerate = async () => {
+    const base = mode === "poster" ? (prompt || serviceTitle || "") : prompt;
+    if (!base.trim()) {
+      toast({ title: "Add a description", variant: "destructive" });
+      return;
+    }
+    setLoading(true);
+    setSelectedIdx(null);
+    setVariations(Array(VARIATION_COUNT).fill(undefined) as any);
+
+    const styles = STYLE_VARIANTS.slice(0, VARIATION_COUNT);
+    const results = await Promise.allSettled(styles.map((s, i) => generateOne(s, i)));
+    const successes = results.filter((r) => r.status === "fulfilled").length;
+    setLoading(false);
+    if (successes === 0) {
+      toast({ title: "Generation failed", description: "No variations produced. Try again.", variant: "destructive" });
+    } else {
+      toast({ title: `${successes} variation${successes > 1 ? "s" : ""} ready`, description: "Pick your favorite below." });
     }
   };
 
   const handleUse = () => {
-    if (preview) {
-      onImageGenerated(preview);
-      toast({ title: "Added to service images" });
-      setOpen(false);
-      setPreview(null);
-      setPrompt("");
-    }
+    if (selectedIdx === null) return;
+    const url = variations[selectedIdx];
+    if (!url) return;
+    onImageGenerated(url);
+    toast({ title: "Added to service images" });
+    setOpen(false);
+    setVariations([]);
+    setSelectedIdx(null);
+    setPrompt("");
   };
 
   return (
@@ -77,14 +111,14 @@ export default function AIImageGenerator({ businessId, serviceTitle, onImageGene
           AI Generate
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-primary" />
             AI Image & Poster Studio
           </DialogTitle>
           <DialogDescription>
-            Generate professional visuals for your listing — photorealistic images or branded promotional posters.
+            One click generates {VARIATION_COUNT} unique variations — pick your favorite.
           </DialogDescription>
         </DialogHeader>
 
@@ -97,7 +131,7 @@ export default function AIImageGenerator({ businessId, serviceTitle, onImageGene
           <TabsContent value="image" className="space-y-3 pt-3">
             <Label>Describe the scene</Label>
             <Textarea
-              placeholder={`e.g. "${serviceTitle || "Sunset infinity pool overlooking the ocean"}, golden hour, aspirational travel photography"`}
+              placeholder={`e.g. "${serviceTitle || "Sunset infinity pool overlooking the ocean"}, aspirational travel photography"`}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               className="min-h-[100px]"
@@ -125,20 +159,53 @@ export default function AIImageGenerator({ businessId, serviceTitle, onImageGene
           </TabsContent>
         </Tabs>
 
-        {preview && (
-          <div className="rounded-lg overflow-hidden border">
-            <img src={preview} alt="Preview" className="w-full h-auto" />
+        {variations.length > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+            {variations.map((url, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => url && setSelectedIdx(i)}
+                disabled={!url}
+                className={cn(
+                  "relative aspect-square rounded-lg overflow-hidden border-2 transition-all group",
+                  selectedIdx === i ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-primary/50",
+                  !url && "cursor-not-allowed"
+                )}
+              >
+                {url ? (
+                  <>
+                    <img src={url} alt={`Variation ${i + 1}`} className="w-full h-full object-cover" />
+                    {selectedIdx === i && (
+                      <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
+                        <div className="bg-primary text-primary-foreground rounded-full p-2">
+                          <Check className="w-5 h-5" />
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : url === null ? (
+                  <div className="w-full h-full flex items-center justify-center bg-muted text-xs text-muted-foreground p-2 text-center">
+                    Failed
+                  </div>
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-muted">
+                    <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                  </div>
+                )}
+              </button>
+            ))}
           </div>
         )}
 
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" onClick={handleGenerate} disabled={loading}>
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            {preview ? "Regenerate" : "Generate"}
+            {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Sparkles className="w-4 h-4 mr-2" />}
+            {variations.length > 0 ? "Regenerate variations" : `Generate ${VARIATION_COUNT} variations`}
           </Button>
-          {preview && (
-            <Button type="button" onClick={handleUse}>
-              Use this image
+          {variations.length > 0 && (
+            <Button type="button" onClick={handleUse} disabled={selectedIdx === null}>
+              Use selected image
             </Button>
           )}
         </DialogFooter>
