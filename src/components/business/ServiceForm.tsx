@@ -514,7 +514,14 @@ export default function ServiceForm({ businessId, initialData, mode = "create" }
         {/* Images */}
         <Card>
           <CardHeader>
-            <CardTitle>Images</CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle>Images</CardTitle>
+              <AIImageGenerator
+                businessId={businessId}
+                serviceTitle={form.watch("title")}
+                onImageGenerated={(url) => setImages((prev) => [...prev, url])}
+              />
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
