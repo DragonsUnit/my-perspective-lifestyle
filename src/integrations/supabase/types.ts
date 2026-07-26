@@ -3733,6 +3733,51 @@ export type Database = {
           },
         ]
       }
+      shared_trips: {
+        Row: {
+          cover_emoji: string | null
+          created_at: string
+          destination: string
+          end_date: string | null
+          id: string
+          mood: string | null
+          privacy: string
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cover_emoji?: string | null
+          created_at?: string
+          destination: string
+          end_date?: string | null
+          id?: string
+          mood?: string | null
+          privacy?: string
+          start_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cover_emoji?: string | null
+          created_at?: string
+          destination?: string
+          end_date?: string | null
+          id?: string
+          mood?: string | null
+          privacy?: string
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       smart_alerts: {
         Row: {
           action_label: string | null
@@ -3938,6 +3983,70 @@ export type Database = {
         }
         Relationships: []
       }
+      trip_comments: {
+        Row: {
+          author_name: string | null
+          created_at: string
+          id: string
+          text: string
+          update_id: string
+          user_id: string
+        }
+        Insert: {
+          author_name?: string | null
+          created_at?: string
+          id?: string
+          text: string
+          update_id: string
+          user_id: string
+        }
+        Update: {
+          author_name?: string | null
+          created_at?: string
+          id?: string
+          text?: string
+          update_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_comments_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "trip_updates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_followers: {
+        Row: {
+          created_at: string
+          id: string
+          trip_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          trip_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          trip_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_followers_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "shared_trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_memories: {
         Row: {
           ai_highlights: Json | null
@@ -4092,6 +4201,82 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      trip_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          id: string
+          update_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          update_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          update_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_reactions_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "trip_updates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_updates: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string | null
+          location: string | null
+          mood: string | null
+          text: string
+          trip_id: string
+          user_id: string
+          weather: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          location?: string | null
+          mood?: string | null
+          text: string
+          trip_id: string
+          user_id: string
+          weather?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          location?: string | null
+          mood?: string | null
+          text?: string
+          trip_id?: string
+          user_id?: string
+          weather?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_updates_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "shared_trips"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_locations: {
         Row: {
