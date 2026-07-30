@@ -227,7 +227,7 @@ export default function SocialTripSharing() {
   };
 
   const postUpdate = async () => {
-    if (!user || !currentTrip || !newUpdate.trim()) return;
+    if (!user || !currentTrip || (!newUpdate.trim() && postMedia.length === 0)) return;
     setPosting(true);
     let weather: string | null = null;
     // fetch geolocation-based weather touch (unique feature) — best-effort, silent fail
