@@ -3736,6 +3736,8 @@ export type Database = {
       shared_trips: {
         Row: {
           cover_emoji: string | null
+          cover_media_type: string | null
+          cover_media_url: string | null
           created_at: string
           destination: string
           end_date: string | null
@@ -3750,6 +3752,8 @@ export type Database = {
         }
         Insert: {
           cover_emoji?: string | null
+          cover_media_type?: string | null
+          cover_media_url?: string | null
           created_at?: string
           destination: string
           end_date?: string | null
@@ -3764,6 +3768,8 @@ export type Database = {
         }
         Update: {
           cover_emoji?: string | null
+          cover_media_type?: string | null
+          cover_media_url?: string | null
           created_at?: string
           destination?: string
           end_date?: string | null
@@ -4240,6 +4246,8 @@ export type Database = {
           id: string
           image_url: string | null
           location: string | null
+          media_type: string | null
+          media_urls: string[]
           mood: string | null
           text: string
           trip_id: string
@@ -4251,6 +4259,8 @@ export type Database = {
           id?: string
           image_url?: string | null
           location?: string | null
+          media_type?: string | null
+          media_urls?: string[]
           mood?: string | null
           text: string
           trip_id: string
@@ -4262,6 +4272,8 @@ export type Database = {
           id?: string
           image_url?: string | null
           location?: string | null
+          media_type?: string | null
+          media_urls?: string[]
           mood?: string | null
           text?: string
           trip_id?: string
