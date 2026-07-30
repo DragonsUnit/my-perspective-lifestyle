@@ -577,6 +577,38 @@ export default function SocialTripSharing() {
                             </button>
                           )}
                         </div>
+
+                        {(() => {
+                          const urls = (update.media_urls && update.media_urls.length
+                            ? update.media_urls
+                            : update.image_url ? [update.image_url] : []);
+                          if (!urls.length) return null;
+                          return (
+                            <div className={`mt-3 grid gap-2 ${urls.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+                              {urls.map((url) => {
+                                const isVideo = /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) || update.media_type === "video";
+                                return isVideo ? (
+                                  <video
+                                    key={url}
+                                    src={url}
+                                    controls
+                                    playsInline
+                                    className="w-full rounded-xl border border-border max-h-80 object-cover bg-black"
+                                  />
+                                ) : (
+                                  <img
+                                    key={url}
+                                    src={url}
+                                    alt={`Trip moment in ${currentTrip.destination}`}
+                                    loading="lazy"
+                                    className="w-full rounded-xl border border-border max-h-80 object-cover"
+                                  />
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
+
                         <div className="flex flex-wrap gap-1 mt-2">
                           {update.mood && <Badge variant="outline" className="text-[10px]">{update.mood}</Badge>}
                           {update.location && (
