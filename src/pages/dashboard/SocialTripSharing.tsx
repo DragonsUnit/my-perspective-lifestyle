@@ -83,11 +83,58 @@ export default function SocialTripSharing() {
   const [newComment, setNewComment] = useState<Record<string, string>>({});
   const [posting, setPosting] = useState(false);
 
+  // Media attachments
+  const [postMedia, setPostMedia] = useState<{ url: string; type: string }[]>([]);
+  const [uploadingPost, setUploadingPost] = useState(false);
+  const postFileRef = useRef<HTMLInputElement>(null);
+
   // Create trip dialog
   const [createOpen, setCreateOpen] = useState(false);
   const [draft, setDraft] = useState<Partial<Trip>>({
     title: "", destination: "", cover_emoji: "✈️", privacy: "friends", status: "planned",
   });
+  const [coverMedia, setCoverMedia] = useState<{ url: string; type: string } | null>(null);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const coverFileRef = useRef<HTMLInputElement>(null);
+
+  const uploadToStorage = async (file: File): Promise<{ url: string; type: string } | null> => {
+    if (!user) return null;
+    const isVideo = file.type.startsWith("video/");
+    const maxBytes = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      toast.error(`${isVideo ? "Videos" : "Images"} must be under ${isVideo ? "50MB" : "10MB"}`);
+      return null;
+    }
+    const ext = file.name.split(".").pop() || (isVideo ? "mp4" : "jpg");
+    const path = `${user.id}/social/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { error } = await supabase.storage.from("memory-media").upload(path, file, {
+      cacheControl: "3600",
+      contentType: file.type || undefined,
+    });
+    if (error) { toast.error(error.message); return null; }
+    const { data } = supabase.storage.from("memory-media").getPublicUrl(path);
+    return { url: data.publicUrl, type: isVideo ? "video" : "image" };
+  };
+
+  const handlePostFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setUploadingPost(true);
+    const picked = Array.from(files).slice(0, 4 - postMedia.length);
+    const results = await Promise.all(picked.map(uploadToStorage));
+    setPostMedia((p) => [...p, ...results.filter(Boolean) as { url: string; type: string }[]]);
+    setUploadingPost(false);
+    if (postFileRef.current) postFileRef.current.value = "";
+  };
+
+  const handleCoverFile = async (files: FileList | null) => {
+    if (!files?.[0]) return;
+    setUploadingCover(true);
+    const res = await uploadToStorage(files[0]);
+    if (res) setCoverMedia(res);
+    setUploadingCover(false);
+    if (coverFileRef.current) coverFileRef.current.value = "";
+  };
+
 
   const currentTrip = useMemo(() => trips.find((t) => t.id === selectedTripId) || null, [trips, selectedTripId]);
   const isOwner = currentTrip && user?.id === currentTrip.user_id;
