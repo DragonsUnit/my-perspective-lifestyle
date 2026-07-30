@@ -257,11 +257,15 @@ export default function SocialTripSharing() {
       location: newLocation || null,
       mood: newMood || null,
       weather,
+      image_url: postMedia.find((m) => m.type === "image")?.url || null,
+      media_type: postMedia.length ? (postMedia.some((m) => m.type === "video") ? "video" : "image") : null,
+      media_urls: postMedia.map((m) => m.url),
     });
     setPosting(false);
     if (error) return toast.error(error.message);
-    setNewUpdate(""); setNewLocation(""); setNewMood("");
+    setNewUpdate(""); setNewLocation(""); setNewMood(""); setPostMedia([]);
     toast.success("Posted to your live feed");
+
   };
 
   const deleteUpdate = async (id: string) => {
