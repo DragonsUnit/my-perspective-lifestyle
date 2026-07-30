@@ -32,6 +32,8 @@ interface Trip {
   status: Status;
   privacy: Privacy;
   mood: string | null;
+  cover_media_url: string | null;
+  cover_media_type: string | null;
 }
 
 interface Update {
@@ -43,8 +45,11 @@ interface Update {
   mood: string | null;
   weather: string | null;
   image_url: string | null;
+  media_type: string | null;
+  media_urls: string[] | null;
   created_at: string;
 }
+
 
 interface Reaction { id: string; update_id: string; user_id: string; emoji: string }
 interface Comment { id: string; update_id: string; user_id: string; author_name: string | null; text: string; created_at: string }
