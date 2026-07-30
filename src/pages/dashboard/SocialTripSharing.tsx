@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Share2, MapPin, Heart, MessageCircle, Link2, Users, Globe,
   Lock as LockIcon, Send, Plus, Loader2, Sparkles, Radio, Trash2, UserPlus, UserCheck,
+  ImagePlus, Film, X, Play,
 } from "lucide-react";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
