@@ -379,9 +379,23 @@ export default function SocialTripSharing() {
               >
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center text-2xl shrink-0">
-                      {trip.cover_emoji}
-                    </div>
+                    {trip.cover_media_url ? (
+                      <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 relative bg-muted">
+                        {trip.cover_media_type === "video" ? (
+                          <>
+                            <video src={trip.cover_media_url} className="w-full h-full object-cover" muted playsInline />
+                            <Play className="w-4 h-4 text-white absolute inset-0 m-auto drop-shadow" />
+                          </>
+                        ) : (
+                          <img src={trip.cover_media_url} alt={`${trip.title} cover`} className="w-full h-full object-cover" />
+                        )}
+                      </div>
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center text-2xl shrink-0">
+                        {trip.cover_emoji}
+                      </div>
+                    )}
+
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <h4 className="font-semibold text-sm text-foreground">{trip.title}</h4>
