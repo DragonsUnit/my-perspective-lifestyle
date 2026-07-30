@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Share2, MapPin, Heart, MessageCircle, Link2, Users, Globe,
   Lock as LockIcon, Send, Plus, Loader2, Sparkles, Radio, Trash2, UserPlus, UserCheck,
+  ImagePlus, Film, X, Play,
 } from "lucide-react";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +34,8 @@ interface Trip {
   status: Status;
   privacy: Privacy;
   mood: string | null;
+  cover_media_url: string | null;
+  cover_media_type: string | null;
 }
 
 interface Update {
@@ -43,8 +47,11 @@ interface Update {
   mood: string | null;
   weather: string | null;
   image_url: string | null;
+  media_type: string | null;
+  media_urls: string[] | null;
   created_at: string;
 }
+
 
 interface Reaction { id: string; update_id: string; user_id: string; emoji: string }
 interface Comment { id: string; update_id: string; user_id: string; author_name: string | null; text: string; created_at: string }
@@ -76,11 +83,58 @@ export default function SocialTripSharing() {
   const [newComment, setNewComment] = useState<Record<string, string>>({});
   const [posting, setPosting] = useState(false);
 
+  // Media attachments
+  const [postMedia, setPostMedia] = useState<{ url: string; type: string }[]>([]);
+  const [uploadingPost, setUploadingPost] = useState(false);
+  const postFileRef = useRef<HTMLInputElement>(null);
+
   // Create trip dialog
   const [createOpen, setCreateOpen] = useState(false);
   const [draft, setDraft] = useState<Partial<Trip>>({
     title: "", destination: "", cover_emoji: "✈️", privacy: "friends", status: "planned",
   });
+  const [coverMedia, setCoverMedia] = useState<{ url: string; type: string } | null>(null);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const coverFileRef = useRef<HTMLInputElement>(null);
+
+  const uploadToStorage = async (file: File): Promise<{ url: string; type: string } | null> => {
+    if (!user) return null;
+    const isVideo = file.type.startsWith("video/");
+    const maxBytes = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      toast.error(`${isVideo ? "Videos" : "Images"} must be under ${isVideo ? "50MB" : "10MB"}`);
+      return null;
+    }
+    const ext = file.name.split(".").pop() || (isVideo ? "mp4" : "jpg");
+    const path = `${user.id}/social/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { error } = await supabase.storage.from("memory-media").upload(path, file, {
+      cacheControl: "3600",
+      contentType: file.type || undefined,
+    });
+    if (error) { toast.error(error.message); return null; }
+    const { data } = supabase.storage.from("memory-media").getPublicUrl(path);
+    return { url: data.publicUrl, type: isVideo ? "video" : "image" };
+  };
+
+  const handlePostFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setUploadingPost(true);
+    const picked = Array.from(files).slice(0, 4 - postMedia.length);
+    const results = await Promise.all(picked.map(uploadToStorage));
+    setPostMedia((p) => [...p, ...results.filter(Boolean) as { url: string; type: string }[]]);
+    setUploadingPost(false);
+    if (postFileRef.current) postFileRef.current.value = "";
+  };
+
+  const handleCoverFile = async (files: FileList | null) => {
+    if (!files?.[0]) return;
+    setUploadingCover(true);
+    const res = await uploadToStorage(files[0]);
+    if (res) setCoverMedia(res);
+    setUploadingCover(false);
+    if (coverFileRef.current) coverFileRef.current.value = "";
+  };
+
 
   const currentTrip = useMemo(() => trips.find((t) => t.id === selectedTripId) || null, [trips, selectedTripId]);
   const isOwner = currentTrip && user?.id === currentTrip.user_id;
@@ -138,6 +192,8 @@ export default function SocialTripSharing() {
         cover_emoji: draft.cover_emoji || "✈️",
         privacy: (draft.privacy as Privacy) || "friends",
         status: (draft.status as Status) || "planned",
+        cover_media_url: coverMedia?.url || null,
+        cover_media_type: coverMedia?.type || null,
       })
       .select()
       .single();
@@ -146,6 +202,7 @@ export default function SocialTripSharing() {
     setSelectedTripId((data as Trip).id);
     setCreateOpen(false);
     setDraft({ title: "", destination: "", cover_emoji: "✈️", privacy: "friends", status: "planned" });
+    setCoverMedia(null);
     toast.success("Trip created — start sharing!");
   };
 
@@ -173,7 +230,7 @@ export default function SocialTripSharing() {
   };
 
   const postUpdate = async () => {
-    if (!user || !currentTrip || !newUpdate.trim()) return;
+    if (!user || !currentTrip || (!newUpdate.trim() && postMedia.length === 0)) return;
     setPosting(true);
     let weather: string | null = null;
     // fetch geolocation-based weather touch (unique feature) — best-effort, silent fail
@@ -203,11 +260,15 @@ export default function SocialTripSharing() {
       location: newLocation || null,
       mood: newMood || null,
       weather,
+      image_url: postMedia.find((m) => m.type === "image")?.url || null,
+      media_type: postMedia.length ? (postMedia.some((m) => m.type === "video") ? "video" : "image") : null,
+      media_urls: postMedia.map((m) => m.url),
     });
     setPosting(false);
     if (error) return toast.error(error.message);
-    setNewUpdate(""); setNewLocation(""); setNewMood("");
+    setNewUpdate(""); setNewLocation(""); setNewMood(""); setPostMedia([]);
     toast.success("Posted to your live feed");
+
   };
 
   const deleteUpdate = async (id: string) => {
@@ -318,9 +379,23 @@ export default function SocialTripSharing() {
               >
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center text-2xl shrink-0">
-                      {trip.cover_emoji}
-                    </div>
+                    {trip.cover_media_url ? (
+                      <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 relative bg-muted">
+                        {trip.cover_media_type === "video" ? (
+                          <>
+                            <video src={trip.cover_media_url} className="w-full h-full object-cover" muted playsInline />
+                            <Play className="w-4 h-4 text-white absolute inset-0 m-auto drop-shadow" />
+                          </>
+                        ) : (
+                          <img src={trip.cover_media_url} alt={`${trip.title} cover`} className="w-full h-full object-cover" />
+                        )}
+                      </div>
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center text-2xl shrink-0">
+                        {trip.cover_emoji}
+                      </div>
+                    )}
+
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <h4 className="font-semibold text-sm text-foreground">{trip.title}</h4>
@@ -419,17 +494,66 @@ export default function SocialTripSharing() {
                           </button>
                         ))}
                       </div>
+
+                      {/* Attachment previews */}
+                      {(postMedia.length > 0 || uploadingPost) && (
+                        <div className="flex flex-wrap gap-2 mb-2">
+                          {postMedia.map((m) => (
+                            <div key={m.url} className="relative w-20 h-20 rounded-lg overflow-hidden border border-border group">
+                              {m.type === "video" ? (
+                                <video src={m.url} className="w-full h-full object-cover" muted playsInline />
+                              ) : (
+                                <img src={m.url} alt="Attachment preview" className="w-full h-full object-cover" />
+                              )}
+                              {m.type === "video" && (
+                                <Play className="w-5 h-5 text-white absolute inset-0 m-auto drop-shadow" />
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setPostMedia((p) => p.filter((x) => x.url !== m.url))}
+                                className="absolute top-1 right-1 bg-background/80 rounded-full p-0.5"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                          {uploadingPost && (
+                            <div className="w-20 h-20 rounded-lg border border-dashed border-border flex items-center justify-center">
+                              <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       <div className="flex gap-2 items-center">
+                        <input
+                          ref={postFileRef}
+                          type="file"
+                          accept="image/*,video/*"
+                          multiple
+                          className="hidden"
+                          onChange={(e) => handlePostFiles(e.target.files)}
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8"
+                          onClick={() => postFileRef.current?.click()}
+                          disabled={uploadingPost || postMedia.length >= 4}
+                        >
+                          <ImagePlus className="w-3 h-3 mr-1" /> Photo / Video
+                        </Button>
                         <Input
                           value={newLocation}
                           onChange={(e) => setNewLocation(e.target.value)}
                           placeholder="Add location (optional)"
                           className="h-8 text-xs flex-1"
                         />
-                        <Button size="sm" onClick={postUpdate} disabled={!newUpdate.trim() || posting}>
+                        <Button size="sm" onClick={postUpdate} disabled={(!newUpdate.trim() && postMedia.length === 0) || posting || uploadingPost}>
                           {posting ? <Loader2 className="w-3 h-3 animate-spin" /> : <><Send className="w-3 h-3 mr-1" /> Post</>}
                         </Button>
                       </div>
+
                     </>
                   )}
                 </CardContent>
@@ -467,6 +591,38 @@ export default function SocialTripSharing() {
                             </button>
                           )}
                         </div>
+
+                        {(() => {
+                          const urls = (update.media_urls && update.media_urls.length
+                            ? update.media_urls
+                            : update.image_url ? [update.image_url] : []);
+                          if (!urls.length) return null;
+                          return (
+                            <div className={`mt-3 grid gap-2 ${urls.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+                              {urls.map((url) => {
+                                const isVideo = /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) || update.media_type === "video";
+                                return isVideo ? (
+                                  <video
+                                    key={url}
+                                    src={url}
+                                    controls
+                                    playsInline
+                                    className="w-full rounded-xl border border-border max-h-80 object-cover bg-black"
+                                  />
+                                ) : (
+                                  <img
+                                    key={url}
+                                    src={url}
+                                    alt={`Trip moment in ${currentTrip.destination}`}
+                                    loading="lazy"
+                                    className="w-full rounded-xl border border-border max-h-80 object-cover"
+                                  />
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
+
                         <div className="flex flex-wrap gap-1 mt-2">
                           {update.mood && <Badge variant="outline" className="text-[10px]">{update.mood}</Badge>}
                           {update.location && (
@@ -555,6 +711,54 @@ export default function SocialTripSharing() {
           <div className="space-y-3">
             <Input placeholder="Trip title" value={draft.title || ""} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
             <Input placeholder="Destination" value={draft.destination || ""} onChange={(e) => setDraft({ ...draft, destination: e.target.value })} />
+
+            {/* Cover photo / video */}
+            <div>
+              <p className="text-xs text-muted-foreground mb-2">Cover photo or video (optional)</p>
+              <input
+                ref={coverFileRef}
+                type="file"
+                accept="image/*,video/*"
+                className="hidden"
+                onChange={(e) => handleCoverFile(e.target.files)}
+              />
+              {coverMedia ? (
+                <div className="relative rounded-xl overflow-hidden border border-border">
+                  {coverMedia.type === "video" ? (
+                    <video src={coverMedia.url} className="w-full h-40 object-cover" controls muted playsInline />
+                  ) : (
+                    <img src={coverMedia.url} alt="Trip cover" className="w-full h-40 object-cover" />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setCoverMedia(null)}
+                    className="absolute top-2 right-2 bg-background/85 rounded-full p-1"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => coverFileRef.current?.click()}
+                  disabled={uploadingCover}
+                  className="w-full h-24 rounded-xl border border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-1 text-muted-foreground"
+                >
+                  {uploadingCover ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <ImagePlus className="w-4 h-4" />
+                        <Film className="w-4 h-4" />
+                      </div>
+                      <span className="text-xs">Upload photo or video</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
             <div>
               <p className="text-xs text-muted-foreground mb-2">Cover emoji</p>
               <div className="flex flex-wrap gap-2">
