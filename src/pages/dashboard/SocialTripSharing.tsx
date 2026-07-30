@@ -192,6 +192,8 @@ export default function SocialTripSharing() {
         cover_emoji: draft.cover_emoji || "✈️",
         privacy: (draft.privacy as Privacy) || "friends",
         status: (draft.status as Status) || "planned",
+        cover_media_url: coverMedia?.url || null,
+        cover_media_type: coverMedia?.type || null,
       })
       .select()
       .single();
@@ -200,6 +202,7 @@ export default function SocialTripSharing() {
     setSelectedTripId((data as Trip).id);
     setCreateOpen(false);
     setDraft({ title: "", destination: "", cover_emoji: "✈️", privacy: "friends", status: "planned" });
+    setCoverMedia(null);
     toast.success("Trip created — start sharing!");
   };
 
