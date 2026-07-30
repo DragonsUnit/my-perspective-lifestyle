@@ -480,17 +480,66 @@ export default function SocialTripSharing() {
                           </button>
                         ))}
                       </div>
+
+                      {/* Attachment previews */}
+                      {(postMedia.length > 0 || uploadingPost) && (
+                        <div className="flex flex-wrap gap-2 mb-2">
+                          {postMedia.map((m) => (
+                            <div key={m.url} className="relative w-20 h-20 rounded-lg overflow-hidden border border-border group">
+                              {m.type === "video" ? (
+                                <video src={m.url} className="w-full h-full object-cover" muted playsInline />
+                              ) : (
+                                <img src={m.url} alt="Attachment preview" className="w-full h-full object-cover" />
+                              )}
+                              {m.type === "video" && (
+                                <Play className="w-5 h-5 text-white absolute inset-0 m-auto drop-shadow" />
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setPostMedia((p) => p.filter((x) => x.url !== m.url))}
+                                className="absolute top-1 right-1 bg-background/80 rounded-full p-0.5"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                          {uploadingPost && (
+                            <div className="w-20 h-20 rounded-lg border border-dashed border-border flex items-center justify-center">
+                              <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       <div className="flex gap-2 items-center">
+                        <input
+                          ref={postFileRef}
+                          type="file"
+                          accept="image/*,video/*"
+                          multiple
+                          className="hidden"
+                          onChange={(e) => handlePostFiles(e.target.files)}
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8"
+                          onClick={() => postFileRef.current?.click()}
+                          disabled={uploadingPost || postMedia.length >= 4}
+                        >
+                          <ImagePlus className="w-3 h-3 mr-1" /> Photo / Video
+                        </Button>
                         <Input
                           value={newLocation}
                           onChange={(e) => setNewLocation(e.target.value)}
                           placeholder="Add location (optional)"
                           className="h-8 text-xs flex-1"
                         />
-                        <Button size="sm" onClick={postUpdate} disabled={!newUpdate.trim() || posting}>
+                        <Button size="sm" onClick={postUpdate} disabled={(!newUpdate.trim() && postMedia.length === 0) || posting || uploadingPost}>
                           {posting ? <Loader2 className="w-3 h-3 animate-spin" /> : <><Send className="w-3 h-3 mr-1" /> Post</>}
                         </Button>
                       </div>
+
                     </>
                   )}
                 </CardContent>
