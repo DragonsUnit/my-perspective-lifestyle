@@ -665,6 +665,54 @@ export default function SocialTripSharing() {
           <div className="space-y-3">
             <Input placeholder="Trip title" value={draft.title || ""} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
             <Input placeholder="Destination" value={draft.destination || ""} onChange={(e) => setDraft({ ...draft, destination: e.target.value })} />
+
+            {/* Cover photo / video */}
+            <div>
+              <p className="text-xs text-muted-foreground mb-2">Cover photo or video (optional)</p>
+              <input
+                ref={coverFileRef}
+                type="file"
+                accept="image/*,video/*"
+                className="hidden"
+                onChange={(e) => handleCoverFile(e.target.files)}
+              />
+              {coverMedia ? (
+                <div className="relative rounded-xl overflow-hidden border border-border">
+                  {coverMedia.type === "video" ? (
+                    <video src={coverMedia.url} className="w-full h-40 object-cover" controls muted playsInline />
+                  ) : (
+                    <img src={coverMedia.url} alt="Trip cover" className="w-full h-40 object-cover" />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setCoverMedia(null)}
+                    className="absolute top-2 right-2 bg-background/85 rounded-full p-1"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => coverFileRef.current?.click()}
+                  disabled={uploadingCover}
+                  className="w-full h-24 rounded-xl border border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-1 text-muted-foreground"
+                >
+                  {uploadingCover ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <ImagePlus className="w-4 h-4" />
+                        <Film className="w-4 h-4" />
+                      </div>
+                      <span className="text-xs">Upload photo or video</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
             <div>
               <p className="text-xs text-muted-foreground mb-2">Cover emoji</p>
               <div className="flex flex-wrap gap-2">
