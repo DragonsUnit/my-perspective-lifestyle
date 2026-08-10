@@ -87,6 +87,18 @@ export default function SocialTripSharing() {
   const [postMedia, setPostMedia] = useState<{ url: string; type: string }[]>([]);
   const [uploadingPost, setUploadingPost] = useState(false);
   const postFileRef = useRef<HTMLInputElement>(null);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  const moveMedia = (from: number, to: number) => {
+    setPostMedia((p) => {
+      if (from === to || from < 0 || to < 0 || from >= p.length || to >= p.length) return p;
+      const next = [...p];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+  };
 
   // Create trip dialog
   const [createOpen, setCreateOpen] = useState(false);
