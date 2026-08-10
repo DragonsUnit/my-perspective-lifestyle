@@ -6,6 +6,7 @@ import {
   ImagePlus, Film, X, Play,
 } from "lucide-react";
 
+import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,6 +88,18 @@ export default function SocialTripSharing() {
   const [postMedia, setPostMedia] = useState<{ url: string; type: string }[]>([]);
   const [uploadingPost, setUploadingPost] = useState(false);
   const postFileRef = useRef<HTMLInputElement>(null);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  const moveMedia = (from: number, to: number) => {
+    setPostMedia((p) => {
+      if (from === to || from < 0 || to < 0 || from >= p.length || to >= p.length) return p;
+      const next = [...p];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+  };
 
   // Create trip dialog
   const [createOpen, setCreateOpen] = useState(false);
@@ -495,33 +508,81 @@ export default function SocialTripSharing() {
                         ))}
                       </div>
 
-                      {/* Attachment previews */}
+                      {/* Attachment previews — drag to reorder */}
                       {(postMedia.length > 0 || uploadingPost) && (
-                        <div className="flex flex-wrap gap-2 mb-2">
-                          {postMedia.map((m) => (
-                            <div key={m.url} className="relative w-20 h-20 rounded-lg overflow-hidden border border-border group">
-                              {m.type === "video" ? (
-                                <video src={m.url} className="w-full h-full object-cover" muted playsInline />
-                              ) : (
-                                <img src={m.url} alt="Attachment preview" className="w-full h-full object-cover" />
-                              )}
-                              {m.type === "video" && (
-                                <Play className="w-5 h-5 text-white absolute inset-0 m-auto drop-shadow" />
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => setPostMedia((p) => p.filter((x) => x.url !== m.url))}
-                                className="absolute top-1 right-1 bg-background/80 rounded-full p-0.5"
-                              >
-                                <X className="w-3 h-3" />
-                              </button>
-                            </div>
-                          ))}
-                          {uploadingPost && (
-                            <div className="w-20 h-20 rounded-lg border border-dashed border-border flex items-center justify-center">
-                              <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                            </div>
+                        <div className="mb-2">
+                          {postMedia.length > 1 && (
+                            <p className="text-[11px] text-muted-foreground mb-1">Drag to reorder — first item leads the post</p>
                           )}
+                          <div className="flex flex-wrap gap-2">
+                            {postMedia.map((m, i) => (
+                              <div
+                                key={m.url}
+                                draggable
+                                onDragStart={() => setDragIndex(i)}
+                                onDragEnter={() => setDragOverIndex(i)}
+                                onDragOver={(e) => e.preventDefault()}
+                                onDrop={(e) => {
+                                  e.preventDefault();
+                                  if (dragIndex !== null) moveMedia(dragIndex, i);
+                                  setDragIndex(null);
+                                  setDragOverIndex(null);
+                                }}
+                                onDragEnd={() => { setDragIndex(null); setDragOverIndex(null); }}
+                                className={cn(
+                                  "relative w-20 h-20 rounded-lg overflow-hidden border bg-muted cursor-grab active:cursor-grabbing transition-all",
+                                  dragIndex === i ? "opacity-50 scale-95" : "opacity-100",
+                                  dragOverIndex === i && dragIndex !== i ? "border-primary ring-2 ring-primary/40" : "border-border"
+                                )}
+                              >
+                                {m.type === "video" ? (
+                                  <video src={m.url} className="w-full h-full object-cover pointer-events-none" muted playsInline />
+                                ) : (
+                                  <img src={m.url} alt="Attachment preview" className="w-full h-full object-cover pointer-events-none" />
+                                )}
+                                {m.type === "video" && (
+                                  <Play className="w-5 h-5 text-white absolute inset-0 m-auto drop-shadow" />
+                                )}
+                                <span className="absolute top-1 left-1 text-[10px] font-semibold bg-background/85 rounded px-1">
+                                  {i + 1}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setPostMedia((p) => p.filter((x) => x.url !== m.url))}
+                                  className="absolute top-1 right-1 bg-background/80 rounded-full p-0.5"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                                {postMedia.length > 1 && (
+                                  <div className="absolute bottom-0 inset-x-0 flex justify-between bg-background/70 opacity-0 hover:opacity-100 transition-opacity">
+                                    <button
+                                      type="button"
+                                      aria-label="Move left"
+                                      disabled={i === 0}
+                                      onClick={() => moveMedia(i, i - 1)}
+                                      className="px-1.5 text-xs disabled:opacity-30"
+                                    >
+                                      ‹
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label="Move right"
+                                      disabled={i === postMedia.length - 1}
+                                      onClick={() => moveMedia(i, i + 1)}
+                                      className="px-1.5 text-xs disabled:opacity-30"
+                                    >
+                                      ›
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                            {uploadingPost && (
+                              <div className="w-20 h-20 rounded-lg border border-dashed border-border flex items-center justify-center">
+                                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                              </div>
+                            )}
+                          </div>
                         </div>
                       )}
 
