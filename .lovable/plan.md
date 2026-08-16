@@ -1,102 +1,54 @@
-# Making Aero Competitive with Booking.com & Agoda
+# Aero vs Booking.com / Agoda — honest scorecard + path to production
 
-Aero already has a rich UI, AI agents, multi-vertical coverage (hotels/flights/rides/food), and the Hotelbeds + Duffel edge functions are scaffolded. To actually compete with Booking.com and Agoda, the gaps are: **real bookable inventory end-to-end, trust signals, conversion polish, real payouts, and observability.**
+## Where Aero actually stands today (verified in the codebase)
 
-Below is a prioritized, ship-in-order roadmap. Pick a batch (A / B / C / D) and I'll build it.
+| Capability | Booking.com / Agoda | Aero today |
+|---|---|---|
+| AI companion before/during/after trip | Weak, bolt-on chat | Strong — multi-agent platform, streaming, tool-calling, approval gate |
+| Multi-vertical in one app (stay/fly/ride/eat) | Partial | Strong — all four verticals + trips hub |
+| Trust surface (verified reviews, cancellation timeline, price history) | Mature | Built, but only wired into some screens |
+| Currency + 8-language i18n | Mature | Built (`CurrencyContext`, `<Money/>`, fx-rates) — not on every price yet |
+| Real bookable inventory | Millions of properties | Hotelbeds + Duffel edge functions exist but are **not wired to checkout end-to-end** |
+| Taking payment | Mature | **None** — no Stripe/Paddle function or dependency in the project |
+| Error tracking / product analytics | Mature | **None** — no Sentry/PostHog dependency |
+| SEO / discoverability | Enormous | No sitemap, single-page metadata, client-only rendering |
+| Support (chat, tickets, refunds) | 24/7 | AI cancellation assistant only, no ticket trail |
 
----
+Blunt read: the differentiator (agentic companion, one-flow planning, personas, Travel DNA) is genuinely ahead of Booking/Agoda. The commodity layer — payment, real inventory, observability, support, SEO — is where the app is not yet production level. You cannot beat an OTA on features while being unable to take money.
 
-## Batch A — Trust & Conversion Polish (biggest UX lift, ~1 week)
+## Path to production, in shipping order
 
-What Booking/Agoda do that we don't yet do consistently:
+### Step 1 — Take money (blocking for launch)
+Payments provider enabled, checkout session per booking, webhook that flips `bookings` / `hotel_bookings` to `paid`, refund path wired to the existing cancellation assistant. Currency shown at checkout must equal the currency charged.
 
-1. **Verified reviews everywhere**
-   - Only users with `hotel_bookings.status = 'completed'` can post
-   - "Verified stay · Month YYYY" badge (component already exists — wire it into every review surface)
-   - 6-bar rating breakdown: cleanliness, comfort, location, facilities, staff, value
-2. **Cancellation clarity**
-   - `cancellation_policy` jsonb on `hotel_rooms` / `business_services`
-   - 3-step visual timeline on every hotel card, checkout, and confirmation
-   - "Free cancellation" filter chip in Services + Hotels
-3. **Currency + language end-to-end**
-   - Wire `<Money />` into every price (hotels, flights, food, rides, checkout, receipts)
-   - Persist `preferred_currency` / `preferred_locale` on `profiles`
-   - Language switcher already exists — audit missing translation keys
-4. **Honest urgency signals** (no fake pressure)
-   - "X booked in the last 24h" from `hotel_bookings`
-   - Realtime presence: "3 people viewing now"
-   - "Only 2 rooms left" from `hotel_room_availability`
-5. **Price confidence**
-   - New `hotel_price_history` table + daily snapshot cron
-   - "Lowest price in 30 days" badge on hotel cards
+### Step 2 — Real inventory end-to-end
+Wire the existing `hotelbeds-search` / `hotelbeds-book` and `duffel-flight-search` / `duffel-flight-book` functions into the hotel and flight UIs: merged search results (direct contracts + provider), rate-key carried through to booking, `external_bookings` row, then confirmation email/calendar. Needs `HOTELBEDS_API_KEY` + `HOTELBEDS_SECRET`.
 
-## Batch B — Real Money & Observability
+### Step 3 — Observability and trust in ops
+Sentry (frontend + edge functions), PostHog funnels on search → detail → checkout → paid, a `support_tickets` table with auto-tickets on failed payment, refund, and cancellation.
 
-1. **Stripe Connect** — real payouts to hotels/restaurants/riders, `application_fee_amount` for our commission, Apple/Google Pay, Klarna, 3DS2
-2. **Sentry** — frontend + edge function error tracking
-3. **PostHog** — funnels, retention, masked session replay
-4. **Support** — Crisp live chat + `support_tickets` table with auto-tickets on refund/cancel/payment fail
+### Step 4 — Finish the trust layer already built
+`<Money/>`, `<CancellationPolicy/>`, `<VerifiedReviewBadge/>` and `<LowestPriceBadge/>` on every price/review surface (rides, food, services, flights, receipts) instead of a subset. Free-cancellation filter chip in Services and Hotels.
 
-## Batch C — Real Inventory (the actual OTA layer)
+### Step 5 — Discoverability + performance
+`public/sitemap.xml`, per-route titles/descriptions/canonical, JSON-LD (`Hotel`, `Product`, `Offer`, `BreadcrumbList`), lazy 3D scenes on mobile and `prefers-reduced-motion`, image `srcset`/lazy loading. Target Lighthouse mobile ≥ 85. For crawler-visible content and per-page social previews the app would need SSR — that is a template upgrade, not a patch.
 
-The edge functions are already scaffolded — this batch wires them into the UI.
-
-1. **Hotelbeds Bedbank** (500k+ properties)
-   - Requires `HOTELBEDS_API_KEY` + `HOTELBEDS_SECRET` (I'll request these)
-   - Hybrid search: merge direct-contract hotels + Hotelbeds results into one list
-   - Book → confirmation → `external_bookings` row → email + calendar
-2. **Duffel flights** (`DUFFEL_API_KEY` already present)
-   - Replace AI-generated flight results with real airline offers
-   - Order create → Stripe → Duffel confirm
-3. **Tax/fees toggle** — "includes taxes" vs "+ taxes" (OTA standard)
-4. **Postgres FTS** on `hotels` + GIN trigram for fast, typo-tolerant search
-
-## Batch D — Web3 Moat (differentiator Booking/Agoda can't ship quickly)
-
-1. **Wallet connect** on Base mainnet (wagmi + RainbowKit), Sign-In With Ethereum
-2. **Soulbound Booking NFTs** — auto-minted on booking, gas sponsored via Paymaster (user pays $0)
-3. **EAS on-chain reviews** — every review is a wallet-signed attestation
-4. **Loyalty bridge** — NFT count drives tier perks (silver = 5 stays, gold = 20)
-
-Marketing angle: *"Every booking is a verifiable on-chain receipt. Every review is signed by a real guest. No fake reviews. Ever."*
-
----
-
-## Cross-cutting (any batch)
-
-- **Mobile perf**: defer 3D scenes on mobile / `prefers-reduced-motion`; `loading="lazy"`, `srcset`, preconnect → Lighthouse mobile ≥85
-- **PWA + push**: home-screen install + VAPID push for confirmations, price drops, check-in reminders
-- **Legal**: refresh `/terms`, `/privacy`, add `/cookies` + `/cancellation-policy`
-- **Admin**: revenue, occupancy, refund-rate, NFT mint volume
-
----
+### Step 6 — Launch hygiene
+Refreshed terms/privacy plus `/cookies` and `/cancellation-policy`, PWA install + push for confirmations and price drops, admin revenue/occupancy/refund-rate dashboard, load-test the agent endpoints and cap per-user AI usage.
 
 ## Technical section
 
 ```text
-New tables       support_tickets, hotel_price_history, point_balance_snapshots
-                 (external_bookings already exists)
-New columns      cancellation_policy jsonb, wallet_address,
-                 preferred_currency, preferred_locale, nft_token_id
-New edge fns     submit-verified-review (exists), daily-price-snapshot (pg_cron),
-                 stripe-connect-webhook, crisp-token, mint-booking-nft,
-                 attest-review-eas
-New packages     wagmi, viem, @rainbow-me/rainbowkit,
-                 @ethereum-attestation-service/eas-sdk,
-                 @sentry/react, posthog-js
-Secrets needed   HOTELBEDS_API_KEY, HOTELBEDS_SECRET (Batch C)
-                 BASE_RPC_URL, RELAYER_PRIVATE_KEY, EAS_SCHEMA_UID (Batch D)
+New/changed backend   payment checkout + webhook fn, support_tickets table,
+                      bookings.payment_status/payment_intent_id
+Wiring only           hotelbeds-search/book, duffel-flight-search/book → UI
+New packages          @sentry/react, posthog-js
+Secrets needed        HOTELBEDS_API_KEY, HOTELBEDS_SECRET (step 2)
+Frontend audit        every hardcoded price string → <Money/>;
+                      every review surface → VerifiedReviewBadge
+SEO files             public/sitemap.xml, per-route head tags, JSON-LD
 ```
-
----
 
 ## Decision needed
 
-Reply with a letter (or letters in order):
-
-- **A** — Trust polish (verified reviews + cancellation timeline + currency everywhere)
-- **B** — Real money + observability (Stripe Connect + Sentry + PostHog)
-- **C** — Real inventory (wire up Hotelbeds + Duffel end-to-end) — needs Hotelbeds keys
-- **D** — Web3 moat (wallet + booking NFTs + on-chain reviews)
-
-**My recommendation: start with A**, because it's the biggest visible trust lift, requires no new secrets, and makes the site immediately feel like a real OTA.
+Reply with the step number to build first. Recommendation: **Step 1**, because without payment nothing else converts, and it unblocks Step 2.
