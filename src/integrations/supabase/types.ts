@@ -72,8 +72,11 @@ export type Database = {
           email: string
           extras: string[] | null
           id: string
+          payment_intent_id: string | null
+          payment_status: string
           return_date: string
           status: string
+          stripe_session_id: string | null
           total_price: number
           travel_date: string
           updated_at: string
@@ -92,8 +95,11 @@ export type Database = {
           email: string
           extras?: string[] | null
           id?: string
+          payment_intent_id?: string | null
+          payment_status?: string
           return_date: string
           status?: string
+          stripe_session_id?: string | null
           total_price: number
           travel_date: string
           updated_at?: string
@@ -112,8 +118,11 @@ export type Database = {
           email?: string
           extras?: string[] | null
           id?: string
+          payment_intent_id?: string | null
+          payment_status?: string
           return_date?: string
           status?: string
+          stripe_session_id?: string | null
           total_price?: number
           travel_date?: string
           updated_at?: string
@@ -146,10 +155,12 @@ export type Database = {
           id: string
           internal_notes: string | null
           net_amount: number
+          payment_intent_id: string | null
           payment_status: string
           service_id: string | null
           special_requests: string | null
           status: Database["public"]["Enums"]["booking_status"]
+          stripe_session_id: string | null
           subtotal: number
           time_slot: string | null
           total_amount: number
@@ -179,10 +190,12 @@ export type Database = {
           id?: string
           internal_notes?: string | null
           net_amount: number
+          payment_intent_id?: string | null
           payment_status?: string
           service_id?: string | null
           special_requests?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
+          stripe_session_id?: string | null
           subtotal: number
           time_slot?: string | null
           total_amount: number
@@ -212,10 +225,12 @@ export type Database = {
           id?: string
           internal_notes?: string | null
           net_amount?: number
+          payment_intent_id?: string | null
           payment_status?: string
           service_id?: string | null
           special_requests?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
+          stripe_session_id?: string | null
           subtotal?: number
           time_slot?: string | null
           total_amount?: number
@@ -1819,6 +1834,7 @@ export type Database = {
           mood_at_order: string | null
           order_number: string
           order_type: string
+          payment_intent_id: string | null
           payment_status: string
           picked_up_at: string | null
           preparing_at: string | null
@@ -1826,6 +1842,7 @@ export type Database = {
           restaurant_id: string
           special_instructions: string | null
           status: string
+          stripe_session_id: string | null
           subtotal: number
           total: number
           updated_at: string
@@ -1847,6 +1864,7 @@ export type Database = {
           mood_at_order?: string | null
           order_number?: string
           order_type?: string
+          payment_intent_id?: string | null
           payment_status?: string
           picked_up_at?: string | null
           preparing_at?: string | null
@@ -1854,6 +1872,7 @@ export type Database = {
           restaurant_id: string
           special_instructions?: string | null
           status?: string
+          stripe_session_id?: string | null
           subtotal?: number
           total?: number
           updated_at?: string
@@ -1875,6 +1894,7 @@ export type Database = {
           mood_at_order?: string | null
           order_number?: string
           order_type?: string
+          payment_intent_id?: string | null
           payment_status?: string
           picked_up_at?: string | null
           preparing_at?: string | null
@@ -1882,6 +1902,7 @@ export type Database = {
           restaurant_id?: string
           special_instructions?: string | null
           status?: string
+          stripe_session_id?: string | null
           subtotal?: number
           total?: number
           updated_at?: string
@@ -2283,6 +2304,7 @@ export type Database = {
           mood_at_booking: string | null
           nights: number
           paid_at: string | null
+          payment_intent_id: string | null
           payment_method: string | null
           payment_status: string
           room_id: string
@@ -2317,6 +2339,7 @@ export type Database = {
           mood_at_booking?: string | null
           nights?: number
           paid_at?: string | null
+          payment_intent_id?: string | null
           payment_method?: string | null
           payment_status?: string
           room_id: string
@@ -2351,6 +2374,7 @@ export type Database = {
           mood_at_booking?: string | null
           nights?: number
           paid_at?: string | null
+          payment_intent_id?: string | null
           payment_method?: string | null
           payment_status?: string
           room_id?: string
@@ -3928,6 +3952,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      support_tickets: {
+        Row: {
+          body: string | null
+          booking_id: string | null
+          booking_table: string | null
+          category: string
+          created_at: string
+          email: string | null
+          id: string
+          metadata: Json
+          severity: string
+          status: string
+          subject: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          body?: string | null
+          booking_id?: string | null
+          booking_table?: string | null
+          category?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          metadata?: Json
+          severity?: string
+          status?: string
+          subject: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          body?: string | null
+          booking_id?: string | null
+          booking_table?: string | null
+          category?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          metadata?: Json
+          severity?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       travel_dna: {
         Row: {
