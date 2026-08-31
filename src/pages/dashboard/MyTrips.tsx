@@ -24,6 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { User } from "@supabase/supabase-js";
+import Seo from "@/components/Seo";
 
 interface Booking {
   id: string;
