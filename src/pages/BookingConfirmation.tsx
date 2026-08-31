@@ -8,6 +8,7 @@ import { CancellationPolicy, CancellationPolicyT } from "@/components/Cancellati
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
+import Seo from "@/components/Seo";
 
 interface Booking {
   id: string;
