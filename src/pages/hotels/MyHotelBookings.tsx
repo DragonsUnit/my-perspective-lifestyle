@@ -14,6 +14,7 @@ import {
   CheckCircle2, X, Loader2, Luggage, Star
 } from "lucide-react";
 import { Money } from "@/components/Money";
+import Seo from "@/components/Seo";
 
 const statusConfig: Record<string, { color: string; icon: typeof Hotel; label: string }> = {
   pending: { color: "bg-secondary/10 text-secondary border-secondary/20", icon: Clock, label: "Pending" },
