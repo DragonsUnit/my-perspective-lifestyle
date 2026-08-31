@@ -18,6 +18,7 @@ import {
   CheckCircle2, CircleDot, Circle, Timer, Luggage, Coffee
 } from "lucide-react";
 import FloatingParticles from "@/components/rides/FloatingParticles";
+import Seo from "@/components/Seo";
 
 const statusSteps = [
   { key: "pending", label: "Booking Received", icon: CircleDot, description: "Your reservation is being processed" },
