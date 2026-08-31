@@ -136,6 +136,11 @@ export default function HotelBookingTracker() {
 
   return (
     <PageTransition>
+      <Seo
+        title={hotel?.name ? `Stay at ${hotel.name}` : "Hotel booking"}
+        description={`Live status, check-in details and cancellation terms for your booking${location ? ` in ${location}` : ""}.`}
+        noindex
+      />
       <div className="min-h-screen bg-background">
         <Header />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-24 pb-20">
