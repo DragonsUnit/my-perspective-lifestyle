@@ -14,6 +14,7 @@ import {
   CheckCircle2, X, Loader2, Luggage, Star
 } from "lucide-react";
 import { Money } from "@/components/Money";
+import Seo from "@/components/Seo";
 
 const statusConfig: Record<string, { color: string; icon: typeof Hotel; label: string }> = {
   pending: { color: "bg-secondary/10 text-secondary border-secondary/20", icon: Clock, label: "Pending" },
@@ -98,6 +99,12 @@ export default function MyHotelBookings() {
 
   return (
     <PageTransition>
+      <Seo
+        title="My Hotel Bookings"
+        description="Track your upcoming and past hotel stays, cancellation windows and totals."
+        path="/hotels/bookings"
+        noindex
+      />
       <div className="min-h-screen bg-background">
         <Header />
         <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-24 pb-20">

@@ -8,6 +8,7 @@ import { CancellationPolicy, CancellationPolicyT } from "@/components/Cancellati
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
+import Seo from "@/components/Seo";
 
 interface Booking {
   id: string;
@@ -72,6 +73,11 @@ export default function BookingConfirmation() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-primary/5 via-background to-background">
+      <Seo
+        title={`Booking confirmed — ${booking.destination_name}`}
+        description={`Your Aero trip to ${booking.destination_name} is confirmed for ${new Date(booking.travel_date).toLocaleDateString()}. Reference #${ref}.`}
+        noindex
+      />
       <div className="container mx-auto px-4 py-10 md:py-16 max-w-3xl">
         {/* Hero */}
         <motion.div

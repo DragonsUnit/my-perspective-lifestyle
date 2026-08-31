@@ -18,6 +18,7 @@ import {
   CheckCircle2, CircleDot, Circle, Timer, Luggage, Coffee
 } from "lucide-react";
 import FloatingParticles from "@/components/rides/FloatingParticles";
+import Seo from "@/components/Seo";
 
 const statusSteps = [
   { key: "pending", label: "Booking Received", icon: CircleDot, description: "Your reservation is being processed" },
@@ -136,6 +137,11 @@ export default function HotelBookingTracker() {
 
   return (
     <PageTransition>
+      <Seo
+        title={hotel?.name ? `Stay at ${hotel.name}` : "Hotel booking"}
+        description={`Live status, check-in details and cancellation terms for your booking${location ? ` in ${location}` : ""}.`}
+        noindex
+      />
       <div className="min-h-screen bg-background">
         <Header />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-24 pb-20">

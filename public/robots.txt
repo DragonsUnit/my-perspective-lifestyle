@@ -12,3 +12,11 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /booking/
+Disallow: /admin
+Disallow: /business
+Disallow: /rider
+Disallow: /aero
+
+Sitemap: https://perspective-scribe-303.lovable.app/sitemap.xml
