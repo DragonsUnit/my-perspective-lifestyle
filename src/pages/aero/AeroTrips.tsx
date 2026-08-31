@@ -30,6 +30,12 @@ const AeroTrips = () => {
 
   return (
     <div className="px-4 pt-6 space-y-5">
+      <Seo
+        title="Your trips"
+        description="Your Aero travel memories, upcoming trips and current trip phase in one timeline."
+        path="/aero/trips"
+        noindex
+      />
       <div>
         <p className="text-xs text-muted-foreground">Memories &amp; history</p>
         <h1 className="font-display text-2xl">Your trips</h1>
