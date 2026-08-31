@@ -205,6 +205,12 @@ const MyTrips = () => {
 
   return (
     <div className="space-y-6">
+      <Seo
+        title="My Trips"
+        description="View, manage and edit all your Aero travel bookings in one place."
+        path="/dashboard/trips"
+        noindex
+      />
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="font-display font-bold text-2xl text-foreground mb-1">My Trips</h1>
