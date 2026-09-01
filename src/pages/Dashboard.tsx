@@ -4,8 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { 
   Plane, Calendar, DollarSign, X, Download, Printer,
-  Clock, CheckCircle, XCircle, Users, MapPin, TrendingUp,
-  Sparkles, Globe, Award, Pencil, Save, Minus, Plus, AlertTriangle, MessageSquare
+  Clock, CheckCircle, XCircle, Users, MapPin,
+  Pencil, Save, Minus, Plus, AlertTriangle, MessageSquare
 } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
@@ -21,8 +21,6 @@ import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { cn } from "@/lib/utils";
-import { Suspense, lazy } from "react";
-const AnimatedGlobe3D = lazy(() => import("@/components/3d/AnimatedGlobe3D"));
 import {
   AlertDialog,
   AlertDialogAction,
@@ -267,16 +265,16 @@ const Dashboard = () => {
       <DashboardSidebar onSignOut={handleSignOut} userEmail={user?.email} />
 
       <main className="flex-1 overflow-x-hidden">
-        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="font-display font-bold text-2xl text-foreground">Welcome back! 👋</h1>
-              <p className="text-sm text-muted-foreground">Here's what's happening with your travels</p>
+        <header className="sticky top-0 z-40 bg-background/90 backdrop-blur-xl border-b border-border px-6 py-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-base font-semibold text-foreground truncate">Dashboard</h1>
+              <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <button
                 onClick={() => setCompanionOpen(!companionOpen)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${companionOpen ? 'bg-primary text-primary-foreground border-primary' : 'bg-background border-border hover:border-primary/50'}`}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-colors ${companionOpen ? 'bg-primary text-primary-foreground border-primary' : 'bg-background border-border hover:border-primary/50'}`}
               >
                 <img src={logo} alt="Aero" className="w-4 h-4 rounded-full" />
                 <span className="hidden sm:inline">Ask Aero</span>
@@ -286,56 +284,37 @@ const Dashboard = () => {
           </div>
         </header>
 
-        <div className="p-6 space-y-6">
+        <div className="p-6 space-y-8 max-w-6xl">
           {/* Quick Actions */}
-          <section>
-            <h2 className="font-display font-semibold text-lg text-foreground mb-4">Quick Actions</h2>
-            <QuickActions />
-          </section>
+          <QuickActions />
 
           {/* Stats Grid */}
-          <section>
-            <h2 className="font-display font-semibold text-lg text-foreground mb-4">Your Stats</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {stats.map((stat, index) => (
-                <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }}>
-                  <StatsCard {...stat} />
-                </motion.div>
-              ))}
-            </div>
-          </section>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {stats.map((stat) => (
+              <StatsCard key={stat.label} {...stat} />
+            ))}
+          </div>
 
-          {/* Advanced Analytics Section */}
-          <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Spending Chart */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }} 
-              animate={{ opacity: 1, y: 0 }}
-              className="lg:col-span-2 bg-card border border-border rounded-2xl p-6"
-            >
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h3 className="font-display font-bold text-lg text-foreground">Spending Overview</h3>
-                  <p className="text-sm text-muted-foreground">Your travel expenses over time</p>
-                </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 rounded-full">
-                  <TrendingUp className="w-4 h-4 text-primary" />
-                  <span className="text-sm font-medium text-primary">+12%</span>
-                </div>
+          {/* Spending + Insights */}
+          <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2 bg-card border border-border rounded-xl p-5">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-sm font-medium text-foreground">Spending</h2>
+                <span className="text-xs text-muted-foreground">Last 6 bookings</span>
               </div>
               {spendingData.length > 0 ? (
-                <ResponsiveContainer width="100%" height={200}>
+                <ResponsiveContainer width="100%" height={180}>
                   <AreaChart data={spendingData}>
                     <defs>
                       <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.18}/>
                         <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickFormatter={(v) => `$${v}`} />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} tickFormatter={(v) => `$${v}`} width={48} />
                     <Tooltip 
-                      contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px' }}
+                      contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '10px' }}
                       labelStyle={{ color: 'hsl(var(--foreground))' }}
                       formatter={(value: number) => [`$${value.toLocaleString()}`, 'Amount']}
                     />
@@ -343,82 +322,43 @@ const Dashboard = () => {
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-[200px] flex items-center justify-center text-muted-foreground">
-                  <p>No spending data yet</p>
+                <div className="h-[180px] flex items-center justify-center text-sm text-muted-foreground">
+                  No spending data yet
                 </div>
               )}
-            </motion.div>
+            </div>
 
-            {/* Travel Insights */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }} 
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-accent/5 to-secondary/10 border border-border rounded-2xl p-6"
-            >
-              {/* Mini 3D Globe Background */}
-              <div className="absolute inset-0 opacity-30 pointer-events-none">
-                <Suspense fallback={null}>
-                  <AnimatedGlobe3D />
-                </Suspense>
-              </div>
-              
-              <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-6">
-                  <Sparkles className="w-5 h-5 text-primary" />
-                  <h3 className="font-display font-bold text-lg text-foreground">Travel Insights</h3>
-                </div>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4 p-3 bg-background/60 backdrop-blur-sm rounded-xl">
-                    <div className="p-2 bg-primary/10 rounded-lg">
-                      <Globe className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold text-foreground">{uniqueDestinations}</p>
-                      <p className="text-xs text-muted-foreground">Destinations Explored</p>
-                    </div>
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h2 className="text-sm font-medium text-foreground mb-4">Insights</h2>
+              <dl className="divide-y divide-border">
+                {[
+                  { label: "Destinations", value: uniqueDestinations },
+                  { label: "Avg. trip cost", value: `$${avgTripCost.toLocaleString()}` },
+                  { label: "Traveler level", value: "Explorer" },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+                    <dt className="text-sm text-muted-foreground">{row.label}</dt>
+                    <dd className="text-sm font-medium tabular-nums text-foreground">{row.value}</dd>
                   </div>
-                  <div className="flex items-center gap-4 p-3 bg-background/60 backdrop-blur-sm rounded-xl">
-                    <div className="p-2 bg-accent/20 rounded-lg">
-                      <DollarSign className="w-5 h-5 text-accent-foreground" />
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold text-foreground">${avgTripCost.toLocaleString()}</p>
-                      <p className="text-xs text-muted-foreground">Avg. Trip Cost</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4 p-3 bg-background/60 backdrop-blur-sm rounded-xl">
-                    <div className="p-2 bg-secondary/20 rounded-lg">
-                      <Award className="w-5 h-5 text-secondary-foreground" />
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold text-foreground">Explorer</p>
-                      <p className="text-xs text-muted-foreground">Traveler Level</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
+                ))}
+              </dl>
+            </div>
           </section>
 
           {/* Upcoming Trip & Recent Bookings */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <section className="lg:col-span-1">
-              <h2 className="font-display font-semibold text-lg text-foreground mb-4">Next Adventure</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <section className="lg:col-span-1 space-y-3">
+              <h2 className="text-sm font-medium text-foreground">Next trip</h2>
               <UpcomingTrip booking={upcomingBooking || null} onClick={() => upcomingBooking && setSelectedBooking(upcomingBooking)} />
             </section>
 
-            <section className="lg:col-span-2">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-display font-semibold text-lg text-foreground">Recent Bookings</h2>
-                {bookings.length > 5 && (
-                  <button className="text-sm text-primary font-medium hover:underline">View All</button>
-                )}
-              </div>
+            <section className="lg:col-span-2 space-y-3">
+              <h2 className="text-sm font-medium text-foreground">Recent bookings</h2>
               <RecentBookings bookings={bookings} onSelect={setSelectedBooking} />
             </section>
           </div>
         </div>
+
       </main>
 
       {/* Enhanced Booking Detail Modal */}
