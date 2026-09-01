@@ -4,8 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { 
   Plane, Calendar, DollarSign, X, Download, Printer,
-  Clock, CheckCircle, XCircle, Users, MapPin, TrendingUp,
-  Sparkles, Globe, Award, Pencil, Save, Minus, Plus, AlertTriangle, MessageSquare
+  Clock, CheckCircle, XCircle, Users, MapPin,
+  Pencil, Save, Minus, Plus, AlertTriangle, MessageSquare
 } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
@@ -21,8 +21,6 @@ import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { cn } from "@/lib/utils";
-import { Suspense, lazy } from "react";
-const AnimatedGlobe3D = lazy(() => import("@/components/3d/AnimatedGlobe3D"));
 import {
   AlertDialog,
   AlertDialogAction,
