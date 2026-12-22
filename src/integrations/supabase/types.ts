@@ -825,6 +825,7 @@ export type Database = {
           location: string | null
           updated_at: string
           user_id: string
+          visibility: string
         }
         ComputedFields: never
         Insert: {
@@ -837,6 +838,7 @@ export type Database = {
           location?: string | null
           updated_at?: string
           user_id: string
+          visibility?: string
         }
         Update: {
           comments_count?: number
@@ -848,6 +850,7 @@ export type Database = {
           location?: string | null
           updated_at?: string
           user_id?: string
+          visibility?: string
         }
         Relationships: []
       }
@@ -1577,6 +1580,7 @@ export type Database = {
           tags: string[] | null
           updated_at: string
           user_id: string
+          visibility: string
         }
         ComputedFields: never
         Insert: {
@@ -1589,6 +1593,7 @@ export type Database = {
           tags?: string[] | null
           updated_at?: string
           user_id: string
+          visibility?: string
         }
         Update: {
           caption?: string
@@ -1600,6 +1605,7 @@ export type Database = {
           tags?: string[] | null
           updated_at?: string
           user_id?: string
+          visibility?: string
         }
         Relationships: []
       }

@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Search, MapPin, Clock, Wifi, WifiOff } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { SecureAvatarImage } from "@/components/SecureAvatarImage";
 
 interface UserLocation {
   id: string;
@@ -158,11 +159,12 @@ export default function AdminLocationTracker() {
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
-                          {loc.profile?.avatar_url ? (
-                            <img src={loc.profile.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover" />
-                          ) : (
-                            <MapPin className="w-4 h-4 text-primary" />
-                          )}
+                          <SecureAvatarImage
+                            src={loc.profile?.avatar_url}
+                            alt=""
+                            className="w-9 h-9 rounded-full object-cover"
+                            fallback={<MapPin className="w-4 h-4 text-primary" />}
+                          />
                         </div>
                         <div>
                           <span className="font-medium block">{loc.profile?.full_name || "Unknown"}</span>

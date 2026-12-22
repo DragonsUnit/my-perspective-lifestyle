@@ -6,6 +6,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
+import { SecureAvatarImage } from "@/components/SecureAvatarImage";
 
 interface Profile {
   full_name: string | null;
@@ -302,13 +303,16 @@ const Community = () => {
                   className="bg-card border border-border rounded-2xl p-5"
                 >
                   <div className="flex items-center gap-4">
-                    {profile?.avatar_url ? (
-                      <img src={profile.avatar_url} alt="" className="w-12 h-12 rounded-full object-cover" />
-                    ) : (
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold">
-                        {getInitials(profile?.full_name)}
-                      </div>
-                    )}
+                    <SecureAvatarImage
+                      src={profile?.avatar_url}
+                      alt=""
+                      className="w-12 h-12 rounded-full object-cover"
+                      fallback={
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold">
+                          {getInitials(profile?.full_name)}
+                        </div>
+                      }
+                    />
                     <button
                       onClick={() => user ? setShowCreateModal(true) : toast.error("Please sign in to post")}
                       className="flex-1 bg-muted px-4 py-3 rounded-xl text-left text-muted-foreground hover:bg-muted/80 transition-colors"
@@ -361,17 +365,16 @@ const Community = () => {
                     {/* Post Header */}
                     <div className="p-4 flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        {post.profile?.avatar_url ? (
-                          <img
-                            src={post.profile.avatar_url}
-                            alt={post.profile.full_name || "User"}
-                            className="w-12 h-12 rounded-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold">
-                            {getInitials(post.profile?.full_name)}
-                          </div>
-                        )}
+                        <SecureAvatarImage
+                          src={post.profile?.avatar_url}
+                          alt={post.profile?.full_name || "User"}
+                          className="w-12 h-12 rounded-full object-cover"
+                          fallback={
+                            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold">
+                              {getInitials(post.profile?.full_name)}
+                            </div>
+                          }
+                        />
                         <div>
                           <div className="flex items-center gap-2">
                             <h4 className="font-semibold text-foreground">
@@ -575,13 +578,16 @@ const Community = () => {
                 <div className="space-y-4">
                   {/* User Info */}
                   <div className="flex items-center gap-3">
-                    {profile?.avatar_url ? (
-                      <img src={profile.avatar_url} alt="" className="w-10 h-10 rounded-full object-cover" />
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold text-sm">
-                        {getInitials(profile?.full_name)}
-                      </div>
-                    )}
+                    <SecureAvatarImage
+                      src={profile?.avatar_url}
+                      alt=""
+                      className="w-10 h-10 rounded-full object-cover"
+                      fallback={
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold text-sm">
+                          {getInitials(profile?.full_name)}
+                        </div>
+                      }
+                    />
                     <span className="font-medium text-foreground">{profile?.full_name || "Anonymous"}</span>
                   </div>
 
