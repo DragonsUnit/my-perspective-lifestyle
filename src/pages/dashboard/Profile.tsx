@@ -6,7 +6,6 @@ import { User, Mail, Phone, MapPin, Camera, Save, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { SecureAvatarImage } from "@/components/SecureAvatarImage";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 
 const Profile = () => {
@@ -70,7 +69,8 @@ const Profile = () => {
       return;
     }
 
-    setProfile((prev) => ({ ...prev, avatar_url: fileName }));
+    const { data } = supabase.storage.from("avatars").getPublicUrl(fileName);
+    setProfile((prev) => ({ ...prev, avatar_url: data.publicUrl }));
 
     toast({
       title: "Photo uploaded",
@@ -125,12 +125,11 @@ const Profile = () => {
         <div className="flex items-center gap-6 mb-8">
           <div className="relative">
             <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
-              <SecureAvatarImage
-                src={profile.avatar_url}
-                alt="Avatar"
-                className="w-full h-full object-cover"
-                fallback={<User className="w-10 h-10 text-primary" />}
-              />
+              {profile.avatar_url ? (
+                <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-10 h-10 text-primary" />
+              )}
             </div>
             <button
               type="button"

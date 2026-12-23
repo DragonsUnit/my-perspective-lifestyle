@@ -5,7 +5,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Search, User } from "lucide-react";
-import { SecureAvatarImage } from "@/components/SecureAvatarImage";
 import { format } from "date-fns";
 
 interface Profile {
@@ -86,12 +85,11 @@ export default function AdminUsers() {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
-                        <SecureAvatarImage
-                          src={profile.avatar_url}
-                          alt=""
-                          className="w-9 h-9 rounded-full object-cover"
-                          fallback={<User className="w-4 h-4 text-primary" />}
-                        />
+                        {profile.avatar_url ? (
+                          <img src={profile.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover" />
+                        ) : (
+                          <User className="w-4 h-4 text-primary" />
+                        )}
                       </div>
                       <span className="font-medium">{profile.full_name || "—"}</span>
                     </div>
