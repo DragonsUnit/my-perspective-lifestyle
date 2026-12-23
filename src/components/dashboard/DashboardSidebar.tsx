@@ -148,6 +148,7 @@ const accountItems: MenuItem[] = [
   { icon: Bell, label: "Notifications", path: "/dashboard/notifications", hasBadge: true },
   { icon: User, label: "Profile", path: "/dashboard/profile" },
   { icon: CreditCard, label: "Payments", path: "/dashboard/payments" },
+  { icon: HelpCircle, label: "Support", path: "/dashboard/support" },
   { icon: Settings, label: "Settings", path: "/dashboard/settings" },
   { icon: Shield, label: "Privacy & Data", path: "/dashboard/privacy" },
 ];

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { CheckCircle2, Loader2, AlertTriangle, ArrowRight } from "lucide-react";
+import { CheckCircle2, Loader2, AlertTriangle, ArrowRight, LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { bookingDetailPath, verifyBookingPayment, PayableTable } from "@/lib/payments";
 
@@ -10,6 +10,12 @@ export default function PaymentSuccess() {
   const sessionId = params.get("session_id") || "";
   const table = (params.get("table") || "bookings") as PayableTable;
   const bookingId = params.get("booking") || "";
+  const supportParams = new URLSearchParams({ category: "payment" });
+  if (bookingId) {
+    supportParams.set("booking", bookingId);
+    supportParams.set("table", table);
+  }
+  const supportPath = `/dashboard/support?${supportParams.toString()}`;
 
   const [state, setState] = useState<"checking" | "paid" | "pending" | "error">("checking");
   const [message, setMessage] = useState("");
@@ -72,9 +78,14 @@ export default function PaymentSuccess() {
             <p className="mt-1 text-sm text-muted-foreground">
               Some payment methods take a few minutes to clear. We'll update your booking automatically.
             </p>
-            <Button asChild variant="outline" className="mt-6 w-full">
-              <Link to={bookingDetailPath(table, bookingId)}>View booking</Link>
-            </Button>
+            <div className="mt-6 space-y-2">
+              <Button asChild variant="outline" className="w-full">
+                <Link to={bookingDetailPath(table, bookingId)}>View booking</Link>
+              </Button>
+              <Button asChild variant="ghost" className="w-full gap-2">
+                <Link to={supportPath}><LifeBuoy className="h-4 w-4" />Get help with this booking</Link>
+              </Button>
+            </div>
           </>
         )}
 
@@ -85,9 +96,14 @@ export default function PaymentSuccess() {
             </div>
             <h1 className="mt-4 text-xl font-bold">We couldn't verify the payment</h1>
             <p className="mt-1 break-words text-sm text-muted-foreground">{message}</p>
-            <Button asChild variant="outline" className="mt-6 w-full">
-              <Link to={bookingDetailPath(table, bookingId)}>Open booking</Link>
-            </Button>
+            <div className="mt-6 space-y-2">
+              <Button asChild className="w-full gap-2">
+                <Link to={supportPath}><LifeBuoy className="h-4 w-4" />Open a support ticket</Link>
+              </Button>
+              <Button asChild variant="outline" className="w-full">
+                <Link to={bookingDetailPath(table, bookingId)}>Open booking</Link>
+              </Button>
+            </div>
           </>
         )}
       </motion.div>

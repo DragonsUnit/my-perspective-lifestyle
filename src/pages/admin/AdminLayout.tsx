@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   LayoutDashboard, Users, Building2, Shield, BarChart3,
   Settings, LogOut, ChevronLeft, ChevronRight, Bell,
-  FileText, CreditCard, ToggleLeft, AlertTriangle, ShoppingBag, X, MapPin
+  FileText, CreditCard, ToggleLeft, AlertTriangle, ShoppingBag, X, MapPin, LifeBuoy
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,7 @@ const adminMenuItems = [
   { icon: AlertTriangle, label: "Safety", path: "/admin/safety" },
   { icon: ToggleLeft, label: "Feature Toggles", path: "/admin/features" },
   { icon: MapPin, label: "Location Tracker", path: "/admin/locations" },
+  { icon: LifeBuoy, label: "Support Tickets", path: "/admin/support" },
   { icon: Settings, label: "Settings", path: "/admin/settings" },
 ];
 
